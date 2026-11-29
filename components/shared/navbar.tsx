@@ -80,7 +80,7 @@ export function Navbar({ userEmail }: NavbarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption lg:px-3 lg:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative isolate inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption lg:px-3 lg:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
