@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useReducedMotion } from "framer-motion";
 import {
   Bot,
   CheckCircle2,
@@ -73,13 +74,62 @@ export function TutorClient({
   >({});
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
 
+  const prefersReducedMotion = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const streamQueueRef = useRef<string>("");
+  const streamDoneRef = useRef<boolean>(false);
+  const drainTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (drainTimerRef.current) {
+        clearInterval(drainTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  function startTokenDrain(assistantId: string) {
+    streamDoneRef.current = false;
+    streamQueueRef.current = "";
+
+    if (drainTimerRef.current) {
+      clearInterval(drainTimerRef.current);
+    }
+
+    drainTimerRef.current = setInterval(() => {
+      const queue = streamQueueRef.current;
+      if (queue.length > 0) {
+        // Adaptive chunk size so fast streams stay smooth without lagging behind
+        const stepSize = prefersReducedMotion
+          ? queue.length
+          : queue.length > 160
+          ? 12
+          : queue.length > 60
+          ? 5
+          : 3;
+        const slice = queue.slice(0, stepSize);
+        streamQueueRef.current = queue.slice(stepSize);
+
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, content: m.content + slice } : m
+          )
+        );
+      } else if (streamDoneRef.current) {
+        if (drainTimerRef.current) {
+          clearInterval(drainTimerRef.current);
+          drainTimerRef.current = null;
+        }
+        setIsStreaming(false);
+      }
+    }, 18);
+  }
 
   async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
@@ -101,6 +151,7 @@ export function TutorClient({
     ]);
     setInput("");
     setIsStreaming(true);
+    startTokenDrain(assistantId);
 
     try {
       const headers = await getAuthHeaders();
@@ -159,13 +210,17 @@ export function TutorClient({
               throw new Error(parsed.error);
             }
             if (parsed.text) {
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantId
-                    ? { ...m, content: m.content + parsed.text }
-                    : m
-                )
-              );
+              if (prefersReducedMotion) {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantId
+                      ? { ...m, content: m.content + parsed.text }
+                      : m
+                  )
+                );
+              } else {
+                streamQueueRef.current += parsed.text;
+              }
             }
           } catch (err) {
             if (err instanceof SyntaxError) continue;
@@ -184,25 +239,42 @@ export function TutorClient({
               throw new Error(parsed.error);
             }
             if (parsed.text) {
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantId
-                    ? { ...m, content: m.content + parsed.text }
-                    : m
-                )
-              );
+              if (prefersReducedMotion) {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantId
+                      ? { ...m, content: m.content + parsed.text }
+                      : m
+                  )
+                );
+              } else {
+                streamQueueRef.current += parsed.text;
+              }
             }
           } catch (err) {
             if (!(err instanceof SyntaxError)) throw err;
           }
         }
       }
+      streamDoneRef.current = true;
+      if (prefersReducedMotion || streamQueueRef.current.length === 0) {
+        if (drainTimerRef.current) {
+          clearInterval(drainTimerRef.current);
+          drainTimerRef.current = null;
+        }
+        setIsStreaming(false);
+      }
     } catch (err) {
+      if (drainTimerRef.current) {
+        clearInterval(drainTimerRef.current);
+        drainTimerRef.current = null;
+      }
+      streamQueueRef.current = "";
+      streamDoneRef.current = true;
       const msg =
         err instanceof Error ? err.message : "Failed to reach AI Tutor";
       setChatError(msg);
       setMessages((prev) => prev.filter((m) => m.id !== assistantId || m.content.length > 0));
-    } finally {
       setIsStreaming(false);
     }
   }
@@ -492,8 +564,8 @@ export function TutorClient({
                         <CardHeader className="p-4 pb-2">
                           <div className="flex items-center justify-between gap-2">
                             <Badge variant="accent">{pq.concept}</Badge>
-                            <Badge variant="outline" className="uppercase">
-                              {pq.type}
+                            <Badge variant="outline" className="capitalize">
+                              {pq.type === "mcq" ? "MCQ" : "Code"}
                             </Badge>
                           </div>
                           <p className="pt-2 text-body font-medium text-foreground">
