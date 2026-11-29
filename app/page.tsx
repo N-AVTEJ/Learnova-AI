@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   Bot,
   BrainCircuit,
   ClipboardCheck,
@@ -22,7 +21,7 @@ import {
   ProgressRing,
 } from "@/components/ui";
 import { Navbar } from "@/components/shared/navbar";
-import { PageTransition } from "@/components/shared/page-transition";
+import { ScrollProgress } from "@/components/shared/scroll-progress";
 import { KnowledgeGraphPreview } from "@/components/landing/knowledge-graph-preview";
 import { getServerAuth } from "@/lib/auth-server";
 
@@ -102,10 +101,10 @@ export default async function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background bg-radial-spotlight">
+      <ScrollProgress />
       <Navbar userEmail={userEmail} />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-        <PageTransition>
           {/* Hero */}
           <section className="mx-auto max-w-3xl text-center space-y-6">
             <Badge variant="accent">Adaptive Mastery Platform</Badge>
@@ -123,10 +122,7 @@ export default async function LandingPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <Button variant="primary" size="lg" asChild>
-                <Link href="/dashboard">
-                  Get Started
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                <Link href="/dashboard">Get Started</Link>
               </Button>
               <Button variant="secondary" size="lg" asChild>
                 <Link href="/knowledge-graph">Explore Learning Twin</Link>
@@ -246,16 +242,12 @@ export default async function LandingPage() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Button variant="primary" size="lg" asChild>
-                    <Link href="/dashboard">
-                      Get Started
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
+                    <Link href="/dashboard">Get Started</Link>
                   </Button>
                 </div>
               </CardContent>
             </Card>
           </section>
-        </PageTransition>
       </main>
     </div>
   );
