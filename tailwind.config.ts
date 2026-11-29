@@ -12,6 +12,7 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       fontSize: {
         display: ["3.5rem", { lineHeight: "1.1", letterSpacing: "-0.03em", fontWeight: "700" }],
@@ -61,7 +62,18 @@ const config: Config = {
         "brand-gradient": "linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%)",
         "brand-gradient-hover": "linear-gradient(135deg, #8B5CF6 0%, #60A5FA 100%)",
         "radial-spotlight":
-          "radial-gradient(600px circle at 50% 0%, rgba(124, 58, 237, 0.14), rgba(59, 130, 246, 0.06) 45%, transparent 75%)",
+          "radial-gradient(720px circle at 50% -10%, rgba(124, 58, 237, 0.14), rgba(59, 130, 246, 0.06) 42%, transparent 72%)",
+        "architectural-grid":
+          "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
+      },
+      keyframes: {
+        shimmer: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(100%)" },
+        },
+      },
+      animation: {
+        shimmer: "shimmer 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite",
       },
     },
   },
