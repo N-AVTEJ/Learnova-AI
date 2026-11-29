@@ -338,7 +338,7 @@ export function AnalyticsClient() {
               type="button"
               onClick={() => setSelectedCourseId("all")}
               className={cn(
-                "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                 selectedCourseId === "all"
                   ? "text-white"
                   : "bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -359,7 +359,7 @@ export function AnalyticsClient() {
                 type="button"
                 onClick={() => setSelectedCourseId(c.id)}
                 className={cn(
-                  "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                   selectedCourseId === c.id
                     ? "text-white"
                     : "bg-surface-elevated text-muted-foreground hover:text-foreground"
