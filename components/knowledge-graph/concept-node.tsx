@@ -3,13 +3,8 @@
 import { memo } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { motion } from "framer-motion";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  CircleDashed,
-  TrendingUp,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { STATUS_STYLE, StatusIcon } from "./mastery-transition";
 import type { KnowledgeGraphNodeData, MasteryStatus } from "./types";
 
 export interface ConceptFlowNodeData extends Record<string, unknown> {
@@ -21,63 +16,6 @@ export interface ConceptFlowNodeData extends Record<string, unknown> {
 }
 
 export type ConceptFlowNode = Node<ConceptFlowNodeData, "concept">;
-
-const STATUS_STYLE: Record<
-  MasteryStatus,
-  {
-    label: string;
-    container: string;
-    bar: string;
-    pill: string;
-    iconColor: string;
-  }
-> = {
-  mastered: {
-    label: "Mastered",
-    container:
-      "border-status-success/65 bg-status-success/[0.11] shadow-[0_0_26px_-6px_rgba(16,185,129,0.5)]",
-    bar: "bg-status-success",
-    pill: "bg-status-success/20 text-emerald-300 border-status-success/40",
-    iconColor: "text-status-success",
-  },
-  improving: {
-    label: "Improving",
-    container:
-      "border-accent-blue/65 bg-accent-blue/[0.11] shadow-[0_0_24px_-6px_rgba(59,130,246,0.48)]",
-    bar: "bg-accent-blue",
-    pill: "bg-accent-blue/20 text-blue-300 border-accent-blue/40",
-    iconColor: "text-accent-blue",
-  },
-  weak: {
-    label: "Weak",
-    container:
-      "border-status-danger/65 bg-status-danger/[0.11] shadow-[0_0_24px_-6px_rgba(239,68,68,0.45)]",
-    bar: "bg-status-danger",
-    pill: "bg-status-danger/20 text-red-300 border-status-danger/40",
-    iconColor: "text-status-danger",
-  },
-  not_assessed: {
-    label: "Not assessed",
-    container:
-      "border-border-strong bg-surface/90 shadow-surface",
-    bar: "bg-muted-foreground/40",
-    pill: "bg-muted/80 text-muted-foreground border-border-strong",
-    iconColor: "text-muted-foreground",
-  },
-};
-
-function StatusIcon({ status, className }: { status: MasteryStatus; className?: string }) {
-  switch (status) {
-    case "mastered":
-      return <CheckCircle2 className={cn("h-4 w-4", className)} />;
-    case "improving":
-      return <TrendingUp className={cn("h-4 w-4", className)} />;
-    case "weak":
-      return <AlertTriangle className={cn("h-4 w-4", className)} />;
-    default:
-      return <CircleDashed className={cn("h-4 w-4", className)} />;
-  }
-}
 
 function ConceptNodeComponent({ data }: NodeProps<ConceptFlowNode>) {
   const { concept, isSelected, isHighlighted, isDimmed, transitionFrom } = data;
