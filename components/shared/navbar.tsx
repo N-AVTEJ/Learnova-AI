@@ -60,66 +60,49 @@ export function Navbar({ userEmail }: NavbarProps) {
 
         {/* Desktop nav */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 lg:gap-2">
+          {AUTH_LINKS.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption lg:px-3 lg:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  active
+                    ? "bg-surface-elevated text-foreground border border-border-strong"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {item.label}
+              </Link>
+            );
+          })}
           {userEmail ? (
-            <>
-              {AUTH_LINKS.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption lg:px-3 lg:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
-                      active
-                        ? "bg-surface-elevated text-foreground border border-border-strong"
-                        : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <Button variant="ghost" size="sm" onClick={handleSignOut} className="ml-1 lg:ml-2">
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/login">Sign in</Link>
-              </Button>
-              <Button variant="primary" size="sm" asChild>
-                <Link href="/signup">Get started</Link>
-              </Button>
-            </>
-          )}
+            <Button variant="ghost" size="sm" onClick={handleSignOut} className="ml-1 lg:ml-2">
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </Button>
+          ) : null}
         </nav>
 
         {/* Mobile menu toggle */}
         <div className="flex md:hidden items-center gap-2">
-          {!userEmail ? (
-            <Button variant="primary" size="sm" asChild>
-              <Link href="/signup">Get started</Link>
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Toggle navigation"
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen((prev) => !prev)}
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </div>
       </div>
 
-      {/* Mobile drawer for authenticated routes */}
-      {userEmail && mobileOpen ? (
+      {/* Mobile drawer */}
+      {mobileOpen ? (
         <div className="border-t border-border bg-background/95 px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1.5">
             {AUTH_LINKS.map((item) => {
@@ -142,15 +125,17 @@ export function Navbar({ userEmail }: NavbarProps) {
                 </Link>
               );
             })}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSignOut}
-              className="mt-1 justify-start"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </Button>
+            {userEmail ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                className="mt-1 justify-start"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign out
+              </Button>
+            ) : null}
           </div>
         </div>
       ) : null}
