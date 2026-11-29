@@ -24,7 +24,7 @@ import {
 import { Navbar } from "@/components/shared/navbar";
 import { PageTransition } from "@/components/shared/page-transition";
 import { KnowledgeGraphPreview } from "@/components/landing/knowledge-graph-preview";
-import { createClient } from "@/lib/supabase/server";
+import { getServerAuth } from "@/lib/auth-server";
 
 const FEATURES = [
   {
@@ -97,21 +97,8 @@ const STEPS = [
 ];
 
 export default async function LandingPage() {
-  let userEmail: string | null = null;
-  if (
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ) {
-    try {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      userEmail = user?.email ?? null;
-    } catch {
-      userEmail = null;
-    }
-  }
+  const auth = await getServerAuth();
+  const userEmail: string | null = auth?.email ?? null;
 
   return (
     <div className="min-h-screen bg-background bg-radial-spotlight">

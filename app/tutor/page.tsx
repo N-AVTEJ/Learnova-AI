@@ -1,34 +1,32 @@
 import { Navbar } from "@/components/shared/navbar";
 import { TutorClient } from "@/components/tutor/tutor-client";
-import { createClient } from "@/lib/supabase/server";
+import { getServerAuth, SERVER_API_BASE_URL } from "@/lib/auth-server";
 
 export default async function TutorPage({
   searchParams,
 }: {
   searchParams: { topic?: string };
 }) {
-  let userEmail: string | null = null;
+  const auth = await getServerAuth();
+  const userEmail = auth?.email ?? null;
   let availableTopics: string[] = [];
 
-  if (
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ) {
+  if (auth) {
     try {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      userEmail = user?.email ?? null;
-
-      const { data: concepts } = await supabase
-        .from("concepts")
-        .select("title")
-        .order("order_index", { ascending: true })
-        .limit(12);
-      availableTopics = (concepts ?? []).map((c) => c.title);
+      const res = await fetch(`${SERVER_API_BASE_URL}/api/knowledge-graph`, {
+        headers: {
+          Authorization: `Bearer ${auth.token}`,
+        },
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          nodes?: { title: string }[];
+        };
+        availableTopics = (data.nodes ?? []).slice(0, 12).map((n) => n.title);
+      }
     } catch {
-      userEmail = null;
+      availableTopics = [];
     }
   }
 
