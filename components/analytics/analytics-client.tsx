@@ -567,6 +567,10 @@ export function AnalyticsClient() {
                           strokeWidth={2.5}
                           dot={{ r: 4, fill: "#3B82F6", strokeWidth: 0 }}
                           activeDot={{ r: 6, fill: "#A78BFA" }}
+                          isAnimationActive={animateCharts && !prefersReducedMotion}
+                          animationDuration={850}
+                          animationEasing="ease-out"
+                          onAnimationEnd={() => setAnimateCharts(false)}
                         />
                       </LineChart>
                     </ResponsiveContainer>
@@ -623,7 +627,14 @@ export function AnalyticsClient() {
                             return item?.fullTitle || "";
                           }}
                         />
-                        <Bar dataKey="score" radius={[6, 6, 0, 0]}>
+                        <Bar
+                          dataKey="score"
+                          radius={[6, 6, 0, 0]}
+                          isAnimationActive={animateCharts && !prefersReducedMotion}
+                          animationDuration={850}
+                          animationEasing="ease-out"
+                          onAnimationEnd={() => setAnimateCharts(false)}
+                        >
                           {topicChartData.map((entry, idx) => (
                             <Cell
                               key={`cell-${idx}`}
@@ -654,7 +665,6 @@ export function AnalyticsClient() {
                       className="inline-flex items-center gap-1 text-caption text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60 rounded"
                     >
                       Inspect in Learning Twin
-                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
                 </CardHeader>
