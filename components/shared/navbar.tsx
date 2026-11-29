@@ -7,6 +7,7 @@ import {
   Sparkles,
   LogOut,
   Menu,
+  Search,
   X,
   LayoutDashboard,
   Bot,
@@ -77,6 +78,17 @@ export function Navbar({ userEmail }: NavbarProps) {
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("learnova:open-command-palette"))
+            }
+            aria-label="Open command palette"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated/70 px-2.5 py-1 text-caption text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <kbd className="font-sans text-[11px]">⌘K</kbd>
+          </button>
           {userEmail ? (
             <Button variant="ghost" size="sm" onClick={handleSignOut} className="ml-1 lg:ml-2">
               <LogOut className="h-4 w-4" />
@@ -87,6 +99,16 @@ export function Navbar({ userEmail }: NavbarProps) {
 
         {/* Mobile menu toggle */}
         <div className="flex lg:hidden items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open command palette"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("learnova:open-command-palette"))
+            }
+          >
+            <Search className="h-4 w-4" />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
