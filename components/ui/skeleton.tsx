@@ -9,10 +9,12 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "animate-pulse rounded-md bg-white/[0.06] border border-white/[0.04]",
+        "relative overflow-hidden rounded-md bg-white/[0.05] border border-white/[0.05]",
         className
       )}
       {...props}
-    />
+    >
+      <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
+    </div>
   );
 }
