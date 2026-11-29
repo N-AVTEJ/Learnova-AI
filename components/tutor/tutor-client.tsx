@@ -371,7 +371,7 @@ export function TutorClient({
                             type="button"
                             onClick={() => setDifficulty(lvl)}
                             className={cn(
-                              "relative rounded-[5px] px-2.5 py-1 text-caption capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                              "relative isolate rounded-[5px] px-2.5 py-1 text-caption capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                               active
                                 ? "text-foreground font-medium"
                                 : "text-muted-foreground hover:text-foreground"
@@ -406,7 +406,7 @@ export function TutorClient({
                         type="button"
                         onClick={() => setTopic(t)}
                         className={cn(
-                          "relative rounded-full border px-2.5 py-0.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                          "relative isolate rounded-full border px-2.5 py-0.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                           isActive
                             ? "border-accent-violet/50 text-purple-200"
                             : "border-border bg-surface-elevated text-muted-foreground hover:text-foreground"
