@@ -159,7 +159,8 @@ function AnalyticsSkeleton() {
 
 export function AnalyticsClient() {
   const prefersReducedMotion = useReducedMotion();
-  const [animateCharts, setAnimateCharts] = useState(true);
+  const [animateLine, setAnimateLine] = useState(true);
+  const [animateBar, setAnimateBar] = useState(true);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [recommendation, setRecommendation] =
@@ -567,10 +568,10 @@ export function AnalyticsClient() {
                           strokeWidth={2.5}
                           dot={{ r: 4, fill: "#3B82F6", strokeWidth: 0 }}
                           activeDot={{ r: 6, fill: "#A78BFA" }}
-                          isAnimationActive={animateCharts && !prefersReducedMotion}
+                          isAnimationActive={animateLine && !prefersReducedMotion}
                           animationDuration={850}
                           animationEasing="ease-out"
-                          onAnimationEnd={() => setAnimateCharts(false)}
+                          onAnimationEnd={() => setAnimateLine(false)}
                         />
                       </LineChart>
                     </ResponsiveContainer>
@@ -630,10 +631,10 @@ export function AnalyticsClient() {
                         <Bar
                           dataKey="score"
                           radius={[6, 6, 0, 0]}
-                          isAnimationActive={animateCharts && !prefersReducedMotion}
+                          isAnimationActive={animateBar && !prefersReducedMotion}
                           animationDuration={850}
                           animationEasing="ease-out"
-                          onAnimationEnd={() => setAnimateCharts(false)}
+                          onAnimationEnd={() => setAnimateBar(false)}
                         >
                           {topicChartData.map((entry, idx) => (
                             <Cell
