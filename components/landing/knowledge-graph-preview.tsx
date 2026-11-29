@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Badge } from "@/components/ui";
 
 interface GraphNode {
@@ -33,11 +33,13 @@ function getNode(id: string): GraphNode {
 }
 
 export function KnowledgeGraphPreview() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div className="glass-panel relative overflow-hidden rounded-xl p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-accent-violet animate-pulse" />
+          <span className="h-2.5 w-2.5 rounded-full bg-accent-violet" />
           <span className="text-caption font-medium text-foreground">
             Live Knowledge Graph Preview
           </span>
@@ -54,12 +56,12 @@ export function KnowledgeGraphPreview() {
           viewBox="0 0 760 300"
           className="h-auto w-full"
           role="img"
-          aria-label="Animated knowledge graph preview"
+          aria-label="Orchestrated knowledge graph preview"
         >
           <defs>
             <linearGradient id="edgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.8" />
+              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.85" />
             </linearGradient>
             <filter id="nodeGlow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="4" result="blur" />
@@ -78,10 +80,11 @@ export function KnowledgeGraphPreview() {
           </pattern>
           <rect width="760" height="300" fill="url(#kg-grid)" />
 
-          {/* Edges */}
+          {/* Edges draw in once after nodes settle */}
           {EDGES.map(([fromId, toId], idx) => {
             const from = getNode(fromId);
             const to = getNode(toId);
+            const pathD = `M ${from.x} ${from.y} L ${to.x} ${to.y}`;
             return (
               <g key={`${fromId}-${toId}`}>
                 <line
@@ -89,31 +92,42 @@ export function KnowledgeGraphPreview() {
                   y1={from.y}
                   x2={to.x}
                   y2={to.y}
-                  stroke="rgba(255,255,255,0.12)"
+                  stroke="rgba(255,255,255,0.1)"
                   strokeWidth="2"
                 />
-                <motion.line
-                  x1={from.x}
-                  y1={from.y}
-                  x2={to.x}
-                  y2={to.y}
+                <motion.path
+                  d={pathD}
+                  fill="none"
                   stroke="url(#edgeGradient)"
                   strokeWidth="2.5"
-                  strokeDasharray="6 6"
-                  initial={{ strokeDashoffset: 48, opacity: 0.4 }}
-                  animate={{ strokeDashoffset: 0, opacity: 0.95 }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 2.4,
-                    ease: "linear",
-                    delay: idx * 0.25,
-                  }}
+                  strokeLinecap="round"
+                  initial={
+                    prefersReducedMotion
+                      ? { pathLength: 1, opacity: 0.9 }
+                      : { pathLength: 0, opacity: 0 }
+                  }
+                  animate={{ pathLength: 1, opacity: 0.9 }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : {
+                          pathLength: {
+                            duration: 0.42,
+                            ease: "easeOut",
+                            delay: 0.56 + idx * 0.08,
+                          },
+                          opacity: {
+                            duration: 0.2,
+                            delay: 0.56 + idx * 0.08,
+                          },
+                        }
+                  }
                 />
               </g>
             );
           })}
 
-          {/* Nodes */}
+          {/* Nodes stagger in once on mount */}
           {NODES.map((node, idx) => {
             const strokeColor =
               node.status === "mastered"
@@ -125,11 +139,24 @@ export function KnowledgeGraphPreview() {
             return (
               <motion.g
                 key={node.id}
-                initial={{ opacity: 0, scale: 0.9 }}
+                style={{ transformOrigin: `${node.x}px ${node.y}px` }}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 1, scale: 1 }
+                    : { opacity: 0, scale: 0.86 }
+                }
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.35, delay: idx * 0.08 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.34,
+                        delay: idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
+                }
               >
-                <motion.circle
+                <circle
                   cx={node.x}
                   cy={node.y}
                   r={34}
@@ -137,16 +164,6 @@ export function KnowledgeGraphPreview() {
                   stroke={strokeColor}
                   strokeWidth="2.5"
                   filter={node.status !== "locked" ? "url(#nodeGlow)" : undefined}
-                  animate={
-                    node.status === "active"
-                      ? { scale: [1, 1.06, 1] }
-                      : undefined
-                  }
-                  transition={{
-                    repeat: Infinity,
-                    duration: 2.6,
-                    ease: "easeInOut",
-                  }}
                 />
                 <text
                   x={node.x}
