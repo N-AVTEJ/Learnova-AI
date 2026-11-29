@@ -28,8 +28,13 @@ function ConceptNodeComponent({ data, dragging }: NodeProps<ConceptFlowNode>) {
 
   return (
     <motion.div
-      layoutId={isSelected ? undefined : `kg-node-${concept.id}`}
-      initial={hasTransition ? { scale: 0.92 } : { opacity: 0, scale: 0.96 }}
+      initial={
+        prefersReducedMotion
+          ? false
+          : hasTransition
+          ? { scale: 0.92 }
+          : { opacity: 0, scale: 0.96 }
+      }
       animate={{
         opacity: isDimmed ? 0.22 : 1,
         scale: dragging
