@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Navbar } from "@/components/shared/navbar";
 import { TutorClient } from "@/components/tutor/tutor-client";
 import { getServerAuth, SERVER_API_BASE_URL } from "@/lib/auth-server";
@@ -19,6 +20,9 @@ export default async function TutorPage({
         },
         cache: "no-store",
       });
+      if (res.status === 401) {
+        redirect("/api/auth/logout");
+      }
       if (res.ok) {
         const data = (await res.json()) as {
           nodes?: { title: string }[];

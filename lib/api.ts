@@ -22,6 +22,9 @@ export async function apiFetch<T>(
   });
 
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.location.href = "/api/auth/logout";
+    }
     let message = `Request failed (${res.status})`;
     try {
       const body = await res.json();

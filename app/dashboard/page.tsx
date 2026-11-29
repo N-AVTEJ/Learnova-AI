@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Navbar } from "@/components/shared/navbar";
 import {
   DashboardClient,
@@ -70,6 +71,9 @@ export default async function DashboardPage() {
         cache: "no-store",
       });
 
+      if (res.status === 401) {
+        redirect("/api/auth/logout");
+      }
       if (!res.ok) {
         queryError = `Failed to load dashboard (${res.status})`;
       } else {
