@@ -3,7 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { SNAPPY_SPRING } from "@/lib/motion";
 import {
   Button,
   Card,
@@ -20,6 +22,7 @@ import { PageTransition } from "@/components/shared/page-transition";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const prefersReducedMotion = useReducedMotion();
   const redirectTo = searchParams.get("redirectedFrom") || "/dashboard";
 
   const [email, setEmail] = React.useState("");
@@ -57,9 +60,13 @@ function LoginForm() {
   return (
     <Card variant="glass" className="w-full max-w-md">
       <CardHeader className="text-center">
-        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-brand-gradient shadow-glow">
+        <motion.div
+          whileHover={prefersReducedMotion ? undefined : { rotate: 8, scale: 1.06 }}
+          transition={SNAPPY_SPRING}
+          className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-brand-gradient shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+        >
           <Sparkles className="h-5 w-5 text-white" />
-        </div>
+        </motion.div>
         <CardTitle className="text-h2">Welcome back</CardTitle>
         <CardDescription>
           Sign in to your Learnova AI workspace
@@ -101,14 +108,20 @@ function LoginForm() {
             />
           </div>
 
-          {error ? (
-            <div
-              role="alert"
-              className="rounded-md border border-status-danger/30 bg-status-danger/10 p-3 text-caption text-status-danger"
-            >
-              {error}
-            </div>
-          ) : null}
+          <AnimatePresence>
+            {error ? (
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+                role="alert"
+                className="rounded-md border border-status-danger/30 bg-status-danger/10 p-3 text-caption text-status-danger"
+              >
+                {error}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
           <Button
             type="submit"
@@ -117,6 +130,7 @@ function LoginForm() {
             disabled={loading}
           >
             {loading ? "Signing in..." : "Sign in"}
+            {!loading ? <ArrowRight className="h-4 w-4" /> : null}
           </Button>
         </CardContent>
       </form>
@@ -138,8 +152,12 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background bg-radial-spotlight px-6 py-12">
-      <PageTransition>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background bg-radial-spotlight px-6 py-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-grid-masked"
+      />
+      <PageTransition className="w-full max-w-md">
         <React.Suspense
           fallback={
             <Card variant="glass" className="w-full max-w-md space-y-4 p-8">
