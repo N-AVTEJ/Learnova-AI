@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  applyNodeChanges,
   Background,
   BackgroundVariant,
   Controls,
@@ -10,6 +11,7 @@ import {
   MiniMap,
   ReactFlow,
   type Edge,
+  type NodeChange,
   type NodeMouseHandler,
   type ReactFlowInstance,
 } from "@xyflow/react";
@@ -17,7 +19,6 @@ import "@xyflow/react/dist/style.css";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
-  ArrowRight,
   BookOpen,
   Bot,
   CheckCircle2,
@@ -73,6 +74,9 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
   const [selectedCourseId, setSelectedCourseId] = useState<string>("all");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [transitions, setTransitions] = useState<Record<string, MasteryStatus>>({});
+  const [dragPositions, setDragPositions] = useState<
+    Record<string, { x: number; y: number }>
+  >({});
   const [rfInstance, setRfInstance] = useState<ReactFlowInstance<ConceptFlowNode, Edge> | null>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -233,7 +237,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
       return {
         id: node.id,
         type: "concept",
-        position: positions[node.id] ?? { x: 0, y: 0 },
+        position: dragPositions[node.id] ?? positions[node.id] ?? { x: 0, y: 0 },
         data: {
           concept: node,
           isSelected,
@@ -243,7 +247,25 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
         },
       };
     });
-  }, [visibleNodes, positions, selectedNodeId, prereqChain, transitions]);
+  }, [visibleNodes, positions, dragPositions, selectedNodeId, prereqChain, transitions]);
+
+  const handleNodesChange = useCallback(
+    (changes: NodeChange<ConceptFlowNode>[]) => {
+      const hasPositionChange = changes.some(
+        (c) => c.type === "position" && c.position
+      );
+      if (!hasPositionChange) return;
+      setDragPositions((prev) => {
+        const next = { ...prev };
+        const updated = applyNodeChanges(changes, flowNodes);
+        for (const n of updated) {
+          next[n.id] = n.position;
+        }
+        return next;
+      });
+    },
+    [flowNodes]
+  );
 
   const flowEdges: Edge[] = useMemo(() => {
     return visibleEdges.map((edge) => {
@@ -318,7 +340,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-5">
             <div>
-              <p className="text-caption uppercase tracking-wider text-muted-foreground">
+              <p className="text-caption font-medium text-muted-foreground">
                 Overall Mastery
               </p>
               <div className="flex items-baseline gap-3 mt-1">
@@ -449,7 +471,6 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                   onClick={() => setSelectedNodeId(prereqChain.primaryPrereq!.id)}
                 >
                   Inspect {prereqChain.primaryPrereq.title}
-                  <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               ) : null}
               <Button
@@ -509,6 +530,8 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
               nodes={flowNodes}
               edges={flowEdges}
               nodeTypes={NODE_TYPES}
+              nodesDraggable
+              onNodesChange={handleNodesChange}
               onInit={setRfInstance}
               onNodeClick={handleNodeClick}
               onPaneClick={() => setSelectedNodeId(null)}
@@ -547,10 +570,8 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
           {selectedNode ? (
             <motion.aside
               key={selectedNode.id}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
+              layoutId={`kg-node-${selectedNode.id}`}
+              transition={{ type: "spring", stiffness: 320, damping: 28 }}
               className="lg:col-span-4"
             >
               <Card variant="glass" className="h-auto max-h-[540px] lg:h-[540px] flex flex-col overflow-hidden">
@@ -605,7 +626,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
 
                   {/* Past Mistakes & Questions Attempted */}
                   <div className="space-y-2.5">
-                    <h4 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <h4 className="text-caption font-semibold text-muted-foreground flex items-center gap-1.5">
                       <ClipboardCheck className="h-3.5 w-3.5" />
                       Past Attempts & Mistakes
                     </h4>
@@ -668,7 +689,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
 
                   {/* Recommended Next Exercises */}
                   <div className="space-y-2.5">
-                    <h4 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <h4 className="text-caption font-semibold text-muted-foreground flex items-center gap-1.5">
                       <BookOpen className="h-3.5 w-3.5" />
                       Recommended Next Exercises
                     </h4>
@@ -686,7 +707,6 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                                 {ex.assessment_type.replace("_", " ")} • Pass {Math.round(ex.passing_score)}%
                               </p>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-accent-blue shrink-0" />
                           </Link>
                         ))}
                       </div>
