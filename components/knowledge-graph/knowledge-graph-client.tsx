@@ -61,7 +61,8 @@ const STATUS_LABEL: Record<MasteryStatus, string> = {
   not_assessed: "Not assessed",
 };
 
-export function KnowledgeGraphClient() {
+export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string }) {
+  const snapshotKey = `${SNAPSHOT_KEY}:${userKey}`;
   const [graph, setGraph] = useState<KnowledgeGraphResponse | null>(null);
   const [recommendation, setRecommendation] = useState<RecommendationResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -84,7 +85,7 @@ export function KnowledgeGraphClient() {
 
       // Compare against previous session snapshot to animate mastery transitions
       try {
-        const rawPrev = sessionStorage.getItem(SNAPSHOT_KEY);
+        const rawPrev = sessionStorage.getItem(snapshotKey);
         if (rawPrev) {
           const prevMap = JSON.parse(rawPrev) as Record<string, MasteryStatus>;
           const nextTransitions: Record<string, MasteryStatus> = {};
@@ -110,7 +111,7 @@ export function KnowledgeGraphClient() {
         for (const node of data.nodes) {
           snapshot[node.id] = node.status;
         }
-        sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot));
+        sessionStorage.setItem(snapshotKey, JSON.stringify(snapshot));
       } catch {
         // Ignore storage errors in restricted environments
       }
@@ -122,7 +123,7 @@ export function KnowledgeGraphClient() {
       setLoading(false);
     }
     return statusChanged;
-  }, []);
+  }, [snapshotKey]);
 
   const loadRecommendation = useCallback(async (courseId: string) => {
     setRecLoading(true);

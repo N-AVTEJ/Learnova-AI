@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  Skeleton,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
 
@@ -141,8 +142,12 @@ export default function LoginPage() {
       <PageTransition>
         <React.Suspense
           fallback={
-            <Card variant="glass" className="w-full max-w-md p-8 text-center">
-              <p className="text-body text-muted-foreground">Loading...</p>
+            <Card variant="glass" className="w-full max-w-md space-y-4 p-8">
+              <Skeleton className="mx-auto h-10 w-10 rounded-md" />
+              <Skeleton className="mx-auto h-6 w-40" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
             </Card>
           }
         >
