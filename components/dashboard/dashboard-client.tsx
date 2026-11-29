@@ -36,7 +36,13 @@ import {
   ProgressBar,
   ProgressRing,
 } from "@/components/ui";
-import { PageTransition } from "@/components/shared/page-transition";
+import {
+  AnimatedNumber,
+  PageTransition,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/shared/page-transition";
+import { TACTILE_SPRING } from "@/lib/motion";
 
 export interface DashboardCourseItem {
   id: string;
@@ -170,77 +176,95 @@ export function DashboardClient({
           </Card>
         ) : (
           <>
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card variant="glass">
-            <CardContent className="flex items-center gap-4 p-6">
-              <ProgressRing value={overallMastery} size={68} strokeWidth={6} />
-              <div>
-                <p className="text-caption text-muted-foreground">
-                  Overall Mastery
-                </p>
-                <p className="text-h2 text-foreground">
-                  {Math.round(overallMastery)}%
-                </p>
-                <p className="text-caption text-muted-foreground">
-                  {masteredConceptsCount}/{totalConceptsCount} concepts mastered
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+        <StaggerGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StaggerItem>
+            <Card variant="glass" interactive className="h-full">
+              <CardContent className="flex items-center gap-4 p-6">
+                <ProgressRing value={overallMastery} size={68} strokeWidth={6} />
+                <div>
+                  <p className="text-caption text-muted-foreground">
+                    Overall Mastery
+                  </p>
+                  <p className="font-mono text-h2 text-foreground">
+                    <AnimatedNumber value={overallMastery} suffix="%" />
+                  </p>
+                  <p className="text-caption text-muted-foreground">
+                    <span className="font-mono text-foreground/80">
+                      {masteredConceptsCount}/{totalConceptsCount}
+                    </span>{" "}
+                    concepts mastered
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </StaggerItem>
 
-          <Card variant="glass">
-            <CardContent className="flex items-center justify-between p-6">
-              <div>
-                <p className="text-caption text-muted-foreground">
-                  Active Streak
-                </p>
-                <p className="mt-1 text-h1 text-foreground">
-                  {streakDays} {streakDays === 1 ? "day" : "days"}
-                </p>
-                <p className="text-caption text-muted-foreground">
-                  Consecutive study days
-                </p>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                <Flame className="h-6 w-6 text-amber-400" />
-              </div>
-            </CardContent>
-          </Card>
+          <StaggerItem>
+            <Card variant="glass" interactive className="h-full">
+              <CardContent className="flex items-center justify-between p-6">
+                <div>
+                  <p className="text-caption text-muted-foreground">
+                    Active Streak
+                  </p>
+                  <p className="mt-1 font-mono text-h1 text-foreground">
+                    <AnimatedNumber value={streakDays} />{" "}
+                    <span className="font-sans text-h3 font-normal text-muted-foreground">
+                      {streakDays === 1 ? "day" : "days"}
+                    </span>
+                  </p>
+                  <p className="text-caption text-muted-foreground">
+                    Consecutive study days
+                  </p>
+                </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                  <Flame className="h-6 w-6 text-amber-400" />
+                </div>
+              </CardContent>
+            </Card>
+          </StaggerItem>
 
-          <Card>
-            <CardContent className="flex items-center justify-between p-6">
-              <div>
-                <p className="text-caption text-muted-foreground">
-                  Assessments Completed
-                </p>
-                <p className="mt-1 text-h1 text-foreground">{completedCount}</p>
-                <p className="text-caption text-muted-foreground">
-                  Recorded evaluations
-                </p>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                <CheckCircle2 className="h-6 w-6 text-emerald-400" />
-              </div>
-            </CardContent>
-          </Card>
+          <StaggerItem>
+            <Card interactive className="h-full">
+              <CardContent className="flex items-center justify-between p-6">
+                <div>
+                  <p className="text-caption text-muted-foreground">
+                    Assessments Completed
+                  </p>
+                  <p className="mt-1 font-mono text-h1 text-foreground">
+                    <AnimatedNumber value={completedCount} />
+                  </p>
+                  <p className="text-caption text-muted-foreground">
+                    Recorded evaluations
+                  </p>
+                </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                  <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                </div>
+              </CardContent>
+            </Card>
+          </StaggerItem>
 
-          <Card>
-            <CardContent className="flex items-center justify-between p-6">
-              <div>
-                <p className="text-caption text-muted-foreground">
-                  Enrolled Courses
-                </p>
-                <p className="mt-1 text-h1 text-foreground">{courses.length}</p>
-                <p className="text-caption text-muted-foreground">
-                  Published tracks
-                </p>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                <BookOpen className="h-6 w-6 text-blue-400" />
-              </div>
-            </CardContent>
-          </Card>
-        </section>
+          <StaggerItem>
+            <Card interactive className="h-full">
+              <CardContent className="flex items-center justify-between p-6">
+                <div>
+                  <p className="text-caption text-muted-foreground">
+                    Enrolled Courses
+                  </p>
+                  <p className="mt-1 font-mono text-h1 text-foreground">
+                    <AnimatedNumber value={courses.length} />
+                  </p>
+                  <p className="text-caption text-muted-foreground">
+                    Published tracks
+                  </p>
+                </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                  <BookOpen className="h-6 w-6 text-blue-400" />
+                </div>
+              </CardContent>
+            </Card>
+          </StaggerItem>
+        </StaggerGrid>
 
         {/* Weekly Activity + Recent Performance */}
         <section className="mt-8 grid gap-6 lg:grid-cols-3">
@@ -335,23 +359,28 @@ export function DashboardClient({
                 </div>
               ) : (
                 recentPerformance.map((item) => (
-                  <div
+                  <motion.div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-elevated p-3"
+                    whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+                    transition={TACTILE_SPRING}
+                    className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-elevated p-3 transition-colors hover:border-border-strong"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-body font-medium text-foreground">
                         {item.assessmentTitle}
                       </p>
-                      <p className="text-caption text-muted-foreground">
+                      <p className="font-mono text-[11px] text-muted-foreground">
                         {new Date(item.completedAt).toLocaleDateString()} ·{" "}
                         {item.assessmentType}
                       </p>
                     </div>
-                    <Badge variant={item.passed ? "success" : "warning"}>
+                    <Badge
+                      variant={item.passed ? "success" : "warning"}
+                      className="font-mono"
+                    >
                       {Math.round(item.score)}%
                     </Badge>
-                  </div>
+                  </motion.div>
                 ))
               )}
             </CardContent>
@@ -381,6 +410,8 @@ export function DashboardClient({
                         ? undefined
                         : `course-card-${course.id}`
                     }
+                    whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                    transition={TACTILE_SPRING}
                     role="button"
                     tabIndex={0}
                     onClick={() => setSelectedCourse(course)}
@@ -390,7 +421,7 @@ export function DashboardClient({
                         setSelectedCourse(course);
                       }
                     }}
-                    className="rounded-md border border-border bg-surface-elevated p-4 space-y-3 cursor-pointer transition-colors hover:border-accent-violet/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+                    className="rounded-md border border-border bg-surface-elevated p-4 space-y-3 cursor-pointer transition-colors hover:border-accent-violet/50 hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -443,9 +474,11 @@ export function DashboardClient({
                 </div>
               ) : (
                 recommendedLessons.map((lesson) => (
-                  <div
+                  <motion.div
                     key={lesson.conceptId}
-                    className="flex flex-col gap-3 rounded-md border border-border bg-surface-elevated p-4 sm:flex-row sm:items-center sm:justify-between"
+                    whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+                    transition={TACTILE_SPRING}
+                    className="flex flex-col gap-3 rounded-md border border-border bg-surface-elevated p-4 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
@@ -478,7 +511,7 @@ export function DashboardClient({
                         Study with AI
                       </Link>
                     </Button>
-                  </div>
+                  </motion.div>
                 ))
               )}
             </CardContent>
