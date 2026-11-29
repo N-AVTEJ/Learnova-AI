@@ -7,6 +7,7 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
 } from "framer-motion";
 import {
   ArrowLeft,
@@ -175,22 +176,28 @@ function XpTweenCounter({
   fromZero?: boolean;
   className?: string;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const motionVal = useMotionValue(fromZero ? 0 : value);
   const [display, setDisplay] = useState(fromZero ? 0 : value);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplay(Math.round(value));
+      return;
+    }
     const controls = animate(motionVal, value, {
       duration: 0.55,
       ease: "easeOut",
       onUpdate: (latest) => setDisplay(Math.round(latest)),
     });
     return () => controls.stop();
-  }, [value, motionVal]);
+  }, [value, motionVal, prefersReducedMotion]);
 
   return <span className={cn("tabular-nums", className)}>{display}</span>;
 }
 
 function DifficultyMeter({ level }: { level: number }) {
+  const prefersReducedMotion = useReducedMotion();
   const labels = ["Intro", "Foundations", "Core", "Applied", "Mastery"];
   return (
     <div className="flex items-center gap-2">
@@ -198,12 +205,12 @@ function DifficultyMeter({ level }: { level: number }) {
         {[1, 2, 3, 4, 5].map((step) => (
           <motion.span
             key={step}
-            layout
+            layout={!prefersReducedMotion}
             animate={{
-              scale: step === level ? 1.15 : 1,
+              scale: !prefersReducedMotion && step === level ? 1.15 : 1,
               opacity: step <= level ? 1 : 0.25,
             }}
-            transition={{ duration: 0.2 }}
+            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2 }}
             className={cn(
               "h-2 w-4 rounded-full transition-colors",
               step <= level
@@ -225,6 +232,7 @@ export function AssessmentsClient({
 }: {
   initialCourse?: string;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [catalog, setCatalog] = useState<CatalogCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -644,10 +652,12 @@ export function AssessmentsClient({
 
               {/* Escalating Streak Counter */}
               <motion.div
-                animate={{
-                  scale: session.streak >= 2 ? [1, 1.06, 1] : 1,
-                }}
-                transition={{ duration: 0.3 }}
+                animate={
+                  prefersReducedMotion
+                    ? undefined
+                    : { scale: session.streak >= 2 ? [1, 1.06, 1] : 1 }
+                }
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3 }}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-caption font-semibold transition-all duration-300",
                   streakTier
@@ -656,7 +666,8 @@ export function AssessmentsClient({
                 <Flame
                   className={cn(
                     "h-3.5 w-3.5 transition-transform",
-                    session.streak >= 3 && "animate-pulse text-accent-violet"
+                    session.streak >= 3 && !prefersReducedMotion && "animate-pulse text-accent-violet",
+                    session.streak >= 3 && prefersReducedMotion && "text-accent-violet"
                   )}
                 />
                 <span className="font-mono tabular-nums">Streak {session.streak}</span>
@@ -766,9 +777,17 @@ export function AssessmentsClient({
                           key={option}
                           type="button"
                           disabled={Boolean(lastFeedback)}
-                          whileHover={lastFeedback ? undefined : { x: 2 }}
-                          whileTap={lastFeedback ? undefined : { scale: 0.99 }}
-                          transition={SNAPPY_SPRING}
+                          whileHover={
+                            lastFeedback || prefersReducedMotion ? undefined : { x: 2 }
+                          }
+                          whileTap={
+                            lastFeedback || prefersReducedMotion
+                              ? undefined
+                              : { scale: 0.99 }
+                          }
+                          transition={
+                            prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
+                          }
                           onClick={() => setSelectedOption(option)}
                           className={cn(
                             "w-full rounded-md border px-4 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
