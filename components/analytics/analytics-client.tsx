@@ -40,7 +40,6 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
-import { ScrollProgress } from "@/components/shared/scroll-progress";
 import type {
   MasteryStatus,
   RecommendationResponse,
@@ -286,7 +285,6 @@ export function AnalyticsClient() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <ScrollProgress />
       <PageTransition>
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

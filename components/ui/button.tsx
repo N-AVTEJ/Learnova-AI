@@ -62,8 +62,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const [mounted, setMounted] = React.useState(false);
+    React.useEffect(() => {
+      setMounted(true);
+    }, []);
+
     const prefersReducedMotion = useReducedMotion();
     const isMagnetic =
+      mounted &&
       (variant === "primary" || variant === undefined) &&
       !disabled &&
       !prefersReducedMotion;
@@ -96,7 +102,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <motion.span
           style={isMagnetic ? { x: springX, y: springY } : undefined}
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+          whileTap={mounted && !prefersReducedMotion ? { scale: 0.97 } : undefined}
           transition={{ duration: 0.14, ease: "easeOut" }}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
@@ -116,8 +122,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled}
         style={isMagnetic ? { x: springX, y: springY } : undefined}
-        whileHover={prefersReducedMotion ? undefined : { y: -1 }}
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+        whileHover={mounted && !prefersReducedMotion ? { y: -1 } : undefined}
+        whileTap={mounted && !prefersReducedMotion ? { scale: 0.97 } : undefined}
         transition={{ duration: 0.15, ease: "easeOut" }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}

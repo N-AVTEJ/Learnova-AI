@@ -14,7 +14,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] origin-left bg-brand-gradient"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-brand-gradient shadow-[0_0_10px_rgba(124,58,237,0.6),0_0_4px_rgba(59,130,246,0.5)]"
       style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress }}
     />
   );
