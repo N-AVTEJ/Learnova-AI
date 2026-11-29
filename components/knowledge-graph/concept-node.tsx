@@ -1,8 +1,9 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ProgressRing } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { STATUS_STYLE, StatusIcon } from "./mastery-transition";
 import type { KnowledgeGraphNodeData, MasteryStatus } from "./types";
@@ -17,33 +18,79 @@ export interface ConceptFlowNodeData extends Record<string, unknown> {
 
 export type ConceptFlowNode = Node<ConceptFlowNodeData, "concept">;
 
-function ConceptNodeComponent({ data }: NodeProps<ConceptFlowNode>) {
+function ConceptNodeComponent({ data, dragging }: NodeProps<ConceptFlowNode>) {
   const { concept, isSelected, isHighlighted, isDimmed, transitionFrom } = data;
   const style = STATUS_STYLE[concept.status];
   const scorePct = concept.mastery_score !== null ? Math.round(concept.mastery_score) : 0;
   const hasTransition = Boolean(transitionFrom && transitionFrom !== concept.status);
+  const [hovered, setHovered] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.div
-      layout
+      layoutId={isSelected ? undefined : `kg-node-${concept.id}`}
+      layout="position"
       initial={hasTransition ? { scale: 0.92 } : { opacity: 0, scale: 0.96 }}
       animate={{
         opacity: isDimmed ? 0.22 : 1,
-        scale: hasTransition ? [1.08, 1] : isSelected ? 1.03 : 1,
+        scale: dragging
+          ? 1.04
+          : hasTransition
+          ? [1.08, 1]
+          : isSelected
+          ? 1.03
+          : 1,
       }}
-      transition={{
-        duration: hasTransition ? 0.65 : 0.28,
-        ease: "easeOut",
-      }}
-      whileHover={{ scale: isDimmed ? 1 : 1.02 }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : hasTransition
+          ? { duration: 0.65, ease: "easeOut" }
+          : { type: "spring", stiffness: 340, damping: 24 }
+      }
+      whileHover={prefersReducedMotion ? undefined : { scale: isDimmed ? 1 : 1.02 }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
       className={cn(
-        "relative w-[248px] rounded-lg border p-3.5 backdrop-blur-md transition-colors duration-300 cursor-pointer select-none",
+        "relative w-[248px] rounded-lg border p-3.5 backdrop-blur-md transition-colors duration-300 cursor-grab active:cursor-grabbing select-none",
         style.container,
         hasTransition && "ring-2 ring-accent-violet shadow-glow",
         isSelected && "ring-2 ring-accent-violet shadow-glow",
         isHighlighted && !isSelected && "ring-2 ring-accent-blue/80 shadow-glow"
       )}
     >
+      {/* Hover mini mastery preview tooltip */}
+      <AnimatePresence>
+        {hovered && !dragging && !isSelected ? (
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            role="tooltip"
+            className="pointer-events-none absolute -top-[72px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5 rounded-lg glass-panel px-3 py-2 shadow-glass whitespace-nowrap"
+          >
+            <ProgressRing
+              value={concept.mastery_score !== null ? scorePct : 0}
+              size={36}
+              strokeWidth={3.5}
+              showLabel={false}
+            />
+            <div className="text-left">
+              <p className="text-caption font-semibold text-foreground tabular-nums">
+                {concept.mastery_score !== null ? `${scorePct}% mastery` : "Not assessed"}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {concept.past_attempts.length}{" "}
+                {concept.past_attempts.length === 1 ? "attempt" : "attempts"} · Click to inspect
+              </p>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
       <Handle
         type="target"
         position={Position.Left}
