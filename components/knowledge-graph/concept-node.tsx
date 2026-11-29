@@ -74,9 +74,9 @@ function ConceptNodeComponent({ data, dragging }: NodeProps<ConceptFlowNode>) {
           >
             <ProgressRing
               value={concept.mastery_score !== null ? scorePct : 0}
-              size={36}
+              size={38}
               strokeWidth={3.5}
-              showLabel={false}
+              className="[&_span]:text-[10px]"
             />
             <div className="text-left">
               <p className="text-caption font-semibold text-foreground tabular-nums">
