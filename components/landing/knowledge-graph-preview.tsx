@@ -146,12 +146,12 @@ export function KnowledgeGraphPreview() {
 
             return (
               <motion.g
-                key={node.id}
+                key={mounted ? `${node.id}-anim` : node.id}
                 style={{ transformOrigin: `${node.x}px ${node.y}px` }}
                 initial={
-                  prefersReducedMotion
-                    ? { opacity: 1, scale: 1 }
-                    : { opacity: 0, scale: 0.86 }
+                  mounted && !prefersReducedMotion
+                    ? { opacity: 0, scale: 0.86 }
+                    : false
                 }
                 animate={{ opacity: 1, scale: 1 }}
                 transition={
