@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Badge } from "@/components/ui";
 
@@ -34,6 +35,11 @@ function getNode(id: string): GraphNode {
 
 export function KnowledgeGraphPreview() {
   const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <div className="glass-panel relative overflow-hidden rounded-xl p-4 sm:p-6">
@@ -95,34 +101,36 @@ export function KnowledgeGraphPreview() {
                   stroke="rgba(255,255,255,0.1)"
                   strokeWidth="2"
                 />
-                <motion.path
-                  d={pathD}
-                  fill="none"
-                  stroke="url(#edgeGradient)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  initial={
-                    prefersReducedMotion
-                      ? { pathLength: 1, opacity: 0.9 }
-                      : { pathLength: 0, opacity: 0 }
-                  }
-                  animate={{ pathLength: 1, opacity: 0.9 }}
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : {
-                          pathLength: {
-                            duration: 0.42,
-                            ease: "easeOut",
-                            delay: 0.56 + idx * 0.08,
-                          },
-                          opacity: {
-                            duration: 0.2,
-                            delay: 0.56 + idx * 0.08,
-                          },
-                        }
-                  }
-                />
+                {mounted ? (
+                  <motion.path
+                    d={pathD}
+                    fill="none"
+                    stroke="url(#edgeGradient)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    initial={
+                      prefersReducedMotion
+                        ? { pathLength: 1, opacity: 0.9 }
+                        : { pathLength: 0, opacity: 0 }
+                    }
+                    animate={{ pathLength: 1, opacity: 0.9 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                            pathLength: {
+                              duration: 0.42,
+                              ease: "easeOut",
+                              delay: 0.56 + idx * 0.08,
+                            },
+                            opacity: {
+                              duration: 0.2,
+                              delay: 0.56 + idx * 0.08,
+                            },
+                          }
+                    }
+                  />
+                ) : null}
               </g>
             );
           })}
