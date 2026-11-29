@@ -290,7 +290,7 @@ export function CommandPalette() {
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => runItem(item)}
                     className={cn(
-                      "relative flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors",
+                      "relative isolate flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors",
                       isSelected
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground"
