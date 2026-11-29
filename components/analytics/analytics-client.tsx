@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useReducedMotion } from "framer-motion";
 import {
   Bar,
   BarChart,
@@ -18,7 +19,6 @@ import {
 import {
   AlertTriangle,
   ArrowDownRight,
-  ArrowRight,
   ArrowUpRight,
   BarChart3,
   Bot,
@@ -40,6 +40,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
+import { ScrollProgress } from "@/components/shared/scroll-progress";
 import type {
   MasteryStatus,
   RecommendationResponse,
@@ -157,6 +158,8 @@ function AnalyticsSkeleton() {
 }
 
 export function AnalyticsClient() {
+  const prefersReducedMotion = useReducedMotion();
+  const [animateCharts, setAnimateCharts] = useState(true);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [recommendation, setRecommendation] =
@@ -282,6 +285,7 @@ export function AnalyticsClient() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <ScrollProgress />
       <PageTransition>
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -390,10 +394,7 @@ export function AnalyticsClient() {
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Button variant="primary" asChild>
-                  <Link href="/assessments">
-                    Start First Assessment
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  <Link href="/assessments">Start First Assessment</Link>
                 </Button>
                 <Button variant="secondary" asChild>
                   <Link href="/tutor">
