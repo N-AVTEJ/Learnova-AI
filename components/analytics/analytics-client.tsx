@@ -502,7 +502,7 @@ export function AnalyticsClient() {
 
             {/* Charts Grid: Learning Trends (Line) + Topic-Wise Scores (Bar) */}
             <section className="mt-8 grid gap-6 lg:grid-cols-2">
-              <Card variant="glass">
+              <Card variant="glass" className="min-w-0">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -573,7 +573,7 @@ export function AnalyticsClient() {
                 </CardContent>
               </Card>
 
-              <Card variant="glass">
+              <Card variant="glass" className="min-w-0">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -661,14 +661,17 @@ export function AnalyticsClient() {
                   {improvementTopics.map((topic) => (
                     <div
                       key={topic.concept_id}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-elevated p-4"
+                      className="min-w-0 flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-elevated p-4"
                     >
                       <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2">
+                        <div className="min-w-0 flex items-center gap-2">
                           <p className="truncate text-body font-medium text-foreground">
                             {topic.concept_title}
                           </p>
-                          <Badge variant={STATUS_BADGE_VARIANT[topic.status]}>
+                          <Badge
+                            variant={STATUS_BADGE_VARIANT[topic.status]}
+                            className="shrink-0"
+                          >
                             {topic.status.replace("_", " ")}
                           </Badge>
                         </div>

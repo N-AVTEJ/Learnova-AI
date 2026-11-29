@@ -57,7 +57,7 @@ export function Navbar({ userEmail }: NavbarProps) {
         </Link>
 
         {/* Desktop nav */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 lg:gap-2">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 lg:gap-2">
           {AUTH_LINKS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -86,7 +86,7 @@ export function Navbar({ userEmail }: NavbarProps) {
         </nav>
 
         {/* Mobile menu toggle */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <Button
             variant="ghost"
             size="icon"
@@ -101,7 +101,7 @@ export function Navbar({ userEmail }: NavbarProps) {
 
       {/* Mobile drawer */}
       {mobileOpen ? (
-        <div className="border-t border-border bg-background/95 px-4 py-3 md:hidden">
+        <div className="border-t border-border bg-background/95 px-4 py-3 lg:hidden">
           <div className="flex flex-col gap-1.5">
             {AUTH_LINKS.map((item) => {
               const Icon = item.icon;
