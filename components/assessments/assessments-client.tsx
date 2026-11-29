@@ -3,14 +3,25 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  animate,
+  AnimatePresence,
+  motion,
+  useMotionValue,
+} from "framer-motion";
+import {
   ArrowLeft,
   ArrowRight,
+  Award,
   CheckCircle2,
   ClipboardCheck,
   Code2,
+  Flame,
+  Lightbulb,
   Loader2,
+  Play,
   Sparkles,
-  XCircle,
+  TrendingUp,
+  Zap,
 } from "lucide-react";
 import {
   Badge,
@@ -21,292 +32,505 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   ProgressBar,
   ProgressRing,
   Skeleton,
-  Textarea,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
+import {
+  MasteryTransitionCard,
+  STATUS_STYLE,
+  StatusIcon,
+} from "@/components/knowledge-graph/mastery-transition";
+import type { MasteryStatus } from "@/components/knowledge-graph/types";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-interface AssessmentQuestion {
+interface CatalogConcept {
   id: string;
-  type: "mcq" | "code";
-  prompt?: string;
-  question?: string;
-  options?: string[];
-  correct_answer?: string;
-  answer?: string;
-  explanation?: string;
-  starter_code?: string;
-  rubric?: string;
-}
-
-interface AssessmentItem {
-  id: string;
-  course_id: string;
-  concept_id: string | null;
   title: string;
-  assessment_type: string;
-  questions: AssessmentQuestion[];
-  passing_score: number;
-  course_title?: string | null;
-  concept_title?: string | null;
-  latest_score?: number | null;
-  latest_passed?: boolean | null;
-  latest_completed_at?: string | null;
+  summary: string | null;
+  order_index: number;
+  question_count: number;
+  mastery_score: number | null;
+  status: MasteryStatus;
 }
 
-interface QuestionFeedback {
+interface CatalogCourse {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  difficulty: string;
+  concepts: CatalogConcept[];
+}
+
+interface AdaptiveQuestion {
+  id: string;
+  concept_id: string;
+  concept_title: string;
+  difficulty: number;
+  question_type: string;
+  question_text: string;
+  options: string[];
+  question_number: number;
+  max_questions: number;
+}
+
+interface AdaptiveSessionState {
+  session_id: string;
+  course_id: string | null;
+  course_title: string | null;
+  status: "in_progress" | "completed";
+  xp_earned: number;
+  streak: number;
+  best_streak: number;
+  total_answered: number;
+  total_correct: number;
+  current_concept_index: number;
+  total_concepts: number;
+  current_difficulty: number;
+}
+
+interface AdaptiveStartResponse {
+  session: AdaptiveSessionState;
+  question: AdaptiveQuestion;
+}
+
+interface AdaptiveFeedback {
   question_id: string;
   correct: boolean;
-  score: number;
-  feedback: string;
+  correct_answer: string;
+  explanation: string;
+  xp_awarded: number;
+  previous_difficulty: number;
+  next_difficulty: number;
 }
 
-interface SubmitResult {
-  result_id: string;
-  assessment_id: string;
-  score: number;
-  passed: boolean;
+interface AdaptiveLevelUp {
+  concept_id: string;
+  concept_title: string;
+  from_status: MasteryStatus;
+  to_status: MasteryStatus;
+  previous_score: number | null;
+  new_score: number;
+  mastery_level: number;
+}
+
+interface AdaptiveConceptSummary {
+  concept_id: string;
+  concept_title: string;
+  mastery_level: number;
+  previous_score: number | null;
+  new_score: number;
+  score_delta: number;
+  previous_status: MasteryStatus;
+  new_status: MasteryStatus;
+  leveled_up: boolean;
+  confidence: number;
+  questions_answered: number;
   correct_count: number;
-  total_count: number;
-  summary: string;
-  question_results: QuestionFeedback[];
-  mastery_update: {
-    concept_id: string;
-    previous_score: number | null;
-    new_score: number;
-    confidence: number;
-  } | null;
-  completed_at: string;
+  xp_earned: number;
+  stop_reason: string;
+}
+
+interface AdaptiveSessionSummary {
+  session_id: string;
+  total_xp: number;
+  total_answered: number;
+  total_correct: number;
+  accuracy: number;
+  best_streak: number;
+  concepts_assessed: AdaptiveConceptSummary[];
+  concepts_leveled_up: AdaptiveConceptSummary[];
+  most_improved_concept: AdaptiveConceptSummary | null;
+}
+
+interface AdaptiveAnswerResponse {
+  session: AdaptiveSessionState;
+  feedback: AdaptiveFeedback;
+  concept_completed: boolean;
+  concept_result: AdaptiveConceptSummary | null;
+  level_up: AdaptiveLevelUp | null;
+  next_question: AdaptiveQuestion | null;
+  session_summary: AdaptiveSessionSummary | null;
+}
+
+function XpTweenCounter({ value, className }: { value: number; className?: string }) {
+  const motionVal = useMotionValue(value);
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    const controls = animate(motionVal, value, {
+      duration: 0.55,
+      ease: "easeOut",
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [value, motionVal]);
+
+  return <span className={cn("tabular-nums", className)}>{display}</span>;
+}
+
+function DifficultyMeter({ level }: { level: number }) {
+  const labels = ["Intro", "Foundations", "Core", "Applied", "Mastery"];
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1" aria-label={`Difficulty ${level} of 5`}>
+        {[1, 2, 3, 4, 5].map((step) => (
+          <motion.span
+            key={step}
+            layout
+            animate={{
+              scale: step === level ? 1.15 : 1,
+              opacity: step <= level ? 1 : 0.25,
+            }}
+            transition={{ duration: 0.2 }}
+            className={cn(
+              "h-2 w-4 rounded-full transition-colors",
+              step <= level
+                ? "bg-gradient-to-r from-accent-violet to-accent-blue"
+                : "bg-border-strong"
+            )}
+          />
+        ))}
+      </div>
+      <span className="text-caption font-medium text-purple-200">
+        L{level} · {labels[level - 1] || "Core"}
+      </span>
+    </div>
+  );
 }
 
 export function AssessmentsClient() {
-  const [assessments, setAssessments] = useState<AssessmentItem[]>([]);
+  const [catalog, setCatalog] = useState<CatalogCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [startingId, setStartingId] = useState<string | null>(null);
 
-  const [activeAssessment, setActiveAssessment] =
-    useState<AssessmentItem | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [instantFeedback, setInstantFeedback] = useState<
-    Record<string, { checked: boolean; correct: boolean | null; message: string }>
-  >({});
+  const [session, setSession] = useState<AdaptiveSessionState | null>(null);
+  const [currentQuestion, setCurrentQuestion] = useState<AdaptiveQuestion | null>(null);
+  const [selectedOption, setSelectedOption] = useState<string>("");
+  const [submittingAnswer, setSubmittingAnswer] = useState(false);
+  const [answerError, setAnswerError] = useState<string | null>(null);
 
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitResult, setSubmitResult] = useState<SubmitResult | null>(null);
+  const [lastFeedback, setLastFeedback] = useState<AdaptiveFeedback | null>(null);
+  const [pendingNextQuestion, setPendingNextQuestion] = useState<AdaptiveQuestion | null>(null);
+  const [pendingSummary, setPendingSummary] = useState<AdaptiveSessionSummary | null>(null);
+  const [levelUpModal, setLevelUpModal] = useState<AdaptiveLevelUp | null>(null);
+  const [sessionSummary, setSessionSummary] = useState<AdaptiveSessionSummary | null>(null);
 
-  async function loadAssessments() {
+  async function loadCatalog() {
     setLoading(true);
     setLoadError(null);
     try {
-      const data = await apiFetch<AssessmentItem[]>("/api/assessments");
-      setAssessments(data);
+      const data = await apiFetch<CatalogCourse[]>("/api/assessments/adaptive/catalog");
+      setCatalog(data);
     } catch (err) {
-      setLoadError(
-        err instanceof Error ? err.message : "Failed to load assessments"
-      );
+      setLoadError(err instanceof Error ? err.message : "Failed to load diagnostic catalog");
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    loadAssessments();
+    loadCatalog();
   }, []);
 
-  function startAssessment(assessment: AssessmentItem) {
-    const initialAnswers: Record<string, string> = {};
-    assessment.questions.forEach((q, idx) => {
-      const qid = String(q.id || `q${idx + 1}`);
-      if (q.type === "code" && q.starter_code) {
-        initialAnswers[qid] = q.starter_code;
-      }
-    });
-    setActiveAssessment(assessment);
-    setAnswers(initialAnswers);
-    setInstantFeedback({});
-    setSubmitError(null);
-    setSubmitResult(null);
+  function broadcastMasteryUpdate() {
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel("learnova-mastery");
+      channel.postMessage({ type: "assessment_submitted" });
+      channel.close();
+    }
   }
 
-  function handleCheckQuestion(q: AssessmentQuestion, qid: string) {
-    const studentAnswer = (answers[qid] || "").trim();
-    if (!studentAnswer) {
-      setInstantFeedback((prev) => ({
-        ...prev,
-        [qid]: {
-          checked: true,
-          correct: false,
-          message: "Please enter or select an answer first.",
-        },
-      }));
-      return;
-    }
-
-    if (q.type === "mcq") {
-      const expected = (q.correct_answer || q.answer || "").trim();
-      const isCorrect =
-        expected.length > 0 &&
-        studentAnswer.toLowerCase() === expected.toLowerCase();
-      setInstantFeedback((prev) => ({
-        ...prev,
-        [qid]: {
-          checked: true,
-          correct: expected ? isCorrect : null,
-          message: expected
-            ? isCorrect
-              ? q.explanation || "Correct! Nice work."
-              : `Not quite. ${q.explanation || "Review the concept and try again."}`
-            : "Answer recorded. Submit for full Gemini evaluation.",
-        },
-      }));
-      return;
-    }
-
-    setInstantFeedback((prev) => ({
-      ...prev,
-      [qid]: {
-        checked: true,
-        correct: null,
-        message:
-          q.rubric ||
-          "Code draft looks ready—submit the assessment for full Gemini evaluation.",
-      },
-    }));
-  }
-
-  async function handleSubmitAssessment() {
-    if (!activeAssessment || submitting) return;
-    setSubmitting(true);
-    setSubmitError(null);
+  async function startDiagnostic(params: {
+    key: string;
+    courseId?: string;
+    conceptIds?: string[];
+  }) {
+    setStartingId(params.key);
+    setAnswerError(null);
+    setLastFeedback(null);
+    setPendingNextQuestion(null);
+    setPendingSummary(null);
+    setLevelUpModal(null);
+    setSessionSummary(null);
+    setSelectedOption("");
 
     try {
-      const result = await apiFetch<SubmitResult>(
-        `/api/assessments/${activeAssessment.id}/submit`,
-        {
-          method: "POST",
-          body: JSON.stringify({ answers }),
-        }
-      );
-      setSubmitResult(result);
-      if (typeof BroadcastChannel !== "undefined") {
-        const channel = new BroadcastChannel("learnova-mastery");
-        channel.postMessage({ type: "assessment_submitted", resultId: result.result_id });
-        channel.close();
-      }
-      await loadAssessments();
+      const resp = await apiFetch<AdaptiveStartResponse>("/api/assessments/adaptive/start", {
+        method: "POST",
+        body: JSON.stringify({
+          course_id: params.courseId ?? null,
+          concept_ids: params.conceptIds ?? null,
+          max_concepts: 3,
+        }),
+      });
+      setSession(resp.session);
+      setCurrentQuestion(resp.question);
     } catch (err) {
-      setSubmitError(
-        err instanceof Error ? err.message : "Failed to submit assessment"
-      );
+      setLoadError(err instanceof Error ? err.message : "Unable to start adaptive diagnostic");
     } finally {
-      setSubmitting(false);
+      setStartingId(null);
     }
   }
 
-  // Performance Summary View
-  if (activeAssessment && submitResult) {
+  async function handleSubmitAnswer() {
+    if (!session || !currentQuestion || !selectedOption || submittingAnswer || lastFeedback) {
+      return;
+    }
+    setSubmittingAnswer(true);
+    setAnswerError(null);
+
+    try {
+      const resp = await apiFetch<AdaptiveAnswerResponse>("/api/assessments/adaptive/answer", {
+        method: "POST",
+        body: JSON.stringify({
+          session_id: session.session_id,
+          question_id: currentQuestion.id,
+          answer: selectedOption,
+        }),
+      });
+
+      setSession(resp.session);
+      setLastFeedback(resp.feedback);
+      setPendingNextQuestion(resp.next_question);
+      setPendingSummary(resp.session_summary);
+
+      if (resp.concept_completed) {
+        broadcastMasteryUpdate();
+      }
+
+      if (resp.level_up) {
+        setTimeout(() => {
+          setLevelUpModal(resp.level_up);
+        }, 520);
+      }
+    } catch (err) {
+      setAnswerError(err instanceof Error ? err.message : "Failed to submit answer");
+    } finally {
+      setSubmittingAnswer(false);
+    }
+  }
+
+  function advanceAfterFeedback() {
+    setLevelUpModal(null);
+    setLastFeedback(null);
+    setSelectedOption("");
+
+    if (pendingSummary) {
+      setSessionSummary(pendingSummary);
+      setCurrentQuestion(null);
+      setPendingNextQuestion(null);
+      setPendingSummary(null);
+      loadCatalog();
+      return;
+    }
+
+    if (pendingNextQuestion) {
+      setCurrentQuestion(pendingNextQuestion);
+      setPendingNextQuestion(null);
+    }
+  }
+
+  function resetToCatalog() {
+    setSession(null);
+    setCurrentQuestion(null);
+    setLastFeedback(null);
+    setPendingNextQuestion(null);
+    setPendingSummary(null);
+    setLevelUpModal(null);
+    setSessionSummary(null);
+    setSelectedOption("");
+    setAnswerError(null);
+    loadCatalog();
+  }
+
+  // 1. End-of-Session Summary Screen
+  if (sessionSummary) {
+    const highlight = sessionSummary.most_improved_concept;
     return (
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <PageTransition>
-          <Card variant="glass">
+          <Card variant="glass" className="overflow-hidden">
             <CardHeader className="border-b border-border">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <Badge variant={submitResult.passed ? "success" : "warning"}>
-                    {submitResult.passed ? "Passed" : "Needs Review"}
+                  <Badge variant="accent" className="gap-1.5">
+                    <Award className="h-3.5 w-3.5" />
+                    Diagnostic Complete
                   </Badge>
                   <CardTitle className="mt-2 text-h1">
-                    {activeAssessment.title} — Summary
+                    Session Mastery Summary
                   </CardTitle>
                   <CardDescription>
-                    Evaluated by Gemini &amp; saved to SQLite
+                    Adaptive results synced with your Learning Twin and Analytics
                   </CardDescription>
                 </div>
                 <ProgressRing
-                  value={submitResult.score}
-                  size={84}
-                  strokeWidth={6}
-                  label="Score"
+                  value={sessionSummary.accuracy}
+                  size={88}
+                  strokeWidth={7}
+                  label="Accuracy"
                 />
               </div>
             </CardHeader>
 
             <CardContent className="space-y-6 pt-6">
-              <div className="rounded-lg border border-border bg-surface-elevated p-4 space-y-2">
-                <div className="flex items-center gap-2 text-caption font-medium text-purple-300">
-                  <Sparkles className="h-4 w-4" />
-                  AI Evaluation Summary ({submitResult.correct_count}/
-                  {submitResult.total_count} correct)
-                </div>
-                <p className="text-body text-foreground">
-                  {submitResult.summary}
-                </p>
+              {/* Key Metrics Row */}
+              <div className="grid gap-4 sm:grid-cols-3">
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="rounded-lg border border-accent-violet/40 bg-accent-violet/10 p-4"
+                >
+                  <div className="flex items-center gap-2 text-caption text-purple-200">
+                    <Zap className="h-4 w-4 text-accent-violet" />
+                    Total XP Earned
+                  </div>
+                  <p className="mt-1 text-h1 font-bold text-foreground">
+                    +<XpTweenCounter value={sessionSummary.total_xp} /> XP
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.08 }}
+                  className="rounded-lg border border-border bg-surface-elevated p-4"
+                >
+                  <div className="flex items-center gap-2 text-caption text-muted-foreground">
+                    <Flame className="h-4 w-4 text-accent-blue" />
+                    Best Streak
+                  </div>
+                  <p className="mt-1 text-h1 font-bold text-foreground tabular-nums">
+                    {sessionSummary.best_streak}
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.16 }}
+                  className="rounded-lg border border-border bg-surface-elevated p-4"
+                >
+                  <div className="flex items-center gap-2 text-caption text-muted-foreground">
+                    <TrendingUp className="h-4 w-4 text-emerald-400" />
+                    Concepts Leveled
+                  </div>
+                  <p className="mt-1 text-h1 font-bold text-foreground tabular-nums">
+                    {sessionSummary.concepts_leveled_up.length} / {sessionSummary.concepts_assessed.length}
+                  </p>
+                </motion.div>
               </div>
 
-              {submitResult.mastery_update ? (
-                <div className="rounded-lg border border-accent-violet/30 bg-accent-violet/10 p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-caption text-purple-200">
-                      Concept Mastery Updated
-                    </p>
-                    <p className="text-h3 text-foreground">
-                      {submitResult.mastery_update.previous_score !== null
-                        ? `${Math.round(
-                            submitResult.mastery_update.previous_score
-                          )}% → `
-                        : "New: "}
-                      {Math.round(submitResult.mastery_update.new_score)}%
-                    </p>
+              {/* Animated Highlight Reveal */}
+              {highlight ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.22, ease: "easeOut" }}
+                  className="space-y-2"
+                >
+                  <div className="flex items-center gap-2 text-caption font-semibold text-purple-200">
+                    <Sparkles className="h-4 w-4 text-accent-violet" />
+                    Session Highlight — Top Growth Concept
                   </div>
-                  <Badge variant="accent">
-                    Confidence:{" "}
-                    {Math.round(submitResult.mastery_update.confidence * 100)}%
-                  </Badge>
-                </div>
-              ) : null}
-
-              <div className="space-y-3">
-                <h3 className="text-h3 text-foreground">Question Breakdown</h3>
-                {submitResult.question_results.map((qr, idx) => (
-                  <div
-                    key={qr.question_id || idx}
-                    className="rounded-md border border-border bg-surface-elevated p-4 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-body font-medium text-foreground">
-                        Question {idx + 1}
-                      </span>
-                      <Badge variant={qr.correct ? "success" : "warning"}>
-                        {qr.correct ? "Correct" : "Needs Work"}
+                  {highlight.leveled_up ? (
+                    <MasteryTransitionCard
+                      title={highlight.concept_title}
+                      subtitle={`${highlight.correct_count}/${highlight.questions_answered} correct · +${highlight.xp_earned} XP`}
+                      fromStatus={highlight.previous_status}
+                      toStatus={highlight.new_status}
+                      newScore={highlight.new_score}
+                    />
+                  ) : (
+                    <div className="rounded-lg border border-accent-blue/40 bg-accent-blue/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-h3 font-semibold text-foreground">
+                          {highlight.concept_title}
+                        </p>
+                        <p className="text-caption text-muted-foreground">
+                          {highlight.correct_count}/{highlight.questions_answered} correct · Level {highlight.mastery_level}/5 · +{highlight.xp_earned} XP
+                        </p>
+                      </div>
+                      <Badge variant="accent">
+                        Mastery: {Math.round(highlight.new_score)}%
                       </Badge>
                     </div>
-                    <p className="text-caption text-muted-foreground">
-                      {qr.feedback}
-                    </p>
-                  </div>
-                ))}
+                  )}
+                </motion.div>
+              ) : null}
+
+              {/* Concepts Breakdown */}
+              <div className="space-y-3">
+                <h3 className="text-h3 text-foreground">Concepts Assessed</h3>
+                <div className="grid gap-3">
+                  {sessionSummary.concepts_assessed.map((c, idx) => {
+                    const style = STATUS_STYLE[c.new_status];
+                    const fromLabel = STATUS_STYLE[c.previous_status].label;
+                    return (
+                      <motion.div
+                        key={c.concept_id}
+                        initial={{ opacity: 0, x: -8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 + idx * 0.06 }}
+                        className={cn(
+                          "rounded-md border p-4 flex flex-wrap items-center justify-between gap-3",
+                          c.leveled_up
+                            ? "border-accent-violet/50 bg-accent-violet/10"
+                            : "border-border bg-surface-elevated"
+                        )}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-body font-semibold text-foreground">
+                              {c.concept_title}
+                            </span>
+                            {c.leveled_up ? (
+                              <Badge variant="accent" className="text-[11px]">
+                                Leveled Up: {fromLabel} → {style.label}
+                              </Badge>
+                            ) : null}
+                          </div>
+                          <p className="text-caption text-muted-foreground">
+                            {c.correct_count}/{c.questions_answered} correct · +{c.xp_earned} XP · Mastery {Math.round(c.new_score)}%
+                          </p>
+                        </div>
+
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+                            style.pill
+                          )}
+                        >
+                          <StatusIcon status={c.new_status} className={cn("h-3.5 w-3.5", style.iconColor)} />
+                          {style.label}
+                        </span>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               </div>
             </CardContent>
 
             <CardFooter className="flex flex-wrap justify-between gap-3 border-t border-border pt-6">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setActiveAssessment(null);
-                  setSubmitResult(null);
-                }}
-              >
+              <Button variant="secondary" onClick={resetToCatalog}>
                 <ArrowLeft className="h-4 w-4" />
-                Back to Assessments
+                Back to Diagnostic Hub
               </Button>
               <div className="flex flex-wrap items-center gap-2.5">
                 <Button variant="secondary" asChild>
-                  <Link href="/knowledge-graph">Learning Twin</Link>
+                  <Link href="/knowledge-graph">Inspect Learning Twin</Link>
                 </Button>
                 <Button variant="primary" asChild>
                   <Link href="/analytics">
@@ -322,208 +546,349 @@ export function AssessmentsClient() {
     );
   }
 
-  // Quiz-Taking Flow
-  if (activeAssessment) {
-    const total = activeAssessment.questions.length;
-    const answeredCount = activeAssessment.questions.filter((q, idx) => {
-      const qid = String(q.id || `q${idx + 1}`);
-      const val = (answers[qid] || "").trim();
-      if (!val) return false;
-      if (q.type === "code" && q.starter_code && val === q.starter_code.trim()) {
-        return false;
-      }
-      return true;
-    }).length;
-    const progressPct = total > 0 ? (answeredCount / total) * 100 : 0;
+  // 2. Active Adaptive Diagnostic Session
+  if (session && currentQuestion) {
+    const streakTier =
+      session.streak >= 3
+        ? "border-accent-violet bg-gradient-to-r from-accent-violet/25 to-accent-blue/20 shadow-[0_0_26px_-2px_rgba(124,58,237,0.65)] text-purple-100"
+        : session.streak === 2
+        ? "border-accent-violet/70 bg-accent-violet/15 shadow-[0_0_18px_-4px_rgba(124,58,237,0.45)] text-purple-200"
+        : session.streak === 1
+        ? "border-accent-blue/55 bg-accent-blue/10 text-blue-200"
+        : "border-border bg-surface-elevated text-muted-foreground";
+
+    const conceptProgressPct =
+      (currentQuestion.question_number / currentQuestion.max_questions) * 100;
 
     return (
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <PageTransition>
+          {/* Top HUD Bar */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setActiveAssessment(null)}
-            >
+            <Button variant="ghost" size="sm" onClick={resetToCatalog}>
               <ArrowLeft className="h-4 w-4" />
-              All Assessments
+              Exit Diagnostic
             </Button>
-            <div className="flex items-center gap-2">
-              {activeAssessment.concept_title ? (
-                <Badge variant="accent">{activeAssessment.concept_title}</Badge>
-              ) : null}
-              <Badge variant="outline">
-                Pass: {Math.round(activeAssessment.passing_score)}%
-              </Badge>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Live XP Counter */}
+              <div className="relative inline-flex items-center gap-2 rounded-full border border-accent-violet/45 bg-accent-violet/15 px-3.5 py-1.5 text-caption font-semibold text-purple-100">
+                <Zap className="h-3.5 w-3.5 text-accent-violet" />
+                <span>
+                  <XpTweenCounter value={session.xp_earned} /> XP
+                </span>
+                <AnimatePresence>
+                  {lastFeedback?.correct && lastFeedback.xp_awarded > 0 ? (
+                    <motion.span
+                      key={lastFeedback.question_id}
+                      initial={{ opacity: 0, y: 6, scale: 0.8 }}
+                      animate={{ opacity: 1, y: -18, scale: 1 }}
+                      exit={{ opacity: 0, y: -28 }}
+                      transition={{ duration: 0.65, ease: "easeOut" }}
+                      className="pointer-events-none absolute -top-1 right-2 rounded-full bg-brand-gradient px-2 py-0.5 text-[10px] font-bold text-white shadow-glow"
+                    >
+                      +{lastFeedback.xp_awarded} XP
+                    </motion.span>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+
+              {/* Escalating Streak Counter */}
+              <motion.div
+                animate={{
+                  scale: session.streak >= 2 ? [1, 1.06, 1] : 1,
+                }}
+                transition={{ duration: 0.3 }}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-caption font-semibold transition-all duration-300",
+                  streakTier
+                )}
+              >
+                <Flame
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform",
+                    session.streak >= 3 && "animate-pulse text-accent-violet"
+                  )}
+                />
+                <span className="tabular-nums">Streak {session.streak}</span>
+              </motion.div>
             </div>
           </div>
 
+          {/* Concept & Difficulty Header Card */}
           <Card variant="glass" className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-h1">{activeAssessment.title}</CardTitle>
-              <CardDescription>
-                {answeredCount} of {total} questions answered
-              </CardDescription>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Badge variant="accent">
+                    Concept {session.current_concept_index + 1} of {session.total_concepts}
+                  </Badge>
+                  {session.course_title ? (
+                    <span className="text-caption text-muted-foreground">
+                      {session.course_title}
+                    </span>
+                  ) : null}
+                </div>
+                <DifficultyMeter level={currentQuestion.difficulty} />
+              </div>
+              <CardTitle className="pt-1 text-h2">
+                {currentQuestion.concept_title}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <ProgressBar value={progressPct} showLabel />
+              <div className="flex items-center justify-between text-caption text-muted-foreground mb-1.5">
+                <span>
+                  Question {currentQuestion.question_number} of up to {currentQuestion.max_questions}
+                </span>
+                <span>Adapts live to your answers</span>
+              </div>
+              <ProgressBar value={conceptProgressPct} />
             </CardContent>
           </Card>
 
-          <div className="space-y-6">
-            {activeAssessment.questions.map((q, idx) => {
-              const qid = String(q.id || `q${idx + 1}`);
-              const promptText = q.prompt || q.question || "";
-              const fb = instantFeedback[qid];
+          {/* Active Question Card */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentQuestion.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={
+                lastFeedback && !lastFeedback.correct
+                  ? { opacity: 1, y: 0, x: [0, -5, 5, -3, 3, 0] }
+                  : { opacity: 1, y: 0, x: 0 }
+              }
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.28, ease: "easeOut" }}
+            >
+              <Card
+                variant="glass"
+                className={cn(
+                  "relative overflow-hidden transition-all duration-300",
+                  lastFeedback?.correct &&
+                    "border-accent-violet/70 shadow-[0_0_32px_-6px_rgba(124,58,237,0.55)]"
+                )}
+              >
+                {/* Violet/Blue Celebration Burst on Correct Answer */}
+                <AnimatePresence>
+                  {lastFeedback?.correct ? (
+                    <motion.div
+                      initial={{ opacity: 0.7, scale: 0.75 }}
+                      animate={{ opacity: 0, scale: 1.5 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.65, ease: "easeOut" }}
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-br from-accent-violet/25 via-accent-blue/20 to-transparent"
+                    />
+                  ) : null}
+                </AnimatePresence>
 
-              return (
-                <Card key={qid}>
-                  <CardHeader>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-caption font-medium text-purple-300">
-                        Question {idx + 1} of {total}
-                      </span>
-                      <Badge variant="outline" className="uppercase">
-                        {q.type === "code" ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Code2 className="h-3 w-3" />
-                            Code
-                          </span>
-                        ) : (
-                          "MCQ"
-                        )}
-                      </Badge>
-                    </div>
-                    <CardTitle className="pt-1">{promptText}</CardTitle>
-                  </CardHeader>
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-caption font-medium text-purple-300">
+                      Difficulty {currentQuestion.difficulty}/5
+                    </span>
+                    <Badge variant="outline" className="uppercase">
+                      {currentQuestion.question_type === "code_output" ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Code2 className="h-3 w-3" />
+                          Code Output
+                        </span>
+                      ) : (
+                        "MCQ"
+                      )}
+                    </Badge>
+                  </div>
+                  <CardTitle className="pt-2 text-h3 leading-relaxed whitespace-pre-wrap">
+                    {currentQuestion.question_text}
+                  </CardTitle>
+                </CardHeader>
 
-                  <CardContent className="space-y-4">
-                    {q.type === "mcq" && Array.isArray(q.options) ? (
-                      <div className="grid gap-2.5">
-                        {q.options.map((option) => {
-                          const selected = answers[qid] === option;
-                          return (
-                            <button
-                              key={option}
-                              type="button"
-                              onClick={() =>
-                                setAnswers((prev) => ({
-                                  ...prev,
-                                  [qid]: option,
-                                }))
-                              }
-                              className={cn(
-                                "w-full rounded-md border px-4 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
-                                selected
-                                  ? "border-accent-violet bg-accent-violet/20 text-foreground"
-                                  : "border-border-strong bg-surface-elevated text-muted-foreground hover:text-foreground"
-                              )}
-                            >
-                              {option}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <Textarea
-                        value={answers[qid] || ""}
-                        onChange={(e) =>
-                          setAnswers((prev) => ({
-                            ...prev,
-                            [qid]: e.target.value,
-                          }))
-                        }
-                        rows={6}
-                        placeholder="Write your code solution here..."
-                        className="font-mono text-xs"
-                      />
-                    )}
+                <CardContent className="space-y-4">
+                  <div className="grid gap-2.5">
+                    {currentQuestion.options.map((option) => {
+                      const isSelected = selectedOption === option;
+                      const isCorrectOption =
+                        lastFeedback &&
+                        option.trim().toLowerCase() ===
+                          lastFeedback.correct_answer.trim().toLowerCase();
+                      const isWrongSelected =
+                        lastFeedback && isSelected && !lastFeedback.correct;
 
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => handleCheckQuestion(q, qid)}
-                      >
-                        Check Answer
-                      </Button>
-                    </div>
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          disabled={Boolean(lastFeedback)}
+                          onClick={() => setSelectedOption(option)}
+                          className={cn(
+                            "w-full rounded-md border px-4 py-3 text-left text-body transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                            lastFeedback
+                              ? isCorrectOption
+                                ? "border-accent-blue bg-accent-blue/20 text-foreground"
+                                : isWrongSelected
+                                ? "border-amber-400/60 bg-amber-500/10 text-amber-100"
+                                : "border-border bg-surface-elevated/60 text-muted-foreground opacity-70"
+                              : isSelected
+                              ? "border-accent-violet bg-accent-violet/20 text-foreground shadow-glow"
+                              : "border-border-strong bg-surface-elevated text-muted-foreground hover:border-accent-violet/50 hover:text-foreground"
+                          )}
+                        >
+                          {option}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                    {fb?.checked ? (
-                      <div
+                  {/* Per-Question Feedback Banner */}
+                  <AnimatePresence>
+                    {lastFeedback ? (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22 }}
                         className={cn(
-                          "flex items-start gap-2 rounded-md border p-3 text-caption",
-                          fb.correct === true
-                            ? "border-status-success/40 bg-status-success/10 text-emerald-200"
-                            : fb.correct === false
-                            ? "border-status-warning/40 bg-status-warning/10 text-amber-200"
-                            : "border-border-strong bg-surface-elevated text-muted-foreground"
+                          "rounded-lg border p-4 space-y-2",
+                          lastFeedback.correct
+                            ? "border-accent-violet/50 bg-gradient-to-r from-accent-violet/15 to-accent-blue/15 text-purple-100"
+                            : "border-amber-400/40 bg-amber-500/10 text-amber-100"
                         )}
                       >
-                        {fb.correct === true ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
-                        ) : fb.correct === false ? (
-                          <XCircle className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
-                        ) : (
-                          <Sparkles className="h-4 w-4 shrink-0 text-purple-400 mt-0.5" />
-                        )}
-                        <span>{fb.message}</span>
-                      </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 font-semibold text-body">
+                            {lastFeedback.correct ? (
+                              <>
+                                <CheckCircle2 className="h-4 w-4 text-accent-blue" />
+                                <span>Spot on! +{lastFeedback.xp_awarded} XP</span>
+                              </>
+                            ) : (
+                              <>
+                                <Lightbulb className="h-4 w-4 text-amber-300" />
+                                <span>Almost — here&apos;s why</span>
+                              </>
+                            )}
+                          </div>
+                          {!pendingSummary && pendingNextQuestion ? (
+                            <Badge variant="outline" className="text-[11px]">
+                              Next: L{lastFeedback.next_difficulty}
+                            </Badge>
+                          ) : null}
+                        </div>
+
+                        {!lastFeedback.correct ? (
+                          <p className="text-caption text-amber-200/90">
+                            Correct answer:{" "}
+                            <span className="font-semibold text-foreground">
+                              {lastFeedback.correct_answer}
+                            </span>
+                          </p>
+                        ) : null}
+
+                        <p className="text-caption text-muted-foreground">
+                          {lastFeedback.explanation}
+                        </p>
+                      </motion.div>
                     ) : null}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+                  </AnimatePresence>
 
-          {submitError ? (
-            <div
-              role="alert"
-              className="mt-6 rounded-md border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-caption text-status-danger"
-            >
-              {submitError}
-            </div>
-          ) : null}
+                  {answerError ? (
+                    <div
+                      role="alert"
+                      className="rounded-md border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-caption text-status-danger"
+                    >
+                      {answerError}
+                    </div>
+                  ) : null}
+                </CardContent>
 
-          <div className="mt-8 flex justify-end">
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={handleSubmitAssessment}
-              disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Evaluating with Gemini...
-                </>
-              ) : (
-                <>
-                  Submit Assessment
+                <CardFooter className="flex justify-end border-t border-border pt-4">
+                  {!lastFeedback ? (
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      disabled={!selectedOption || submittingAnswer}
+                      onClick={handleSubmitAnswer}
+                    >
+                      {submittingAnswer ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Checking...
+                        </>
+                      ) : (
+                        <>
+                          Lock In Answer
+                          <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={advanceAfterFeedback}
+                    >
+                      {pendingSummary ? "View Session Summary" : "Continue"}
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  )}
+                </CardFooter>
+              </Card>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Mid-Session Celebratory Level-Up Modal (reusing Learning Twin transition language) */}
+          <Dialog
+            open={Boolean(levelUpModal)}
+            onOpenChange={(open) => {
+              if (!open) advanceAfterFeedback();
+            }}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <div className="flex items-center gap-2 text-caption font-semibold text-purple-200">
+                  <Sparkles className="h-4 w-4 text-accent-violet" />
+                  Milestone Unlocked
+                </div>
+                <DialogTitle>Concept Mastery Leveled Up!</DialogTitle>
+                <DialogDescription>
+                  Your adaptive performance pushed this concept into a higher mastery tier.
+                </DialogDescription>
+              </DialogHeader>
+
+              {levelUpModal ? (
+                <MasteryTransitionCard
+                  title={levelUpModal.concept_title}
+                  subtitle={`Adaptive Level ${levelUpModal.mastery_level}/5`}
+                  fromStatus={levelUpModal.from_status}
+                  toStatus={levelUpModal.to_status}
+                  newScore={levelUpModal.new_score}
+                  className="my-2"
+                />
+              ) : null}
+
+              <DialogFooter>
+                <Button variant="primary" onClick={advanceAfterFeedback}>
+                  {pendingSummary ? "See Session Summary" : "Continue Diagnostic"}
                   <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </Button>
-          </div>
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </PageTransition>
       </main>
     );
   }
 
-  // Assessments List View
+  // 3. Adaptive Diagnostic Hub / Catalog View
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <PageTransition>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="accent">Assessment Center</Badge>
+            <Badge variant="accent">Adaptive Diagnostic Engine</Badge>
             <h1 className="mt-2 text-h1 text-foreground">
-              Available Assessments
+              Assessment Center
             </h1>
             <p className="text-body text-muted-foreground">
-              Test your understanding with MCQ and code challenges. Submissions
-              update your concept mastery scores.
+              Questions adapt live from difficulty 1 to 5 based on your answers. Earn XP, build streaks, and level up your Learning Twin.
             </p>
           </div>
         </div>
@@ -533,16 +898,13 @@ export function AssessmentsClient() {
             {[0, 1, 2].map((idx) => (
               <Card key={idx} variant="glass" className="flex flex-col justify-between">
                 <CardHeader className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Skeleton className="h-5 w-20 rounded-full" />
-                    <Skeleton className="h-5 w-16 rounded-full" />
-                  </div>
+                  <Skeleton className="h-5 w-24 rounded-full" />
                   <Skeleton className="h-6 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-full" />
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <Skeleton className="h-3.5 w-40" />
-                  <Skeleton className="h-3.5 w-32" />
+                  <Skeleton className="h-6 w-32 rounded-full" />
+                  <Skeleton className="h-6 w-40 rounded-full" />
                 </CardContent>
                 <CardFooter>
                   <Skeleton className="h-10 w-full" />
@@ -554,77 +916,124 @@ export function AssessmentsClient() {
           <Card className="mt-8" role="alert">
             <CardContent className="p-6 space-y-3">
               <p className="text-body text-status-danger">{loadError}</p>
-              <Button variant="secondary" size="sm" onClick={loadAssessments}>
+              <Button variant="secondary" size="sm" onClick={loadCatalog}>
                 Retry
               </Button>
             </CardContent>
           </Card>
-        ) : assessments.length === 0 ? (
+        ) : catalog.length === 0 ? (
           <Card className="mt-8">
             <CardContent className="p-8 text-center space-y-2">
               <ClipboardCheck className="mx-auto h-8 w-8 text-muted-foreground" />
               <p className="text-h3 text-foreground">
-                No assessments available yet
+                No diagnostic concepts available yet
               </p>
               <p className="text-body text-muted-foreground">
-                Publish a course and add assessments in SQLite to begin.
+                Seed courses and diagnostic questions in SQLite to begin.
               </p>
             </CardContent>
           </Card>
         ) : (
           <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {assessments.map((assessment) => (
-              <Card
-                key={assessment.id}
-                variant="glass"
-                className="flex flex-col justify-between"
-              >
-                <CardHeader>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge variant="outline" className="capitalize">
-                      {assessment.assessment_type.replace("_", " ")}
-                    </Badge>
-                    {assessment.latest_score !== null &&
-                    assessment.latest_score !== undefined ? (
-                      <Badge
-                        variant={
-                          assessment.latest_passed ? "success" : "warning"
-                        }
-                      >
-                        Last: {Math.round(assessment.latest_score)}%
+            {catalog.map((course) => {
+              const masteredCount = course.concepts.filter(
+                (c) => c.status === "mastered"
+              ).length;
+              const isStartingCourse = startingId === `course:${course.id}`;
+
+              return (
+                <Card
+                  key={course.id}
+                  variant="glass"
+                  className="flex flex-col justify-between"
+                >
+                  <CardHeader>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge variant="outline" className="capitalize">
+                        {course.difficulty}
                       </Badge>
+                      <Badge variant="accent">
+                        {masteredCount}/{course.concepts.length} Mastered
+                      </Badge>
+                    </div>
+                    <CardTitle className="pt-2">{course.title}</CardTitle>
+                    {course.description ? (
+                      <CardDescription className="line-clamp-2">
+                        {course.description}
+                      </CardDescription>
                     ) : null}
-                  </div>
-                  <CardTitle className="pt-2">{assessment.title}</CardTitle>
-                  <CardDescription>
-                    {assessment.course_title || "Course"}
-                    {assessment.concept_title
-                      ? ` · ${assessment.concept_title}`
-                      : ""}
-                  </CardDescription>
-                </CardHeader>
+                  </CardHeader>
 
-                <CardContent className="space-y-2 text-caption text-muted-foreground">
-                  <p>{assessment.questions.length} questions (MCQ &amp; Code)</p>
-                  <p>Passing score: {Math.round(assessment.passing_score)}%</p>
-                </CardContent>
+                  <CardContent className="space-y-3">
+                    <p className="text-caption font-medium text-muted-foreground">
+                      Quick-launch a single concept or run a multi-concept diagnostic:
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {course.concepts.map((concept) => {
+                        const style = STATUS_STYLE[concept.status];
+                        const isStartingConcept = startingId === `concept:${concept.id}`;
+                        return (
+                          <button
+                            key={concept.id}
+                            type="button"
+                            disabled={Boolean(startingId)}
+                            onClick={() =>
+                              startDiagnostic({
+                                key: `concept:${concept.id}`,
+                                courseId: course.id,
+                                conceptIds: [concept.id],
+                              })
+                            }
+                            title={`Start adaptive diagnostic for ${concept.title}`}
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-transform hover:scale-[1.03] disabled:opacity-50",
+                              style.pill
+                            )}
+                          >
+                            {isStartingConcept ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <StatusIcon
+                                status={concept.status}
+                                className={cn("h-3 w-3", style.iconColor)}
+                              />
+                            )}
+                            <span>{concept.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
 
-                <CardFooter>
-                  <Button
-                    variant="primary"
-                    size="md"
-                    className="w-full"
-                    onClick={() => startAssessment(assessment)}
-                  >
-                    {assessment.latest_score !== null &&
-                    assessment.latest_score !== undefined
-                      ? "Retake Assessment"
-                      : "Start Assessment"}
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </CardFooter>
-              </Card>
-            ))}
+                  <CardFooter>
+                    <Button
+                      variant="primary"
+                      size="md"
+                      className="w-full"
+                      disabled={Boolean(startingId)}
+                      onClick={() =>
+                        startDiagnostic({
+                          key: `course:${course.id}`,
+                          courseId: course.id,
+                        })
+                      }
+                    >
+                      {isStartingCourse ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Starting Diagnostic...
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-4 w-4" />
+                          Start Course Diagnostic
+                        </>
+                      )}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              );
+            })}
           </div>
         )}
       </PageTransition>
