@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
+import { SNAPPY_SPRING } from "@/lib/motion";
 import {
   BarChart3,
   Bot,
@@ -104,6 +106,7 @@ const NAV_COMMANDS: CommandItem[] = [
 
 export function CommandPalette() {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -252,7 +255,7 @@ export function CommandPalette() {
             aria-label="Command palette search"
             className="border-0 bg-transparent px-0 h-8 focus-visible:ring-0 focus-visible:shadow-none focus-visible:border-transparent"
           />
-          <kbd className="hidden sm:inline-flex items-center rounded border border-border-strong bg-surface-elevated px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <kbd className="hidden sm:inline-flex items-center rounded border border-border-strong bg-surface-elevated px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
             Esc
           </kbd>
         </div>
@@ -287,16 +290,25 @@ export function CommandPalette() {
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => runItem(item)}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors",
+                      "relative flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors",
                       isSelected
-                        ? "bg-accent-violet/20 text-foreground border border-accent-violet/40"
-                        : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground border border-transparent"
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     )}
                   >
+                    {isSelected ? (
+                      <motion.span
+                        layoutId="cmd-active-pill"
+                        transition={
+                          prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
+                        }
+                        className="absolute inset-0 -z-10 rounded-md border border-accent-violet/40 bg-accent-violet/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                      />
+                    ) : null}
                     <div className="flex items-center gap-3 min-w-0">
                       <Icon
                         className={cn(
-                          "h-4 w-4 shrink-0",
+                          "h-4 w-4 shrink-0 transition-colors",
                           isSelected ? "text-purple-300" : "text-muted-foreground"
                         )}
                       />
@@ -304,7 +316,7 @@ export function CommandPalette() {
                         {item.label}
                       </span>
                     </div>
-                    <span className="text-caption text-muted-foreground shrink-0">
+                    <span className="font-mono text-[11px] text-muted-foreground shrink-0">
                       {item.hint}
                     </span>
                   </button>
