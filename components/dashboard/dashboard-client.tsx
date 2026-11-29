@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Area,
   AreaChart,
@@ -13,14 +15,15 @@ import {
 } from "recharts";
 import {
   AlertTriangle,
-  ArrowRight,
   BookOpen,
   Bot,
   CheckCircle2,
   ClipboardCheck,
   Flame,
+  Network,
   Sparkles,
   TrendingUp,
+  X,
 } from "lucide-react";
 import {
   Badge,
@@ -96,6 +99,20 @@ export function DashboardClient({
   recommendedLessons,
 }: DashboardClientProps) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+  const [selectedCourse, setSelectedCourse] = useState<DashboardCourseItem | null>(
+    null
+  );
+  const [animateCharts, setAnimateCharts] = useState(true);
+
+  useEffect(() => {
+    if (!selectedCourse) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedCourse(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedCourse]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -288,6 +305,10 @@ export function DashboardClient({
                       stroke="#7C3AED"
                       strokeWidth={2.5}
                       fill="url(#scoreFill)"
+                      isAnimationActive={animateCharts && !prefersReducedMotion}
+                      animationDuration={850}
+                      animationEasing="ease-out"
+                      onAnimationEnd={() => setAnimateCharts(false)}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -353,9 +374,19 @@ export function DashboardClient({
                 </div>
               ) : (
                 courses.map((course) => (
-                  <div
+                  <motion.div
                     key={course.id}
-                    className="rounded-md border border-border bg-surface-elevated p-4 space-y-3"
+                    layoutId={`course-card-${course.id}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedCourse(course)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedCourse(course);
+                      }
+                    }}
+                    className="rounded-md border border-border bg-surface-elevated p-4 space-y-3 cursor-pointer transition-colors hover:border-accent-violet/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -377,13 +408,13 @@ export function DashboardClient({
                       <span>{course.conceptCount} concepts</span>
                       <Link
                         href="/assessments"
+                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1 rounded text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
                       >
                         Practice
-                        <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
-                  </div>
+                  </motion.div>
                 ))
               )}
             </CardContent>
@@ -441,7 +472,6 @@ export function DashboardClient({
                         )}`}
                       >
                         Study with AI
-                        <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </Button>
                   </div>
@@ -453,6 +483,88 @@ export function DashboardClient({
           </>
         )}
       </PageTransition>
+
+      {/* Shared layoutId Course Detail View */}
+      <AnimatePresence>
+        {selectedCourse ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedCourse(null)}
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            />
+            <motion.div
+              layoutId={`course-card-${selectedCourse.id}`}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`course-detail-title-${selectedCourse.id}`}
+              className="relative z-10 w-full max-w-lg rounded-xl glass-panel p-6 space-y-5"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <Badge variant="outline" className="capitalize">
+                    {selectedCourse.difficulty}
+                  </Badge>
+                  <h2
+                    id={`course-detail-title-${selectedCourse.id}`}
+                    className="text-h2 text-foreground"
+                  >
+                    {selectedCourse.title}
+                  </h2>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close course details"
+                  onClick={() => setSelectedCourse(null)}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <p className="text-body text-muted-foreground">
+                {selectedCourse.description ||
+                  "Structured knowledge track decomposed into atomic concepts and prerequisite edges."}
+              </p>
+
+              <div className="rounded-lg border border-border bg-surface/70 p-4 space-y-3">
+                <div className="flex items-center justify-between text-caption text-muted-foreground">
+                  <span>Track Mastery</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {selectedCourse.conceptCount} concepts
+                  </span>
+                </div>
+                <ProgressBar value={selectedCourse.masteryPercent} showLabel />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+                <Button variant="secondary" size="sm" asChild>
+                  <Link href="/knowledge-graph">
+                    <Network className="h-4 w-4" />
+                    Learning Twin
+                  </Link>
+                </Button>
+                <Button variant="secondary" size="sm" asChild>
+                  <Link
+                    href={`/tutor?topic=${encodeURIComponent(selectedCourse.title)}`}
+                  >
+                    <Bot className="h-4 w-4" />
+                    AI Tutor
+                  </Link>
+                </Button>
+                <Button variant="primary" size="sm" asChild>
+                  <Link href="/assessments">
+                    <ClipboardCheck className="h-4 w-4" />
+                    Take Assessment
+                  </Link>
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
     </main>
   );
 }
