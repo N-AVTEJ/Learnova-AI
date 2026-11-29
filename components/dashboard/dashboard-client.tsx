@@ -376,7 +376,11 @@ export function DashboardClient({
                 courses.map((course) => (
                   <motion.div
                     key={course.id}
-                    layoutId={`course-card-${course.id}`}
+                    layoutId={
+                      selectedCourse?.id === course.id
+                        ? undefined
+                        : `course-card-${course.id}`
+                    }
                     role="button"
                     tabIndex={0}
                     onClick={() => setSelectedCourse(course)}
