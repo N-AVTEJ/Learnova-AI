@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { GENTLE_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface ProgressBarProps {
@@ -17,6 +18,12 @@ export function ProgressBar({
   className,
   showLabel = false,
 }: ProgressBarProps) {
+  const [mounted, setMounted] = React.useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const clamped = Math.min(100, Math.max(0, (value / max) * 100));
 
   return (
@@ -24,7 +31,9 @@ export function ProgressBar({
       {showLabel ? (
         <div className="flex items-center justify-between text-caption text-muted-foreground">
           <span>Progress</span>
-          <span className="text-foreground font-medium">{Math.round(clamped)}%</span>
+          <span className="font-mono text-foreground font-medium tabular-nums">
+            {Math.round(clamped)}%
+          </span>
         </div>
       ) : null}
       <div
@@ -32,14 +41,23 @@ export function ProgressBar({
         aria-valuenow={Math.round(clamped)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2 w-full overflow-hidden rounded-full bg-surface-elevated border border-border"
+        className="relative h-2 w-full overflow-hidden rounded-full bg-surface-elevated border border-border"
       >
         <motion.div
-          initial={{ width: 0 }}
+          initial={mounted && !prefersReducedMotion ? { width: 0 } : false}
           animate={{ width: `${clamped}%` }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
-          className="h-full rounded-full bg-brand-gradient"
-        />
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.55, ease: GENTLE_EASE }
+          }
+          className="relative h-full rounded-full bg-brand-gradient shadow-[0_0_12px_rgba(124,58,237,0.45)]"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 right-0 w-2 rounded-full bg-white/40 blur-[1px]"
+          />
+        </motion.div>
       </div>
     </div>
   );
@@ -60,6 +78,12 @@ export function ProgressRing({
   className,
   label,
 }: ProgressRingProps) {
+  const [mounted, setMounted] = React.useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const clamped = Math.min(100, Math.max(0, value));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -95,13 +119,21 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
+          initial={
+            mounted && !prefersReducedMotion
+              ? { strokeDashoffset: circumference }
+              : false
+          }
           animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.65, ease: GENTLE_EASE }
+          }
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-body font-semibold text-foreground">
+        <span className="font-mono text-body font-semibold text-foreground tabular-nums">
           {Math.round(clamped)}%
         </span>
         {label ? (
