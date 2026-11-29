@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --background: #0a0e1a;
+  --background: #070a13;
   --foreground: #f1f5f9;
-  --surface: #111629;
-  --surface-elevated: #171e36;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --muted: #1a2138;
+  --surface: #0d1222;
+  --surface-elevated: #141b31;
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --muted: #172038;
   --muted-foreground: #94a3b8;
   --accent-violet: #7c3aed;
   --accent-blue: #3b82f6;
@@ -48,11 +48,26 @@
   }
 
   .glass-panel {
-    background-color: rgba(17, 22, 41, 0.65);
+    background-color: rgba(13, 18, 34, 0.72);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 10px 34px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  .bg-grid-masked {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 35%, transparent 100%);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   .gradient-text {
