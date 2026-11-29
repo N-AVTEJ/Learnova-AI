@@ -119,6 +119,9 @@ export function TutorClient({
       });
 
       if (!response.ok) {
+        if (response.status === 401 && typeof window !== "undefined") {
+          window.location.href = "/api/auth/logout";
+        }
         let detail = `Chat request failed (${response.status})`;
         try {
           const errJson = await response.json();
