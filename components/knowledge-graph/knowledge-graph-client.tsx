@@ -15,7 +15,8 @@ import {
   type ReactFlowInstance,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { SNAPPY_SPRING } from "@/lib/motion";
 import {
   AlertTriangle,
   BookOpen,
@@ -62,6 +63,7 @@ const STATUS_LABEL: Record<MasteryStatus, string> = {
 };
 
 export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string }) {
+  const prefersReducedMotion = useReducedMotion();
   const snapshotKey = `${SNAPSHOT_KEY}:${userKey}`;
   const [graph, setGraph] = useState<KnowledgeGraphResponse | null>(null);
   const [recommendation, setRecommendation] = useState<RecommendationResponse | null>(null);
@@ -335,9 +337,9 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                 <AnimatedCounter
                   value={displayedOverallMastery}
                   decimals={0}
-                  className="text-5xl font-bold tracking-tight gradient-text tabular-nums"
+                  className="font-mono text-5xl font-bold tracking-tight gradient-text tabular-nums"
                 />
-                <span className="text-body text-muted-foreground">
+                <span className="font-mono text-caption text-muted-foreground">
                   {visibleNodes.filter((n) => n.status !== "not_assessed").length} /{" "}
                   {visibleNodes.length} concepts assessed
                 </span>
@@ -389,12 +391,19 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                 setSelectedNodeId(null);
               }}
               className={cn(
-                "rounded-full px-3 py-1 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                 selectedCourseId === "all"
-                  ? "bg-brand-gradient text-white shadow-glow"
+                  ? "text-white"
                   : "bg-surface-elevated text-muted-foreground hover:text-foreground"
               )}
             >
+              {selectedCourseId === "all" ? (
+                <motion.span
+                  layoutId="kg-course-tab"
+                  transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
+                  className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
+                />
+              ) : null}
               All Courses
             </button>
             {courses.map((c) => (
@@ -406,12 +415,19 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                   setSelectedNodeId(null);
                 }}
                 className={cn(
-                  "rounded-full px-3 py-1 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                   selectedCourseId === c.id
-                    ? "bg-brand-gradient text-white shadow-glow"
+                    ? "text-white"
                     : "bg-surface-elevated text-muted-foreground hover:text-foreground"
                 )}
               >
+                {selectedCourseId === c.id ? (
+                  <motion.span
+                    layoutId="kg-course-tab"
+                    transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
+                    className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
+                  />
+                ) : null}
                 {c.title}
               </button>
             ))}
