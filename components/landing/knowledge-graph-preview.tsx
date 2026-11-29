@@ -225,7 +225,7 @@ export function KnowledgeGraphPreview() {
 
             return (
               <motion.g
-                key={mounted ? `${node.id}-anim` : node.id}
+                key={node.id}
                 style={{ transformOrigin: `${node.x}px ${node.y}px` }}
                 className="cursor-pointer outline-none"
                 tabIndex={0}
