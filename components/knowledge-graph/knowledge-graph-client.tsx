@@ -391,7 +391,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                 setSelectedNodeId(null);
               }}
               className={cn(
-                "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                 selectedCourseId === "all"
                   ? "text-white"
                   : "bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -415,7 +415,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                   setSelectedNodeId(null);
                 }}
                 className={cn(
-                  "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                   selectedCourseId === c.id
                     ? "text-white"
                     : "bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -574,8 +574,10 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
           {selectedNode ? (
             <motion.aside
               key={selectedNode.id}
-              layoutId={`kg-node-${selectedNode.id}`}
-              transition={{ type: "spring", stiffness: 320, damping: 28 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, x: 12 }}
+              transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
               className="lg:col-span-4"
             >
               <Card variant="glass" className="h-auto max-h-[540px] lg:h-[540px] flex flex-col overflow-hidden">
