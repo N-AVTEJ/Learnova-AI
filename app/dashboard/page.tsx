@@ -102,6 +102,13 @@ export default async function DashboardPage() {
       .limit(50),
   ]);
 
+  const queryError =
+    coursesRes.error?.message ||
+    conceptsRes.error?.message ||
+    masteryRes.error?.message ||
+    resultsRes.error?.message ||
+    null;
+
   const coursesData = coursesRes.data ?? [];
   const conceptsData = conceptsRes.data ?? [];
   const masteryData = masteryRes.data ?? [];
@@ -193,6 +200,7 @@ export default async function DashboardPage() {
       <Navbar userEmail={user.email} />
       <DashboardClient
         userEmail={user.email || ""}
+        loadError={queryError}
         overallMastery={overallMastery}
         streakDays={streakDays}
         completedCount={resultsData.length}

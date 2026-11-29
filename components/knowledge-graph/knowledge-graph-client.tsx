@@ -27,7 +27,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from "@/components/ui";
+import { PageTransition } from "@/components/shared/page-transition";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { AnimatedCounter } from "./animated-counter";
@@ -309,7 +310,8 @@ export function KnowledgeGraphClient() {
   }, [visibleNodes]);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-5">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <PageTransition className="space-y-5">
       {/* Top HUD: Overall Mastery + Status Legend + Controls */}
       <Card variant="glass" className="p-5 sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -376,7 +378,7 @@ export function KnowledgeGraphClient() {
                 setSelectedNodeId(null);
               }}
               className={cn(
-                "rounded-full px-3 py-1 text-caption transition-colors",
+                "rounded-full px-3 py-1 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                 selectedCourseId === "all"
                   ? "bg-brand-gradient text-white shadow-glow"
                   : "bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -393,7 +395,7 @@ export function KnowledgeGraphClient() {
                   setSelectedNodeId(null);
                 }}
                 className={cn(
-                  "rounded-full px-3 py-1 text-caption transition-colors",
+                  "rounded-full px-3 py-1 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                   selectedCourseId === c.id
                     ? "bg-brand-gradient text-white shadow-glow"
                     : "bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -465,14 +467,25 @@ export function KnowledgeGraphClient() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div
           className={cn(
-            "relative h-[540px] rounded-xl border border-border bg-surface/80 overflow-hidden shadow-surface transition-all",
+            "relative h-[400px] sm:h-[540px] rounded-xl border border-border bg-surface/80 overflow-hidden shadow-surface transition-all",
             selectedNode ? "lg:col-span-8" : "lg:col-span-12"
           )}
         >
           {loading ? (
-            <div className="flex h-full items-center justify-center text-muted-foreground gap-2">
-              <RefreshCw className="h-5 w-5 animate-spin text-accent-violet" />
-              <span>Loading your knowledge graph...</span>
+            <div className="flex h-full flex-col justify-between p-6">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-5 w-28" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 my-auto">
+                <Skeleton className="h-24 w-full rounded-xl" />
+                <Skeleton className="h-24 w-full rounded-xl" />
+                <Skeleton className="h-24 w-full rounded-xl" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-16 w-28" />
+              </div>
             </div>
           ) : error ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
@@ -539,7 +552,7 @@ export function KnowledgeGraphClient() {
               transition={{ duration: 0.22, ease: "easeOut" }}
               className="lg:col-span-4"
             >
-              <Card variant="glass" className="h-[540px] flex flex-col overflow-hidden">
+              <Card variant="glass" className="h-auto max-h-[540px] lg:h-[540px] flex flex-col overflow-hidden">
                 <CardHeader className="border-b border-border pb-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
@@ -719,9 +732,12 @@ export function KnowledgeGraphClient() {
             </div>
 
             {recLoading ? (
-              <div className="h-10 w-full max-w-xl animate-pulse rounded-md bg-surface-elevated" />
+              <div className="space-y-2 pt-1">
+                <Skeleton className="h-4 w-full max-w-xl" />
+                <Skeleton className="h-4 w-3/4 max-w-md" />
+              </div>
             ) : recError ? (
-              <p className="text-body text-status-danger">{recError}</p>
+              <p className="text-body text-status-danger" role="alert">{recError}</p>
             ) : (
               <p className="text-body text-foreground leading-relaxed">
                 {recommendation?.recommendation}
@@ -754,6 +770,7 @@ export function KnowledgeGraphClient() {
           </div>
         </div>
       </Card>
+      </PageTransition>
     </main>
   );
 }

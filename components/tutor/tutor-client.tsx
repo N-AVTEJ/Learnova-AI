@@ -19,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  Skeleton,
   Textarea,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
@@ -277,7 +278,7 @@ export function TutorClient({
                     onChange={(e) => setTopic(e.target.value)}
                     placeholder="Focus topic..."
                     aria-label="Focus topic"
-                    className="h-8 w-44 text-caption"
+                    className="h-8 w-full sm:w-44 text-caption"
                   />
                   <select
                     value={difficulty}
@@ -306,7 +307,7 @@ export function TutorClient({
                       type="button"
                       onClick={() => setTopic(t)}
                       className={cn(
-                        "rounded-full border px-2.5 py-0.5 text-caption transition-colors",
+                        "rounded-full border px-2.5 py-0.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                         topic === t
                           ? "border-accent-violet/50 bg-accent-violet/20 text-purple-200"
                           : "border-border bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -389,7 +390,10 @@ export function TutorClient({
               </div>
 
               {chatError ? (
-                <div className="mt-3 rounded-md border border-status-danger/40 bg-status-danger/10 px-3 py-2 text-caption text-status-danger">
+                <div
+                  role="alert"
+                  className="mt-3 rounded-md border border-status-danger/40 bg-status-danger/10 px-3 py-2 text-caption text-status-danger"
+                >
                   {chatError}
                 </div>
               ) : null}
@@ -442,12 +446,32 @@ export function TutorClient({
               </CardHeader>
               <CardContent className="space-y-4">
                 {questionsError ? (
-                  <div className="rounded-md border border-status-danger/40 bg-status-danger/10 px-3 py-2 text-caption text-status-danger">
+                  <div
+                    role="alert"
+                    className="rounded-md border border-status-danger/40 bg-status-danger/10 px-3 py-2 text-caption text-status-danger"
+                  >
                     {questionsError}
                   </div>
                 ) : null}
 
-                {practiceQuestions.length === 0 ? (
+                {isGeneratingQuestions ? (
+                  <div className="space-y-3">
+                    {[0, 1].map((idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg border border-border bg-surface-elevated p-4 space-y-2.5"
+                      >
+                        <div className="flex justify-between">
+                          <Skeleton className="h-5 w-24 rounded-full" />
+                          <Skeleton className="h-5 w-12 rounded-full" />
+                        </div>
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-9 w-full" />
+                        <Skeleton className="h-9 w-full" />
+                      </div>
+                    ))}
+                  </div>
+                ) : practiceQuestions.length === 0 ? (
                   <div className="rounded-md border border-border bg-surface-elevated p-4 text-center space-y-2">
                     <p className="text-caption text-muted-foreground">
                       Click &ldquo;Generate practice questions&rdquo; to create
@@ -493,7 +517,7 @@ export function TutorClient({
                                       }))
                                     }
                                     className={cn(
-                                      "w-full rounded-md border px-3 py-2 text-left text-caption transition-colors",
+                                      "w-full rounded-md border px-3 py-2 text-left text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                                       isCorrect
                                         ? "border-status-success/60 bg-status-success/15 text-emerald-200"
                                         : isWrong

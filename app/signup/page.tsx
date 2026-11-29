@@ -136,7 +136,10 @@ export default function SignUpPage() {
               </div>
 
               {error ? (
-                <div className="rounded-md border border-status-danger/30 bg-status-danger/10 p-3 text-caption text-status-danger">
+                <div
+                  role="alert"
+                  className="rounded-md border border-status-danger/30 bg-status-danger/10 p-3 text-caption text-status-danger"
+                >
                   {error}
                 </div>
               ) : null}

@@ -23,6 +23,7 @@ import {
   CardTitle,
   ProgressBar,
   ProgressRing,
+  Skeleton,
   Textarea,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
@@ -192,6 +193,11 @@ export function AssessmentsClient() {
         }
       );
       setSubmitResult(result);
+      if (typeof BroadcastChannel !== "undefined") {
+        const channel = new BroadcastChannel("learnova-mastery");
+        channel.postMessage({ type: "assessment_submitted", resultId: result.result_id });
+        channel.close();
+      }
       await loadAssessments();
     } catch (err) {
       setSubmitError(
@@ -298,12 +304,17 @@ export function AssessmentsClient() {
                 <ArrowLeft className="h-4 w-4" />
                 Back to Assessments
               </Button>
-              <Button variant="primary" asChild>
-                <Link href="/dashboard">
-                  View Dashboard
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button variant="secondary" asChild>
+                  <Link href="/knowledge-graph">Learning Twin</Link>
+                </Button>
+                <Button variant="primary" asChild>
+                  <Link href="/analytics">
+                    View Analytics
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
             </CardFooter>
           </Card>
         </PageTransition>
@@ -402,7 +413,7 @@ export function AssessmentsClient() {
                                 }))
                               }
                               className={cn(
-                                "w-full rounded-md border px-4 py-3 text-left text-body transition-colors",
+                                "w-full rounded-md border px-4 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                                 selected
                                   ? "border-accent-violet bg-accent-violet/20 text-foreground"
                                   : "border-border-strong bg-surface-elevated text-muted-foreground hover:text-foreground"
@@ -467,7 +478,10 @@ export function AssessmentsClient() {
           </div>
 
           {submitError ? (
-            <div className="mt-6 rounded-md border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-caption text-status-danger">
+            <div
+              role="alert"
+              className="mt-6 rounded-md border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-caption text-status-danger"
+            >
               {submitError}
             </div>
           ) : null}
@@ -515,12 +529,29 @@ export function AssessmentsClient() {
         </div>
 
         {loading ? (
-          <div className="mt-12 flex items-center justify-center gap-2 text-body text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin text-purple-400" />
-            Loading assessments...
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((idx) => (
+              <Card key={idx} variant="glass" className="flex flex-col justify-between">
+                <CardHeader className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                  </div>
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <Skeleton className="h-3.5 w-40" />
+                  <Skeleton className="h-3.5 w-32" />
+                </CardContent>
+                <CardFooter>
+                  <Skeleton className="h-10 w-full" />
+                </CardFooter>
+              </Card>
+            ))}
           </div>
         ) : loadError ? (
-          <Card className="mt-8">
+          <Card className="mt-8" role="alert">
             <CardContent className="p-6 space-y-3">
               <p className="text-body text-status-danger">{loadError}</p>
               <Button variant="secondary" size="sm" onClick={loadAssessments}>

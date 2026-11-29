@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Area,
   AreaChart,
@@ -11,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   Bot,
@@ -68,6 +70,7 @@ export interface RecommendedLessonItem {
 
 export interface DashboardClientProps {
   userEmail: string;
+  loadError?: string | null;
   overallMastery: number;
   streakDays: number;
   completedCount: number;
@@ -81,6 +84,7 @@ export interface DashboardClientProps {
 
 export function DashboardClient({
   userEmail,
+  loadError,
   overallMastery,
   streakDays,
   completedCount,
@@ -91,6 +95,8 @@ export function DashboardClient({
   recentPerformance,
   recommendedLessons,
 }: DashboardClientProps) {
+  const router = useRouter();
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <PageTransition>
@@ -104,6 +110,12 @@ export function DashboardClient({
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/analytics">
+                <TrendingUp className="h-4 w-4" />
+                Analytics
+              </Link>
+            </Button>
             <Button variant="secondary" size="sm" asChild>
               <Link href="/tutor">
                 <Bot className="h-4 w-4" />
@@ -119,7 +131,28 @@ export function DashboardClient({
           </div>
         </div>
 
-        {/* Summary Metrics */}
+        {/* Error Banner or Summary Metrics */}
+        {loadError ? (
+          <Card variant="glass" className="mt-8" role="alert">
+            <CardContent className="flex flex-col items-center justify-center gap-3 p-8 text-center">
+              <AlertTriangle className="h-8 w-8 text-status-danger" />
+              <div className="space-y-1">
+                <p className="text-h3 text-foreground">
+                  Unable to load learning overview
+                </p>
+                <p className="text-body text-muted-foreground">{loadError}</p>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => router.refresh()}
+              >
+                Try again
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card variant="glass">
             <CardContent className="flex items-center gap-4 p-6">
@@ -344,7 +377,7 @@ export function DashboardClient({
                       <span>{course.conceptCount} concepts</span>
                       <Link
                         href="/assessments"
-                        className="inline-flex items-center gap-1 text-purple-300 hover:text-purple-200"
+                        className="inline-flex items-center gap-1 rounded text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
                       >
                         Practice
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -417,6 +450,8 @@ export function DashboardClient({
             </CardContent>
           </Card>
         </section>
+          </>
+        )}
       </PageTransition>
     </main>
   );
