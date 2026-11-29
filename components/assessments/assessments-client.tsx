@@ -215,7 +215,11 @@ function DifficultyMeter({ level }: { level: number }) {
   );
 }
 
-export function AssessmentsClient() {
+export function AssessmentsClient({
+  initialCourse,
+}: {
+  initialCourse?: string;
+}) {
   const [catalog, setCatalog] = useState<CatalogCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -233,6 +237,7 @@ export function AssessmentsClient() {
   const [levelUpModal, setLevelUpModal] = useState<AdaptiveLevelUp | null>(null);
   const [sessionSummary, setSessionSummary] = useState<AdaptiveSessionSummary | null>(null);
   const levelUpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoStartedCourseRef = useRef<string | null>(null);
 
   function clearLevelUpTimer() {
     if (levelUpTimerRef.current !== null) {
@@ -261,6 +266,24 @@ export function AssessmentsClient() {
   useEffect(() => {
     loadCatalog();
   }, []);
+
+  useEffect(() => {
+    if (!initialCourse || loading || session || catalog.length === 0) return;
+    if (autoStartedCourseRef.current === initialCourse) return;
+
+    const needle = initialCourse.trim().toLowerCase();
+    const matched = catalog.find(
+      (c) =>
+        c.id === initialCourse ||
+        c.slug.toLowerCase() === needle ||
+        c.title.toLowerCase() === needle
+    );
+    if (matched) {
+      autoStartedCourseRef.current = initialCourse;
+      void startDiagnostic({ key: `course:${matched.id}`, courseId: matched.id });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCourse, loading, catalog, session]);
 
   function broadcastMasteryUpdate() {
     if (typeof BroadcastChannel !== "undefined") {
