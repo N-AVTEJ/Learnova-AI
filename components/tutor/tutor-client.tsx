@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { GENTLE_EASE, SNAPPY_SPRING } from "@/lib/motion";
 import {
   Bot,
   CheckCircle2,
@@ -356,42 +357,74 @@ export function TutorClient({
                     aria-label="Focus topic"
                     className="h-8 w-full sm:w-44 text-caption"
                   />
-                  <select
-                    value={difficulty}
-                    onChange={(e) =>
-                      setDifficulty(
-                        e.target.value as
-                          | "beginner"
-                          | "intermediate"
-                          | "advanced"
-                      )
-                    }
+                  <div
+                    role="group"
                     aria-label="Difficulty"
-                    className="h-8 rounded-md border border-border-strong bg-surface px-2.5 text-caption text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+                    className="inline-flex items-center rounded-md border border-border-strong bg-surface p-0.5"
                   >
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
-                  </select>
+                    {(["beginner", "intermediate", "advanced"] as const).map(
+                      (lvl) => {
+                        const active = difficulty === lvl;
+                        return (
+                          <button
+                            key={lvl}
+                            type="button"
+                            onClick={() => setDifficulty(lvl)}
+                            className={cn(
+                              "relative rounded-[5px] px-2.5 py-1 text-caption capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                              active
+                                ? "text-foreground font-medium"
+                                : "text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {active ? (
+                              <motion.span
+                                layoutId="tutor-difficulty-pill"
+                                transition={
+                                  prefersReducedMotion
+                                    ? { duration: 0 }
+                                    : SNAPPY_SPRING
+                                }
+                                className="absolute inset-0 -z-10 rounded-[5px] bg-surface-elevated border border-border-strong shadow-sm"
+                              />
+                            ) : null}
+                            {lvl}
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
                 </div>
               </div>
               {availableTopics.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 pt-2">
-                  {availableTopics.slice(0, 6).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setTopic(t)}
-                      className={cn(
-                        "rounded-full border px-2.5 py-0.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
-                        topic === t
-                          ? "border-accent-violet/50 bg-accent-violet/20 text-purple-200"
-                          : "border-border bg-surface-elevated text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {t}
-                    </button>
-                  ))}
+                  {availableTopics.slice(0, 6).map((t) => {
+                    const isActive = topic === t;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTopic(t)}
+                        className={cn(
+                          "relative rounded-full border px-2.5 py-0.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                          isActive
+                            ? "border-accent-violet/50 text-purple-200"
+                            : "border-border bg-surface-elevated text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {isActive ? (
+                          <motion.span
+                            layoutId="tutor-topic-pill"
+                            transition={
+                              prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
+                            }
+                            className="absolute inset-0 -z-10 rounded-full bg-accent-violet/20"
+                          />
+                        ) : null}
+                        {t}
+                      </button>
+                    );
+                  })}
                 </div>
               ) : null}
             </CardHeader>
@@ -417,51 +450,64 @@ export function TutorClient({
                     </div>
                   </div>
                 ) : (
-                  messages.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={cn(
-                        "flex gap-3",
-                        msg.role === "user" ? "justify-end" : "justify-start"
-                      )}
-                    >
-                      {msg.role === "assistant" ? (
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-gradient text-white">
-                          <Bot className="h-4 w-4" />
-                        </div>
-                      ) : null}
-
-                      <div
+                  <AnimatePresence initial={false}>
+                    {messages.map((msg) => (
+                      <motion.div
+                        key={msg.id}
+                        initial={
+                          prefersReducedMotion
+                            ? false
+                            : { opacity: 0, y: 10, scale: 0.985 }
+                        }
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { duration: 0.24, ease: GENTLE_EASE }
+                        }
                         className={cn(
-                          "max-w-[88%] rounded-lg px-4 py-3",
-                          msg.role === "user"
-                            ? "bg-accent-violet/25 border border-accent-violet/40 text-foreground"
-                            : "bg-surface-elevated border border-border text-foreground"
+                          "flex gap-3",
+                          msg.role === "user" ? "justify-end" : "justify-start"
                         )}
                       >
                         {msg.role === "assistant" ? (
-                          msg.content ? (
-                            <MarkdownRenderer content={msg.content} />
-                          ) : (
-                            <span className="inline-flex items-center gap-2 text-caption text-muted-foreground">
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              Thinking...
-                            </span>
-                          )
-                        ) : (
-                          <p className="text-body whitespace-pre-wrap">
-                            {msg.content}
-                          </p>
-                        )}
-                      </div>
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-gradient text-white shadow-glow">
+                            <Bot className="h-4 w-4" />
+                          </div>
+                        ) : null}
 
-                      {msg.role === "user" ? (
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface-elevated text-foreground">
-                          <User className="h-4 w-4" />
+                        <div
+                          className={cn(
+                            "max-w-[88%] rounded-lg px-4 py-3",
+                            msg.role === "user"
+                              ? "bg-accent-violet/25 border border-accent-violet/40 text-foreground"
+                              : "bg-surface-elevated border border-border text-foreground"
+                          )}
+                        >
+                          {msg.role === "assistant" ? (
+                            msg.content ? (
+                              <MarkdownRenderer content={msg.content} />
+                            ) : (
+                              <span className="inline-flex items-center gap-2 text-caption text-muted-foreground">
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                Thinking...
+                              </span>
+                            )
+                          ) : (
+                            <p className="text-body whitespace-pre-wrap">
+                              {msg.content}
+                            </p>
+                          )}
                         </div>
-                      ) : null}
-                    </div>
-                  ))
+
+                        {msg.role === "user" ? (
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface-elevated text-foreground">
+                            <User className="h-4 w-4" />
+                          </div>
+                        ) : null}
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 )}
               </div>
 
