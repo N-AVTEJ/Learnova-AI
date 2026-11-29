@@ -136,13 +136,13 @@ export default async function LandingPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <Button variant="primary" size="lg" asChild>
-                <Link href="/signup">
+                <Link href="/dashboard">
                   Get Started
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button variant="secondary" size="lg" asChild>
-                <Link href="/login">Sign in to workspace</Link>
+                <Link href="/knowledge-graph">Explore Learning Twin</Link>
               </Button>
             </div>
           </section>
@@ -259,7 +259,7 @@ export default async function LandingPage() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Button variant="primary" size="lg" asChild>
-                    <Link href="/signup">
+                    <Link href="/dashboard">
                       Get Started
                       <ArrowRight className="h-4 w-4" />
                     </Link>
