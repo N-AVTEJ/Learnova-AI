@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Sparkles,
   LogOut,
@@ -16,6 +17,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui";
+import { GENTLE_EASE, SNAPPY_SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
@@ -33,6 +35,7 @@ const AUTH_LINKS = [
 export function Navbar({ userEmail }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   async function handleSignOut() {
@@ -43,22 +46,32 @@ export function Navbar({ userEmail }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
           className="flex items-center gap-2.5 group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-gradient shadow-glow">
+          <motion.div
+            whileHover={
+              prefersReducedMotion ? undefined : { rotate: 8, scale: 1.06 }
+            }
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+            transition={SNAPPY_SPRING}
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-gradient shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+          >
             <Sparkles className="h-4 w-4 text-white" />
-          </div>
+          </motion.div>
           <span className="text-h3 tracking-tight text-foreground">
             Learnova <span className="gradient-text">AI</span>
           </span>
         </Link>
 
         {/* Desktop nav */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 lg:gap-2">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden lg:flex items-center gap-1 lg:gap-1.5"
+        >
           {AUTH_LINKS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -67,13 +80,27 @@ export function Navbar({ userEmail }: NavbarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption lg:px-3 lg:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption lg:px-3 lg:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                   active
-                    ? "bg-surface-elevated text-foreground border border-border-strong"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                {active ? (
+                  <motion.span
+                    layoutId="navbar-active-pill"
+                    transition={
+                      prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
+                    }
+                    className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface-elevated shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                  />
+                ) : null}
+                <Icon
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-colors",
+                    active ? "text-purple-300" : "text-current"
+                  )}
+                />
                 {item.label}
               </Link>
             );
@@ -84,13 +111,18 @@ export function Navbar({ userEmail }: NavbarProps) {
               window.dispatchEvent(new CustomEvent("learnova:open-command-palette"))
             }
             aria-label="Open command palette"
-            className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated/70 px-2.5 py-1 text-caption text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated/70 px-2.5 py-1 text-caption text-muted-foreground transition-all hover:border-border-strong hover:text-foreground hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
           >
             <Search className="h-3.5 w-3.5" />
-            <kbd className="font-sans text-[11px]">⌘K</kbd>
+            <kbd className="font-mono text-[11px] tracking-tight">⌘K</kbd>
           </button>
           {userEmail ? (
-            <Button variant="ghost" size="sm" onClick={handleSignOut} className="ml-1 lg:ml-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              className="ml-1 lg:ml-2"
+            >
               <LogOut className="h-4 w-4" />
               Sign out
             </Button>
@@ -122,43 +154,59 @@ export function Navbar({ userEmail }: NavbarProps) {
       </div>
 
       {/* Mobile drawer */}
-      {mobileOpen ? (
-        <div className="border-t border-border bg-background/95 px-4 py-3 lg:hidden">
-          <div className="flex flex-col gap-1.5">
-            {AUTH_LINKS.map((item) => {
-              const Icon = item.icon;
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex items-center gap-2 rounded-md px-3 py-2 text-body transition-colors",
-                    active
-                      ? "bg-surface-elevated text-foreground border border-border-strong"
-                      : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
-                  )}
+      <AnimatePresence initial={false}>
+        {mobileOpen ? (
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 0, height: 0 }
+            }
+            animate={{ opacity: 1, height: "auto" }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, height: 0 }
+            }
+            transition={{ duration: 0.22, ease: GENTLE_EASE }}
+            className="overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl lg:hidden"
+          >
+            <div className="flex flex-col gap-1.5 px-4 py-3">
+              {AUTH_LINKS.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex items-center gap-2 rounded-md px-3 py-2 text-body transition-colors",
+                      active
+                        ? "bg-surface-elevated text-foreground border border-border-strong"
+                        : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+              {userEmail ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSignOut}
+                  className="mt-1 justify-start"
                 >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              );
-            })}
-            {userEmail ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleSignOut}
-                className="mt-1 justify-start"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </Button>
+              ) : null}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }
