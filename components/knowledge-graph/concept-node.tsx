@@ -101,6 +101,7 @@ function ConceptNodeComponent({ data }: NodeProps<ConceptFlowNode>) {
       className={cn(
         "relative w-[248px] rounded-lg border p-3.5 backdrop-blur-md transition-colors duration-300 cursor-pointer select-none",
         style.container,
+        hasTransition && "ring-2 ring-accent-violet shadow-glow",
         isSelected && "ring-2 ring-accent-violet shadow-glow",
         isHighlighted && !isSelected && "ring-2 ring-accent-blue/80 shadow-glow"
       )}

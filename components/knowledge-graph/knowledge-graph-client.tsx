@@ -644,6 +644,11 @@ export function KnowledgeGraphClient() {
                                     <p className="text-red-300 font-medium">
                                       Missed: {m.prompt}
                                     </p>
+                                    {m.student_answer ? (
+                                      <p className="text-muted-foreground/90">
+                                        Your answer: <span className="text-foreground/85">{m.student_answer}</span>
+                                      </p>
+                                    ) : null}
                                     <p className="text-muted-foreground">{m.feedback}</p>
                                   </div>
                                 ))}
