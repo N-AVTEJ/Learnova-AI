@@ -81,7 +81,7 @@ export default async function DashboardPage() {
     slug: string;
     title: string;
     description: string | null;
-    difficulty: string | null;
+    difficulty: string;
   }[] = [];
   let conceptsData: {
     id: string;
