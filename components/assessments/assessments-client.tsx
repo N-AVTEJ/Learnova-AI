@@ -224,7 +224,7 @@ export function AssessmentsClient() {
                     {activeAssessment.title} — Summary
                   </CardTitle>
                   <CardDescription>
-                    Evaluated by Gemini &amp; saved to Supabase
+                    Evaluated by Gemini &amp; saved to SQLite
                   </CardDescription>
                 </div>
                 <ProgressRing
@@ -567,7 +567,7 @@ export function AssessmentsClient() {
                 No assessments available yet
               </p>
               <p className="text-body text-muted-foreground">
-                Publish a course and add assessments in Supabase to begin.
+                Publish a course and add assessments in SQLite to begin.
               </p>
             </CardContent>
           </Card>

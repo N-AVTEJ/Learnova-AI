@@ -299,7 +299,7 @@ export function DashboardClient({
             <CardHeader>
               <CardTitle>Recent Performance</CardTitle>
               <CardDescription>
-                Latest assessment results from Supabase
+                Latest assessment results from SQLite
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -349,7 +349,7 @@ export function DashboardClient({
             <CardContent className="space-y-4">
               {courses.length === 0 ? (
                 <div className="rounded-md border border-border bg-surface-elevated p-4 text-body text-muted-foreground">
-                  No published courses found in Supabase yet.
+                  No published courses found yet.
                 </div>
               ) : (
                 courses.map((course) => (

@@ -500,7 +500,7 @@ export function KnowledgeGraphClient() {
               <Network className="h-10 w-10 text-muted-foreground" />
               <h3 className="text-h3 text-foreground">No concepts found yet</h3>
               <p className="max-w-md text-body text-muted-foreground">
-                Publish or seed course concepts in Supabase to visualize your interactive knowledge graph.
+                Publish or seed course concepts in SQLite to visualize your interactive knowledge graph.
               </p>
             </div>
           ) : (

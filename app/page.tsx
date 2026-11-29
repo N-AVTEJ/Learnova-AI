@@ -187,7 +187,7 @@ export default async function LandingPage() {
                         </div>
                       ) : (
                         <span className="text-caption text-muted-foreground">
-                          Synced with Supabase Postgres
+                          Synced with SQLite database
                         </span>
                       )}
                     </CardContent>
