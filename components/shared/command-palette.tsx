@@ -140,10 +140,10 @@ export function CommandPalette() {
     }, 20);
 
     if (!loadedCoursesRef.current) {
-      loadedCoursesRef.current = true;
       apiFetch<CourseSummary[]>("/api/courses")
         .then((res) => {
           if (Array.isArray(res) && res.length > 0) {
+            loadedCoursesRef.current = true;
             setCourses(res);
           }
         })
@@ -161,7 +161,7 @@ export function CommandPalette() {
       label: `Start assessment: ${course.title}`,
       hint: "Adaptive diagnostic",
       group: "Quick Actions",
-      href: `/assessments?course=${encodeURIComponent(course.id)}`,
+      href: `/assessments?course=${encodeURIComponent(course.slug || course.id)}`,
       icon: Play,
       keywords: `assessment quiz start ${course.title}`,
     }));
