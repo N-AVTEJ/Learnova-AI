@@ -519,7 +519,6 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
               edges={flowEdges}
               nodeTypes={NODE_TYPES}
               nodesDraggable
-              onNodeDrag={handleNodeDrag}
               onNodeDragStop={handleNodeDrag}
               onInit={setRfInstance}
               onNodeClick={handleNodeClick}
