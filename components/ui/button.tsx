@@ -3,7 +3,13 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, type HTMLMotionProps } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  type HTMLMotionProps,
+} from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
@@ -40,24 +46,81 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
+const MAX_MAGNET_PX = 6;
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "primary",
+      size,
+      asChild = false,
+      disabled,
+      onMouseMove,
+      onMouseLeave,
+      ...props
+    },
+    ref
+  ) => {
+    const prefersReducedMotion = useReducedMotion();
+    const isMagnetic =
+      (variant === "primary" || variant === undefined) &&
+      !disabled &&
+      !prefersReducedMotion;
+
+    const rawX = useMotionValue(0);
+    const rawY = useMotionValue(0);
+    const springX = useSpring(rawX, { stiffness: 320, damping: 22, mass: 0.5 });
+    const springY = useSpring(rawY, { stiffness: 320, damping: 22, mass: 0.5 });
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+      if (isMagnetic) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        rawX.set(Math.max(-MAX_MAGNET_PX, Math.min(MAX_MAGNET_PX, relX * MAX_MAGNET_PX)));
+        rawY.set(Math.max(-MAX_MAGNET_PX, Math.min(MAX_MAGNET_PX, relY * MAX_MAGNET_PX)));
+      }
+      onMouseMove?.(e as React.MouseEvent<HTMLButtonElement>);
+    };
+
+    const handleMouseLeave = (e: React.MouseEvent<HTMLElement>) => {
+      if (isMagnetic) {
+        rawX.set(0);
+        rawY.set(0);
+      }
+      onMouseLeave?.(e as React.MouseEvent<HTMLButtonElement>);
+    };
+
     if (asChild) {
       return (
-        <Slot
-          ref={ref}
-          className={cn(buttonVariants({ variant, size, className }))}
-          {...props}
-        />
+        <motion.span
+          style={isMagnetic ? { x: springX, y: springY } : undefined}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+          transition={{ duration: 0.14, ease: "easeOut" }}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="inline-flex"
+        >
+          <Slot
+            ref={ref}
+            className={cn(buttonVariants({ variant, size, className }))}
+            {...props}
+          />
+        </motion.span>
       );
     }
 
     return (
       <motion.button
         ref={ref}
-        whileHover={{ y: -1 }}
-        whileTap={{ scale: 0.98 }}
-        transition={{ duration: 0.16, ease: "easeOut" }}
+        disabled={disabled}
+        style={isMagnetic ? { x: springX, y: springY } : undefined}
+        whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
         className={cn(buttonVariants({ variant, size, className }))}
         {...(props as HTMLMotionProps<"button">)}
       />
