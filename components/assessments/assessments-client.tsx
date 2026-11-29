@@ -41,7 +41,12 @@ import {
   ProgressRing,
   Skeleton,
 } from "@/components/ui";
-import { PageTransition } from "@/components/shared/page-transition";
+import {
+  PageTransition,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/shared/page-transition";
+import { SNAPPY_SPRING } from "@/lib/motion";
 import {
   MasteryTransitionCard,
   STATUS_STYLE,
@@ -616,7 +621,7 @@ export function AssessmentsClient({
 
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Live XP Counter */}
-              <div className="relative inline-flex items-center gap-2 rounded-full border border-accent-violet/45 bg-accent-violet/15 px-3.5 py-1.5 text-caption font-semibold text-purple-100">
+              <div className="relative inline-flex items-center gap-2 rounded-full border border-accent-violet/45 bg-accent-violet/15 px-3.5 py-1.5 font-mono text-caption font-semibold text-purple-100">
                 <Zap className="h-3.5 w-3.5 text-accent-violet" />
                 <span>
                   <XpTweenCounter value={session.xp_earned} /> XP
@@ -654,7 +659,7 @@ export function AssessmentsClient({
                     session.streak >= 3 && "animate-pulse text-accent-violet"
                   )}
                 />
-                <span className="tabular-nums">Streak {session.streak}</span>
+                <span className="font-mono tabular-nums">Streak {session.streak}</span>
               </motion.div>
             </div>
           </div>
@@ -757,13 +762,16 @@ export function AssessmentsClient({
                         lastFeedback && isSelected && !lastFeedback.correct;
 
                       return (
-                        <button
+                        <motion.button
                           key={option}
                           type="button"
                           disabled={Boolean(lastFeedback)}
+                          whileHover={lastFeedback ? undefined : { x: 2 }}
+                          whileTap={lastFeedback ? undefined : { scale: 0.99 }}
+                          transition={SNAPPY_SPRING}
                           onClick={() => setSelectedOption(option)}
                           className={cn(
-                            "w-full rounded-md border px-4 py-3 text-left text-body transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                            "w-full rounded-md border px-4 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                             lastFeedback
                               ? isCorrectOption
                                 ? "border-accent-blue bg-accent-blue/20 text-foreground"
@@ -776,7 +784,7 @@ export function AssessmentsClient({
                           )}
                         >
                           {option}
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -973,7 +981,7 @@ export function AssessmentsClient({
             </CardContent>
           </Card>
         ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <StaggerGrid className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {catalog.map((course) => {
               const masteredCount = course.concepts.filter(
                 (c) => c.status === "mastered"
@@ -981,10 +989,11 @@ export function AssessmentsClient({
               const isStartingCourse = startingId === `course:${course.id}`;
 
               return (
+                <StaggerItem key={course.id} className="h-full">
                 <Card
-                  key={course.id}
                   variant="glass"
-                  className="flex flex-col justify-between"
+                  interactive
+                  className="flex h-full flex-col justify-between"
                 >
                   <CardHeader>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1071,9 +1080,10 @@ export function AssessmentsClient({
                     </Button>
                   </CardFooter>
                 </Card>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGrid>
         )}
       </PageTransition>
     </main>
