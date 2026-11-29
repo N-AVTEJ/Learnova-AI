@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { Navbar } from "@/components/shared/navbar";
 import {
   DashboardClient,
@@ -71,48 +70,93 @@ function buildWeeklyActivity(
   return days;
 }
 
+const GUEST_USER_ID = "00000000-0000-0000-0000-000000000001";
+
 export default async function DashboardPage() {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let userEmail: string | null = null;
+  let userId = GUEST_USER_ID;
+  let queryError: string | null = null;
+  let coursesData: {
+    id: string;
+    slug: string;
+    title: string;
+    description: string | null;
+    difficulty: string | null;
+  }[] = [];
+  let conceptsData: {
+    id: string;
+    course_id: string;
+    title: string;
+    summary: string | null;
+    order_index: number;
+  }[] = [];
+  let masteryData: { concept_id: string; score: number }[] = [];
+  let resultsData: {
+    id: string;
+    score: number;
+    passed: boolean;
+    completed_at: string;
+    assessments:
+      | { title: string; assessment_type: string }
+      | { title: string; assessment_type: string }[]
+      | null;
+  }[] = [];
 
-  if (!user) {
-    redirect("/login");
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  ) {
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (user) {
+        userEmail = user.email ?? null;
+        userId = user.id;
+      }
+
+      const [coursesRes, conceptsRes, masteryRes, resultsRes] =
+        await Promise.all([
+          supabase
+            .from("courses")
+            .select("id, slug, title, description, difficulty")
+            .order("created_at", { ascending: true }),
+          supabase
+            .from("concepts")
+            .select("id, course_id, title, summary, order_index")
+            .order("order_index", { ascending: true }),
+          supabase
+            .from("mastery_scores")
+            .select("concept_id, score")
+            .eq("user_id", userId),
+          supabase
+            .from("assessment_results")
+            .select(
+              "id, score, passed, completed_at, assessments(title, assessment_type)"
+            )
+            .eq("user_id", userId)
+            .order("completed_at", { ascending: false })
+            .limit(50),
+        ]);
+
+      queryError =
+        coursesRes.error?.message ||
+        conceptsRes.error?.message ||
+        masteryRes.error?.message ||
+        resultsRes.error?.message ||
+        null;
+
+      coursesData = coursesRes.data ?? [];
+      conceptsData = conceptsRes.data ?? [];
+      masteryData = masteryRes.data ?? [];
+      resultsData = resultsRes.data ?? [];
+    } catch (err) {
+      queryError =
+        err instanceof Error ? err.message : "Failed to load dashboard data.";
+    }
   }
-
-  const [coursesRes, conceptsRes, masteryRes, resultsRes] = await Promise.all([
-    supabase
-      .from("courses")
-      .select("id, slug, title, description, difficulty")
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("concepts")
-      .select("id, course_id, title, summary, order_index")
-      .order("order_index", { ascending: true }),
-    supabase
-      .from("mastery_scores")
-      .select("concept_id, score")
-      .eq("user_id", user.id),
-    supabase
-      .from("assessment_results")
-      .select("id, score, passed, completed_at, assessments(title, assessment_type)")
-      .eq("user_id", user.id)
-      .order("completed_at", { ascending: false })
-      .limit(50),
-  ]);
-
-  const queryError =
-    coursesRes.error?.message ||
-    conceptsRes.error?.message ||
-    masteryRes.error?.message ||
-    resultsRes.error?.message ||
-    null;
-
-  const coursesData = coursesRes.data ?? [];
-  const conceptsData = conceptsRes.data ?? [];
-  const masteryData = masteryRes.data ?? [];
-  const resultsData = resultsRes.data ?? [];
 
   const masteryMap = new Map<string, number>();
   for (const row of masteryData) {
@@ -197,9 +241,9 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background bg-radial-spotlight">
-      <Navbar userEmail={user.email} />
+      <Navbar userEmail={userEmail} />
       <DashboardClient
-        userEmail={user.email || ""}
+        userEmail={userEmail || "Guest Learner"}
         loadError={queryError}
         overallMastery={overallMastery}
         streakDays={streakDays}
