@@ -10,7 +10,6 @@ import {
 } from "framer-motion";
 import {
   ArrowLeft,
-  ArrowRight,
   Award,
   CheckCircle2,
   ClipboardCheck,
@@ -558,10 +557,7 @@ export function AssessmentsClient() {
                   <Link href="/knowledge-graph">Inspect Learning Twin</Link>
                 </Button>
                 <Button variant="primary" asChild>
-                  <Link href="/analytics">
-                    View Analytics
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  <Link href="/analytics">View Analytics</Link>
                 </Button>
               </div>
             </CardFooter>
@@ -710,7 +706,7 @@ export function AssessmentsClient() {
                     <span className="text-caption font-medium text-purple-300">
                       Difficulty {currentQuestion.difficulty}/5
                     </span>
-                    <Badge variant="outline" className="uppercase">
+                    <Badge variant="outline">
                       {currentQuestion.question_type === "code_output" ? (
                         <span className="inline-flex items-center gap-1">
                           <Code2 className="h-3 w-3" />
@@ -838,10 +834,7 @@ export function AssessmentsClient() {
                           Checking...
                         </>
                       ) : (
-                        <>
-                          Lock In Answer
-                          <ArrowRight className="h-4 w-4" />
-                        </>
+                        "Lock In Answer"
                       )}
                     </Button>
                   ) : (
@@ -851,7 +844,6 @@ export function AssessmentsClient() {
                       onClick={advanceAfterFeedback}
                     >
                       {pendingSummary ? "View Session Summary" : "Continue"}
-                      <ArrowRight className="h-4 w-4" />
                     </Button>
                   )}
                 </CardFooter>
@@ -892,7 +884,6 @@ export function AssessmentsClient() {
               <DialogFooter>
                 <Button variant="primary" onClick={advanceAfterFeedback}>
                   {pendingSummary ? "See Session Summary" : "Continue Diagnostic"}
-                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </DialogFooter>
             </DialogContent>
