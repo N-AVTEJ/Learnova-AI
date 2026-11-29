@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   animate,
@@ -162,9 +162,17 @@ interface AdaptiveAnswerResponse {
   session_summary: AdaptiveSessionSummary | null;
 }
 
-function XpTweenCounter({ value, className }: { value: number; className?: string }) {
-  const motionVal = useMotionValue(value);
-  const [display, setDisplay] = useState(value);
+function XpTweenCounter({
+  value,
+  fromZero = false,
+  className,
+}: {
+  value: number;
+  fromZero?: boolean;
+  className?: string;
+}) {
+  const motionVal = useMotionValue(fromZero ? 0 : value);
+  const [display, setDisplay] = useState(fromZero ? 0 : value);
 
   useEffect(() => {
     const controls = animate(motionVal, value, {
@@ -225,6 +233,18 @@ export function AssessmentsClient() {
   const [pendingSummary, setPendingSummary] = useState<AdaptiveSessionSummary | null>(null);
   const [levelUpModal, setLevelUpModal] = useState<AdaptiveLevelUp | null>(null);
   const [sessionSummary, setSessionSummary] = useState<AdaptiveSessionSummary | null>(null);
+  const levelUpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function clearLevelUpTimer() {
+    if (levelUpTimerRef.current !== null) {
+      clearTimeout(levelUpTimerRef.current);
+      levelUpTimerRef.current = null;
+    }
+  }
+
+  useEffect(() => {
+    return () => clearLevelUpTimer();
+  }, []);
 
   async function loadCatalog() {
     setLoading(true);
@@ -256,6 +276,7 @@ export function AssessmentsClient() {
     courseId?: string;
     conceptIds?: string[];
   }) {
+    clearLevelUpTimer();
     setStartingId(params.key);
     setAnswerError(null);
     setLastFeedback(null);
@@ -310,7 +331,9 @@ export function AssessmentsClient() {
       }
 
       if (resp.level_up) {
-        setTimeout(() => {
+        clearLevelUpTimer();
+        levelUpTimerRef.current = setTimeout(() => {
+          levelUpTimerRef.current = null;
           setLevelUpModal(resp.level_up);
         }, 520);
       }
@@ -322,6 +345,7 @@ export function AssessmentsClient() {
   }
 
   function advanceAfterFeedback() {
+    clearLevelUpTimer();
     setLevelUpModal(null);
     setLastFeedback(null);
     setSelectedOption("");
@@ -342,6 +366,7 @@ export function AssessmentsClient() {
   }
 
   function resetToCatalog() {
+    clearLevelUpTimer();
     setSession(null);
     setCurrentQuestion(null);
     setLastFeedback(null);
@@ -398,7 +423,7 @@ export function AssessmentsClient() {
                     Total XP Earned
                   </div>
                   <p className="mt-1 text-h1 font-bold text-foreground">
-                    +<XpTweenCounter value={sessionSummary.total_xp} /> XP
+                    +<XpTweenCounter value={sessionSummary.total_xp} fromZero /> XP
                   </p>
                 </motion.div>
 
