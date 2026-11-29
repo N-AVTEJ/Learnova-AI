@@ -106,6 +106,7 @@ export function TutorClient({
       const headers = await getAuthHeaders();
       const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
+        credentials: "include",
         headers,
         body: JSON.stringify({
           messages: nextMessages.map((m) => ({

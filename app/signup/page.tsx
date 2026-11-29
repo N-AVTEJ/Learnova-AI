@@ -15,7 +15,6 @@ import {
   Input,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
-import { createClient } from "@/lib/supabase/client";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -24,39 +23,32 @@ export default function SignUpPage() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
-  const [message, setMessage] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setMessage(null);
     setLoading(true);
 
     try {
-      const supabase = createClient();
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: fullName,
+          email,
+          password,
+        }),
       });
 
-      if (signUpError) {
-        setError(signUpError.message);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.detail || "Unable to create account.");
         return;
       }
 
-      if (data.session) {
-        router.push("/dashboard");
-        router.refresh();
-      } else {
-        setMessage(
-          "Account created. Check your email to confirm your address before signing in."
-        );
-      }
+      router.push("/dashboard");
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign up.");
     } finally {
@@ -141,12 +133,6 @@ export default function SignUpPage() {
                   className="rounded-md border border-status-danger/30 bg-status-danger/10 p-3 text-caption text-status-danger"
                 >
                   {error}
-                </div>
-              ) : null}
-
-              {message ? (
-                <div className="rounded-md border border-status-success/30 bg-status-success/10 p-3 text-caption text-emerald-300">
-                  {message}
                 </div>
               ) : null}
 

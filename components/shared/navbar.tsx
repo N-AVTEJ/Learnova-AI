@@ -15,7 +15,6 @@ import {
   BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui";
-import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
@@ -36,8 +35,7 @@ export function Navbar({ userEmail }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await fetch("/api/auth/logout", { method: "POST" });
     setMobileOpen(false);
     router.push("/login");
     router.refresh();

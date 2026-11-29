@@ -15,7 +15,6 @@ import {
   Input,
 } from "@/components/ui";
 import { PageTransition } from "@/components/shared/page-transition";
-import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
   const router = useRouter();
@@ -33,14 +32,15 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
 
-      if (signInError) {
-        setError(signInError.message);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.detail || "Invalid email or password.");
         return;
       }
 
