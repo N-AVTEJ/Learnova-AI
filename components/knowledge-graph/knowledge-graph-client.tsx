@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  applyNodeChanges,
   Background,
   BackgroundVariant,
   Controls,
@@ -11,8 +10,8 @@ import {
   MiniMap,
   ReactFlow,
   type Edge,
-  type NodeChange,
   type NodeMouseHandler,
+  type OnNodeDrag,
   type ReactFlowInstance,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -249,23 +248,12 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
     });
   }, [visibleNodes, positions, dragPositions, selectedNodeId, prereqChain, transitions]);
 
-  const handleNodesChange = useCallback(
-    (changes: NodeChange<ConceptFlowNode>[]) => {
-      const hasPositionChange = changes.some(
-        (c) => c.type === "position" && c.position
-      );
-      if (!hasPositionChange) return;
-      setDragPositions((prev) => {
-        const next = { ...prev };
-        const updated = applyNodeChanges(changes, flowNodes);
-        for (const n of updated) {
-          next[n.id] = n.position;
-        }
-        return next;
-      });
-    },
-    [flowNodes]
-  );
+  const handleNodeDrag: OnNodeDrag<ConceptFlowNode> = useCallback((_, node) => {
+    setDragPositions((prev) => ({
+      ...prev,
+      [node.id]: node.position,
+    }));
+  }, []);
 
   const flowEdges: Edge[] = useMemo(() => {
     return visibleEdges.map((edge) => {
@@ -531,7 +519,8 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
               edges={flowEdges}
               nodeTypes={NODE_TYPES}
               nodesDraggable
-              onNodesChange={handleNodesChange}
+              onNodeDrag={handleNodeDrag}
+              onNodeDragStop={handleNodeDrag}
               onInit={setRfInstance}
               onNodeClick={handleNodeClick}
               onPaneClick={() => setSelectedNodeId(null)}
