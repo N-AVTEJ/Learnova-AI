@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { SNAPPY_SPRING } from "@/lib/motion";
 import {
   Bar,
   BarChart,
@@ -39,7 +40,12 @@ import {
   ProgressRing,
   Skeleton,
 } from "@/components/ui";
-import { PageTransition } from "@/components/shared/page-transition";
+import {
+  AnimatedNumber,
+  PageTransition,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/shared/page-transition";
 import type {
   MasteryStatus,
   RecommendationResponse,
@@ -332,12 +338,19 @@ export function AnalyticsClient() {
               type="button"
               onClick={() => setSelectedCourseId("all")}
               className={cn(
-                "rounded-full px-3 py-1 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                 selectedCourseId === "all"
-                  ? "bg-brand-gradient text-white shadow-glow"
+                  ? "text-white"
                   : "bg-surface-elevated text-muted-foreground hover:text-foreground"
               )}
             >
+              {selectedCourseId === "all" ? (
+                <motion.span
+                  layoutId="analytics-course-tab"
+                  transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
+                  className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
+                />
+              ) : null}
               All Courses
             </button>
             {courses.map((c) => (
@@ -346,12 +359,19 @@ export function AnalyticsClient() {
                 type="button"
                 onClick={() => setSelectedCourseId(c.id)}
                 className={cn(
-                  "rounded-full px-3 py-1 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                   selectedCourseId === c.id
-                    ? "bg-brand-gradient text-white shadow-glow"
+                    ? "text-white"
                     : "bg-surface-elevated text-muted-foreground hover:text-foreground"
                 )}
               >
+                {selectedCourseId === c.id ? (
+                  <motion.span
+                    layoutId="analytics-course-tab"
+                    transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
+                    className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
+                  />
+                ) : null}
                 {c.title}
               </button>
             ))}
@@ -407,98 +427,127 @@ export function AnalyticsClient() {
         ) : (
           <>
             {/* Summary KPI Cards */}
-            <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card variant="glass">
-                <CardContent className="flex items-center gap-4 p-6">
-                  <ProgressRing
-                    value={data?.summary.overall_mastery ?? 0}
-                    size={64}
-                    strokeWidth={6}
-                  />
-                  <div>
-                    <p className="text-caption text-muted-foreground">
-                      Overall Mastery
-                    </p>
-                    <p className="text-h2 text-foreground tabular-nums">
-                      {Math.round(data?.summary.overall_mastery ?? 0)}%
-                    </p>
-                    <p className="text-caption text-muted-foreground">
-                      {data?.summary.mastered_count}/
-                      {data?.summary.total_concepts} mastered
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+            <StaggerGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <StaggerItem>
+                <Card variant="glass" interactive className="h-full">
+                  <CardContent className="flex items-center gap-4 p-6">
+                    <ProgressRing
+                      value={data?.summary.overall_mastery ?? 0}
+                      size={64}
+                      strokeWidth={6}
+                    />
+                    <div>
+                      <p className="text-caption text-muted-foreground">
+                        Overall Mastery
+                      </p>
+                      <p className="font-mono text-h2 text-foreground tabular-nums">
+                        <AnimatedNumber
+                          value={data?.summary.overall_mastery ?? 0}
+                          suffix="%"
+                        />
+                      </p>
+                      <p className="text-caption text-muted-foreground">
+                        <span className="font-mono text-foreground/80">
+                          {data?.summary.mastered_count}/
+                          {data?.summary.total_concepts}
+                        </span>{" "}
+                        mastered
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </StaggerItem>
 
-              <Card variant="glass">
-                <CardContent className="flex items-center justify-between p-6">
-                  <div>
-                    <p className="text-caption text-muted-foreground">
-                      Average Score
-                    </p>
-                    <p className="mt-1 text-h1 text-foreground tabular-nums">
-                      {Math.round(data?.summary.average_score ?? 0)}%
-                    </p>
-                    <p className="text-caption text-muted-foreground">
-                      Across {data?.summary.total_attempts}{" "}
-                      {data?.summary.total_attempts === 1
-                        ? "attempt"
-                        : "attempts"}
-                    </p>
-                  </div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                    <BarChart3 className="h-5 w-5 text-blue-400" />
-                  </div>
-                </CardContent>
-              </Card>
+              <StaggerItem>
+                <Card variant="glass" interactive className="h-full">
+                  <CardContent className="flex items-center justify-between p-6">
+                    <div>
+                      <p className="text-caption text-muted-foreground">
+                        Average Score
+                      </p>
+                      <p className="mt-1 font-mono text-h1 text-foreground tabular-nums">
+                        <AnimatedNumber
+                          value={data?.summary.average_score ?? 0}
+                          suffix="%"
+                        />
+                      </p>
+                      <p className="text-caption text-muted-foreground">
+                        Across{" "}
+                        <span className="font-mono text-foreground/80">
+                          {data?.summary.total_attempts}
+                        </span>{" "}
+                        {data?.summary.total_attempts === 1
+                          ? "attempt"
+                          : "attempts"}
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                      <BarChart3 className="h-5 w-5 text-blue-400" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </StaggerItem>
 
-              <Card>
-                <CardContent className="flex items-center justify-between p-6">
-                  <div>
-                    <p className="text-caption text-muted-foreground">
-                      Improvement Delta
-                    </p>
-                    <p
-                      className={cn(
-                        "mt-1 text-h1 tabular-nums",
-                        (data?.summary.improvement_delta ?? 0) >= 0
-                          ? "text-emerald-400"
-                          : "text-amber-400"
-                      )}
-                    >
-                      {(data?.summary.improvement_delta ?? 0) >= 0 ? "+" : ""}
-                      {Math.round(data?.summary.improvement_delta ?? 0)}%
-                    </p>
-                    <p className="text-caption text-muted-foreground">
-                      First vs. latest attempt
-                    </p>
-                  </div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                    <TrendingUp className="h-5 w-5 text-purple-400" />
-                  </div>
-                </CardContent>
-              </Card>
+              <StaggerItem>
+                <Card interactive className="h-full">
+                  <CardContent className="flex items-center justify-between p-6">
+                    <div>
+                      <p className="text-caption text-muted-foreground">
+                        Improvement Delta
+                      </p>
+                      <p
+                        className={cn(
+                          "mt-1 font-mono text-h1 tabular-nums",
+                          (data?.summary.improvement_delta ?? 0) >= 0
+                            ? "text-emerald-400"
+                            : "text-amber-400"
+                        )}
+                      >
+                        <AnimatedNumber
+                          value={data?.summary.improvement_delta ?? 0}
+                          prefix={(data?.summary.improvement_delta ?? 0) >= 0 ? "+" : ""}
+                          suffix="%"
+                        />
+                      </p>
+                      <p className="text-caption text-muted-foreground">
+                        First vs. latest attempt
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                      <TrendingUp className="h-5 w-5 text-purple-400" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </StaggerItem>
 
-              <Card>
-                <CardContent className="flex items-center justify-between p-6">
-                  <div>
-                    <p className="text-caption text-muted-foreground">
-                      Pass Rate
-                    </p>
-                    <p className="mt-1 text-h1 text-foreground tabular-nums">
-                      {Math.round(data?.summary.pass_rate ?? 0)}%
-                    </p>
-                    <p className="text-caption text-muted-foreground">
-                      {data?.summary.weak_count ?? 0} weak{" "}
-                      {data?.summary.weak_count === 1 ? "concept" : "concepts"}
-                    </p>
-                  </div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
+              <StaggerItem>
+                <Card interactive className="h-full">
+                  <CardContent className="flex items-center justify-between p-6">
+                    <div>
+                      <p className="text-caption text-muted-foreground">
+                        Pass Rate
+                      </p>
+                      <p className="mt-1 font-mono text-h1 text-foreground tabular-nums">
+                        <AnimatedNumber
+                          value={data?.summary.pass_rate ?? 0}
+                          suffix="%"
+                        />
+                      </p>
+                      <p className="text-caption text-muted-foreground">
+                        <span className="font-mono text-foreground/80">
+                          {data?.summary.weak_count ?? 0}
+                        </span>{" "}
+                        weak{" "}
+                        {data?.summary.weak_count === 1 ? "concept" : "concepts"}
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                      <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </StaggerItem>
+            </StaggerGrid>
 
             {/* Charts Grid: Learning Trends (Line) + Topic-Wise Scores (Bar) */}
             <section className="mt-8 grid gap-6 lg:grid-cols-2">
