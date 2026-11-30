@@ -136,7 +136,6 @@ export function TutorClient({
   const [isStreaming, setIsStreaming] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [offlineMode, setOfflineMode] = useState(false);
-  const [offlineMode, setOfflineMode] = useState(false);
 
   const [practiceQuestions, setPracticeQuestions] = useState<
     PracticeQuestion[]
