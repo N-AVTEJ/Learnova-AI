@@ -16,9 +16,26 @@ export function getBackendOrigin(): string {
 }
 
 export async function getAuthHeaders(): Promise<Record<string, string>> {
-  return {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
+
+  // When running on the server (SSR / route handlers), read and forward auth token
+  if (typeof window === "undefined") {
+    try {
+      const { cookies } = await import("next/headers");
+      const cookieStore = cookies();
+      const token = cookieStore.get("learnova_token")?.value;
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+        headers["Cookie"] = `learnova_token=${token}`;
+      }
+    } catch {
+      // outside request context or dynamic import fallback
+    }
+  }
+
+  return headers;
 }
 
 export async function apiFetch<T>(
@@ -61,7 +78,15 @@ export async function apiFetch<T>(
     } catch {
       // ignore non-json error body
     }
-    throw new Error(message);
+    const error = new Error(message) as Error & {
+      status?: number;
+      isGeminiUnconfigured?: boolean;
+    };
+    error.status = res.status;
+    if (res.status === 503 && (message.includes("GEMINI_API_KEY") || message.includes("not configured"))) {
+      error.isGeminiUnconfigured = true;
+    }
+    throw error;
   }
 
   if (res.status === 204) {
