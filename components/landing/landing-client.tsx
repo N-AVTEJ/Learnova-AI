@@ -157,7 +157,7 @@ export function LandingClient() {
             <div className="inline-flex items-center gap-2 rounded-full border border-accent-violet/30 bg-accent-violet/10 px-3 py-1 font-mono text-[11px] text-accent-violet">
               <Sparkles className="h-3 w-3 text-accent-violet" />
               <span>A calmer way to learn</span>
-            </motion.div>
+            </div>
           </div>
 
           <div>
@@ -208,7 +208,7 @@ export function LandingClient() {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         <div className="lg:col-span-7">
           <KnowledgeGraphPreview />
