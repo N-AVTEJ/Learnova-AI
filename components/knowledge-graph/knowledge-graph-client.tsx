@@ -278,12 +278,12 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
         animated: isHighlighted,
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: isHighlighted ? "#C5EE70" : "#647A67",
+          color: isHighlighted ? "var(--accent-violet)" : "#62718A",
           width: 18,
           height: 18,
         },
         style: {
-          stroke: isHighlighted ? "#77CDB5" : "rgba(160, 170, 159, 0.45)",
+          stroke: isHighlighted ? "var(--accent-blue)" : "rgba(164, 178, 200, 0.45)",
           strokeWidth: isHighlighted ? 2.6 : 1.6,
           opacity: isDimmed ? 0.14 : 1,
           transition: "opacity 250ms ease, stroke 250ms ease",
@@ -588,11 +588,11 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                 pannable
                 zoomable
                 className="!bg-surface/90 !border !border-border-strong !rounded-lg"
-                maskColor="rgba(16, 20, 17, 0.72)"
+                maskColor="rgba(13, 20, 32, 0.78)"
                 nodeColor={(n) => {
                   const status = (n.data as ConceptFlowNode["data"])?.concept?.status;
                   if (status === "mastered") return "#10B981";
-                  if (status === "improving") return "#77CDB5";
+                  if (status === "improving") return "var(--accent-blue)";
                   if (status === "weak") return "#EF4444";
                   return "#64748B";
                 }}
