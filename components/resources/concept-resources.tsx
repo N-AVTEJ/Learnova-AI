@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Youtube } from "lucide-react";
+import { Play } from "lucide-react";
 
 import { Card, Skeleton } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
@@ -63,7 +63,7 @@ export function ConceptResources({
         id={`resources-${conceptId}`}
         className="flex items-center gap-1.5 text-caption font-semibold text-muted-foreground"
       >
-        <Youtube className="h-3.5 w-3.5 text-red-300" aria-hidden="true" />
+        <Play className="h-3.5 w-3.5 text-red-300" aria-hidden="true" />
         Learn more
       </h4>
 
@@ -119,7 +119,7 @@ export function ConceptResources({
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <Youtube className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                      <Play className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                     </div>
                   )}
                 </div>
