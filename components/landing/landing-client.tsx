@@ -143,12 +143,21 @@ export function LandingClient() {
 
       {/* Hero: Asymmetric Engineering Split */}
       <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-        <div className="space-y-6 lg:col-span-5">
+        <motion.div
+          className="space-y-6 lg:col-span-5"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.62, delay: 0.12, ease: [0.22, 1, 0.36, 1] }
+          }
+        >
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-accent-violet/30 bg-accent-violet/10 px-3 py-1 font-mono text-[11px] text-accent-violet">
               <Sparkles className="h-3 w-3 text-accent-violet" />
               <span>A calmer way to learn</span>
-            </div>
+            </motion.div>
           </div>
 
           <div>
