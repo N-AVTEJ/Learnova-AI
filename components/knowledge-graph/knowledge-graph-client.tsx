@@ -331,6 +331,15 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <PageContent className="space-y-5">
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-caption text-accent-blue">Learning Twin</p>
+          <h1 className="mt-1 text-h1 text-foreground">A map of what you know</h1>
+          <p className="mt-1 max-w-2xl text-body text-muted-foreground">
+            See how ideas connect, track what you&apos;ve mastered, and find your next useful step.
+          </p>
+        </div>
+      </header>
       {/* Top HUD: Overall Mastery + Status Legend + Controls */}
       <Card variant="glass" className="p-5 sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
