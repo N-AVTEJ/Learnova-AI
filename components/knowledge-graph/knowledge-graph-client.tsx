@@ -33,7 +33,6 @@ import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } fro
 import { PageContent } from "@/components/shared/page-transition";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { AnimatedCounter } from "./animated-counter";
 import { ConceptNode, type ConceptFlowNode } from "./concept-node";
 import { computeDagrePositions, getPrerequisiteChain } from "./layout";
 import type {
@@ -341,11 +340,9 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                 Overall Mastery
               </p>
               <div className="flex items-baseline gap-3 mt-1">
-                <AnimatedCounter
-                  value={displayedOverallMastery}
-                  decimals={0}
-                  className="font-mono text-5xl font-bold tracking-tight gradient-text tabular-nums"
-                />
+                <span className="font-mono text-5xl font-bold tracking-tight gradient-text tabular-nums">
+                  {displayedOverallMastery.toFixed(0)}%
+                </span>
                 <span className="font-mono text-caption text-muted-foreground">
                   {visibleNodes.filter((n) => n.status !== "not_assessed").length} /{" "}
                   {visibleNodes.length} concepts assessed

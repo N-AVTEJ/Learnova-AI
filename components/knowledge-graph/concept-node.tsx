@@ -28,13 +28,7 @@ function ConceptNodeComponent({ data, dragging }: NodeProps<ConceptFlowNode>) {
 
   return (
     <motion.div
-      initial={
-        prefersReducedMotion
-          ? false
-          : hasTransition
-          ? { scale: 0.92 }
-          : { opacity: 0, scale: 0.96 }
-      }
+      initial={false}
       animate={{
         opacity: isDimmed ? 0.22 : 1,
         scale: dragging
@@ -140,9 +134,13 @@ function ConceptNodeComponent({ data, dragging }: NodeProps<ConceptFlowNode>) {
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-background/70">
           <motion.div
             className={cn("h-full rounded-full", style.bar)}
-            initial={{ width: hasTransition ? "10%" : `${scorePct}%` }}
+            initial={false}
             animate={{ width: `${concept.mastery_score !== null ? scorePct : 0}%` }}
-            transition={{ duration: 0.75, ease: "easeOut" }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: hasTransition ? 0.75 : 0, ease: "easeOut" }
+            }
           />
         </div>
       </div>
