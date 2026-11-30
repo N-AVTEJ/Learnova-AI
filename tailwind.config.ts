@@ -54,17 +54,17 @@ const config: Config = {
         xl: "1.25rem",
       },
       boxShadow: {
-        surface: "0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35)",
-        glass: "0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
-        glow: "0 0 24px -4px rgba(124, 58, 237, 0.45), 0 0 12px -2px rgba(59, 130, 246, 0.3)",
+        surface: "0 2px 6px rgba(0, 0, 0, 0.16), 0 14px 36px rgba(0, 0, 0, 0.18)",
+        glass: "0 12px 36px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.05)",
+        glow: "0 0 26px -8px rgba(197, 238, 112, 0.42), 0 0 16px -8px rgba(119, 205, 181, 0.28)",
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%)",
-        "brand-gradient-hover": "linear-gradient(135deg, #8B5CF6 0%, #60A5FA 100%)",
+        "brand-gradient": "linear-gradient(128deg, #c5ee70 0%, #77cdb5 100%)",
+        "brand-gradient-hover": "linear-gradient(128deg, #d5f48b 0%, #8bdcc5 100%)",
         "radial-spotlight":
-          "radial-gradient(720px circle at 50% -10%, rgba(124, 58, 237, 0.14), rgba(59, 130, 246, 0.06) 42%, transparent 72%)",
+          "radial-gradient(720px circle at 50% -10%, rgba(119, 205, 181, 0.1), rgba(197, 238, 112, 0.035) 42%, transparent 72%)",
         "architectural-grid":
-          "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
+          "linear-gradient(to right, rgba(219, 233, 209, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(219, 233, 209, 0.035) 1px, transparent 1px)",
       },
       keyframes: {
         shimmer: {
