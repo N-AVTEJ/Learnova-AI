@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -23,6 +24,14 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  BorderBeam,
+  DotPattern,
+  NumberTicker,
+  Spotlight,
 } from "@/components/ui";
 import { KnowledgeGraphPreview } from "@/components/landing/knowledge-graph-preview";
 import { SNAPPY_SPRING } from "@/lib/motion";
@@ -64,7 +73,7 @@ const FEATURES = [
   {
     icon: GitBranch,
     iconColor: "text-accent-violet",
-    badge: "Connected ideas",
+    badge: "Learning Twin",
     badgeVariant: "outline" as const,
     title: "See how ideas fit together",
     description:
@@ -132,6 +141,25 @@ const STEPS = [
 
 export function LandingClient() {
   const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => setMounted(true), []);
+
+  function handleHeroPointerMove(event: PointerEvent<HTMLElement>) {
+    if (!mounted || !heroRef.current || prefersReducedMotion || event.pointerType === "touch") {
+      return;
+    }
+
+    const bounds = heroRef.current.getBoundingClientRect();
+    heroRef.current.style.setProperty("--spotlight-x", `${event.clientX - bounds.left}px`);
+    heroRef.current.style.setProperty("--spotlight-y", `${event.clientY - bounds.top}px`);
+  }
+
+  function resetHeroSpotlight() {
+    heroRef.current?.style.setProperty("--spotlight-x", "50%");
+    heroRef.current?.style.setProperty("--spotlight-y", "40%");
+  }
 
   return (
     <main className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20">
@@ -142,8 +170,14 @@ export function LandingClient() {
       />
 
       {/* Hero: Asymmetric Engineering Split */}
-      <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-        <div className="landing-hero-copy space-y-6 lg:col-span-5">
+      <section
+        ref={heroRef}
+        onPointerMove={handleHeroPointerMove}
+        onPointerLeave={resetHeroSpotlight}
+        className="relative isolate grid items-center gap-10 lg:grid-cols-12 lg:gap-8"
+      >
+        <Spotlight enabled={mounted && !prefersReducedMotion} />
+        <div className="landing-hero-copy relative z-10 space-y-6 lg:col-span-5">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-accent-violet/30 bg-accent-violet/10 px-3 py-1 font-mono text-[11px] text-accent-violet">
               <Sparkles className="h-3 w-3 text-accent-violet" />
@@ -165,18 +199,12 @@ export function LandingClient() {
 
           <div>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <motion.div
-                tabIndex={-1}
-                whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-              >
-                <Button variant="primary" size="lg" asChild className="shadow-glow">
-                  <Link href="/dashboard">
-                    Start learning
-                    <ArrowRight className="h-4 w-4 ml-1" />
-                  </Link>
-                </Button>
-              </motion.div>
+              <Button variant="primary" size="lg" asChild className="shadow-glow">
+                <Link href="/dashboard">
+                  Start learning
+                  <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </Button>
               <Button variant="secondary" size="lg" asChild>
                 <Link href="/knowledge-graph">See your learning map</Link>
               </Button>
@@ -201,7 +229,7 @@ export function LandingClient() {
           </div>
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="relative z-10 lg:col-span-7">
           <KnowledgeGraphPreview />
         </div>
       </section>
@@ -239,8 +267,8 @@ export function LandingClient() {
                     <Badge variant="accent" className="font-mono text-[10px]">
                       {track.difficulty}
                     </Badge>
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      {track.concepts} Concepts
+                    <span className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                      <NumberTicker value={track.concepts} /> Concepts
                     </span>
                   </div>
                   <h3 className="text-h3 font-semibold text-foreground group-hover:text-accent-violet transition-colors">
@@ -265,8 +293,14 @@ export function LandingClient() {
       </section>
 
       {/* Core Architecture Features */}
-      <section className="mt-24 space-y-8">
-        <div>
+      <section className="relative isolate mt-24 space-y-8">
+        <DotPattern
+          width={24}
+          height={24}
+          dotRadius={0.75}
+          className="z-0 text-accent-blue/20 opacity-35"
+        />
+        <div className="relative z-10">
           <div className="flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-caption text-accent-violet tracking-wide">
@@ -282,7 +316,7 @@ export function LandingClient() {
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="relative z-10 grid gap-5 sm:grid-cols-2">
           {FEATURES.map((feature, index) => {
             const Icon = feature.icon;
             return (
@@ -292,6 +326,15 @@ export function LandingClient() {
                   interactive
                   className="flex h-full flex-col justify-between p-1"
                 >
+                  {index === 0 ? (
+                    <BorderBeam
+                      size={72}
+                      duration={8}
+                      delay={2.1}
+                      colorFrom="var(--accent-violet)"
+                      colorTo="var(--accent-blue)"
+                    />
+                  ) : null}
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <motion.div
@@ -345,27 +388,42 @@ export function LandingClient() {
           </div>
         </div>
 
-        <div className="grid gap-0 divide-y divide-border rounded-xl border border-border bg-surface/70 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="relative isolate overflow-hidden rounded-xl border border-border bg-surface/70">
+          <Accordion
+            type="single"
+            collapsible
+            className="relative z-10 grid lg:grid-cols-4"
+          >
           {STEPS.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.step} className="h-full">
-                <div className="group flex h-full flex-col justify-between p-6 transition-colors hover:bg-surface-elevated/60">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-caption font-bold text-accent-violet">
+              <AccordionItem
+                key={item.step}
+                value={`step-${item.step}`}
+                className="border-b border-border last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
+              >
+                <AccordionTrigger className="min-h-32 px-5 py-5 no-underline hover:bg-surface-elevated/50 hover:no-underline [&[data-state=open]>svg]:text-accent-blue">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                      <Icon className="h-4 w-4 text-accent-violet" aria-hidden="true" />
+                    </span>
+                    <span className="text-left">
+                      <span className="block font-mono text-[10px] font-semibold text-accent-violet">
                         STEP {item.step}
                       </span>
-                      <Icon className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-hover:scale-110 group-hover:text-foreground" />
-                    </div>
-                    <h3 className="text-h3 font-semibold text-foreground">{item.title}</h3>
-                    <p className="text-caption text-muted-foreground leading-relaxed">{item.description}</p>
+                      <span className="mt-1 block text-h3 font-semibold text-foreground">
+                        {item.title}
+                      </span>
+                    </span>
                   </div>
-                  <div className="mt-6 h-0.5 w-full bg-gradient-to-r from-accent-violet/50 via-accent-blue/30 to-transparent opacity-60 transition-opacity group-hover:opacity-100" />
-                </div>
-              </div>
+                </AccordionTrigger>
+                <AccordionContent className="px-5 pb-5 pt-0 leading-relaxed">
+                  {item.description}
+                </AccordionContent>
+              </AccordionItem>
             );
           })}
+          </Accordion>
         </div>
       </section>
 
@@ -386,18 +444,12 @@ export function LandingClient() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <motion.div
-                tabIndex={-1}
-                whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-              >
-                <Button variant="primary" size="lg" asChild className="shadow-glow">
-                  <Link href="/dashboard">
-                    Start learning
-                    <ArrowRight className="h-4 w-4 ml-1" />
-                  </Link>
-                </Button>
-              </motion.div>
+              <Button variant="primary" size="lg" asChild className="shadow-glow">
+                <Link href="/dashboard">
+                  Start learning
+                  <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </Button>
             </div>
           </CardContent>
         </Card>

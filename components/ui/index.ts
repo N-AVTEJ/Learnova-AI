@@ -25,3 +25,8 @@ export {
   DialogTitle,
   DialogDescription,
 } from "./dialog";
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./accordion";
+export { BorderBeam } from "./border-beam";
+export { DotPattern } from "./dot-pattern";
+export { NumberTicker } from "./number-ticker";
+export { Spotlight } from "./spotlight";

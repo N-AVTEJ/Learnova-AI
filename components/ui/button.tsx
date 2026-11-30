@@ -11,6 +11,7 @@ import {
   type HTMLMotionProps,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { ShimmerButton } from "./shimmer-button";
 
 const buttonVariants = cva(
   "relative overflow-hidden inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-body font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none",
@@ -99,6 +100,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     if (asChild) {
+      const child = (
+        <Slot
+          ref={ref}
+          className={cn(buttonVariants({ variant, size, className }))}
+          {...props}
+        />
+      );
+
       return (
         <motion.span
           style={isMagnetic ? { x: springX, y: springY } : undefined}
@@ -108,16 +117,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           onMouseLeave={handleMouseLeave}
           className="inline-flex"
         >
-          <Slot
-            ref={ref}
-            className={cn(buttonVariants({ variant, size, className }))}
-            {...props}
-          />
+          {variant === "primary" ? (
+            <ShimmerButton disabled={disabled}>{child}</ShimmerButton>
+          ) : (
+            child
+          )}
         </motion.span>
       );
     }
 
-    return (
+    const button = (
       <motion.button
         ref={ref}
         disabled={disabled}
@@ -130,6 +139,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, className }))}
         {...(props as HTMLMotionProps<"button">)}
       />
+    );
+
+    return variant === "primary" ? (
+      <ShimmerButton disabled={disabled}>{button}</ShimmerButton>
+    ) : (
+      button
     );
   }
 );

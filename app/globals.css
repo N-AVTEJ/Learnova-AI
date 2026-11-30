@@ -108,6 +108,80 @@
     animation: landing-copy-arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
   }
 
+  .landing-spotlight {
+    background:
+      radial-gradient(
+        560px circle at var(--spotlight-x, 50%) var(--spotlight-y, 40%),
+        color-mix(in srgb, var(--accent-violet) 16%, transparent),
+        transparent 68%
+      ),
+      radial-gradient(
+        820px circle at var(--spotlight-x, 50%) var(--spotlight-y, 40%),
+        color-mix(in srgb, var(--accent-blue) 10%, transparent),
+        transparent 76%
+      );
+  }
+
+  .shimmer-cta-surface {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .shimmer-cta-sweep {
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%);
+    background: linear-gradient(
+      108deg,
+      transparent 22%,
+      color-mix(in srgb, var(--accent-violet) 12%, transparent) 44%,
+      color-mix(in srgb, var(--accent-blue) 14%, transparent) 56%,
+      transparent 78%
+    );
+    opacity: 0;
+  }
+
+  .shimmer-cta:hover > .shimmer-cta-sweep,
+  .shimmer-cta:focus-within > .shimmer-cta-sweep {
+    animation: primary-cta-shimmer 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .border-beam-frame {
+    border: var(--border-beam-width, 1px) solid transparent;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) padding-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) padding-box,
+      linear-gradient(#fff 0 0) border-box;
+    mask-composite: exclude;
+  }
+
+  .border-beam-light {
+    height: 2px;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent-violet) 70%, transparent));
+  }
+
+  @keyframes primary-cta-shimmer {
+    from {
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+
+    18% {
+      opacity: 1;
+    }
+
+    to {
+      transform: translateX(120%);
+      opacity: 0;
+    }
+  }
+
   @keyframes landing-copy-arrive {
     from {
       opacity: 0;
@@ -136,6 +210,15 @@
 
     .landing-hero-copy {
       animation: none;
+    }
+
+    .landing-spotlight {
+      display: none;
+    }
+
+    .shimmer-cta-sweep {
+      animation: none !important;
+      opacity: 0 !important;
     }
   }
 }
