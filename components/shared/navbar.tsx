@@ -126,7 +126,16 @@ export function Navbar({ userEmail }: NavbarProps) {
               <LogOut className="h-4 w-4" />
               Sign out
             </Button>
-          ) : null}
+          ) : (
+            <div className="ml-2 flex items-center gap-2">
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/login">Sign in</Link>
+              </Button>
+              <Button variant="primary" size="sm" asChild className="shadow-glow">
+                <Link href="/signup">Get Started</Link>
+              </Button>
+            </div>
+          )}
         </nav>
 
         {/* Mobile menu toggle */}
@@ -202,7 +211,16 @@ export function Navbar({ userEmail }: NavbarProps) {
                   <LogOut className="h-4 w-4" />
                   Sign out
                 </Button>
-              ) : null}
+              ) : (
+                <div className="mt-2 flex flex-col gap-2 pt-2 border-t border-border">
+                  <Button variant="ghost" size="sm" asChild onClick={() => setMobileOpen(false)}>
+                    <Link href="/login">Sign in</Link>
+                  </Button>
+                  <Button variant="primary" size="sm" asChild onClick={() => setMobileOpen(false)}>
+                    <Link href="/signup">Get Started</Link>
+                  </Button>
+                </div>
+              )}
             </div>
           </motion.div>
         ) : null}
