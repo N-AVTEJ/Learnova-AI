@@ -23,6 +23,15 @@ export const SOFT_SPRING: Transition = {
   mass: 0.85,
 };
 
+export const ENGINEER_SPRING: Transition = {
+  type: "spring",
+  stiffness: 420,
+  damping: 30,
+  mass: 0.65,
+};
+
+export const DRAW_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export const VIEWPORT_ONCE = {
   once: true,
   amount: 0.15,
