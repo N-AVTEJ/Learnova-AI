@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  Sparkles,
   LogOut,
   Menu,
   Search,
@@ -15,6 +14,7 @@ import {
   ClipboardCheck,
   Network,
   BarChart3,
+  BookOpenCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { GENTLE_EASE, SNAPPY_SPRING } from "@/lib/motion";
@@ -46,7 +46,12 @@ export function Navbar({ userEmail }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
+    <motion.header
+      initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-2xl"
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
@@ -58,12 +63,15 @@ export function Navbar({ userEmail }: NavbarProps) {
             }
             whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
             transition={SNAPPY_SPRING}
-            className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-gradient shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
           >
-            <Sparkles className="h-4 w-4 text-white" />
+            <BookOpenCheck className="h-[18px] w-[18px] text-[#172016]" />
           </motion.div>
           <span className="text-h3 tracking-tight text-foreground">
-            Learnova <span className="gradient-text">AI</span>
+            Learnova<span className="ml-1 text-muted-foreground">/</span>
+            <span className="ml-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-accent-violet">
+              Learn
+            </span>
           </span>
         </Link>
 
@@ -225,6 +233,6 @@ export function Navbar({ userEmail }: NavbarProps) {
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }
