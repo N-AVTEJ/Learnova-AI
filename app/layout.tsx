@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { Fraunces, Inter } from "next/font/google";
 import { AppProviders } from "@/components/shared/app-providers";
 import "./globals.css";
@@ -17,13 +16,6 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-mono",
-  weight: "100 900",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "Learnova AI — A clearer way to learn",
   description:
@@ -38,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${inter.variable} ${fraunces.variable} ${geistMono.variable} min-h-screen bg-background font-sans text-foreground antialiased selection:bg-accent-violet/30 selection:text-white`}
+        className={`${inter.variable} ${fraunces.variable} min-h-screen bg-background font-sans text-foreground antialiased selection:bg-accent-violet/30 selection:text-white`}
       >
         <AppProviders>{children}</AppProviders>
       </body>
