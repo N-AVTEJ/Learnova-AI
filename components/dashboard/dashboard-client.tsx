@@ -409,8 +409,44 @@ export function DashboardClient({
             </CardHeader>
             <CardContent className="space-y-4">
               {courses.length === 0 ? (
-                <div className="rounded-md border border-border bg-surface-elevated p-4 text-body text-muted-foreground">
-                  No published courses found yet.
+                <div className="rounded-xl border border-dashed border-border-strong bg-surface-elevated/40 p-6 text-center space-y-4">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-accent-violet/10 border border-accent-violet/20">
+                    <BookOpen className="h-5 w-5 text-accent-violet" />
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="text-body font-semibold text-foreground">Curated Engineering Tracks Ready</h4>
+                    <p className="text-caption text-muted-foreground max-w-sm mx-auto">
+                      Choose a calibrated path below to seed your diagnostic learning twin.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                    <Link
+                      href="/assessments?course=dsa-foundations"
+                      className="group rounded-lg border border-border bg-surface p-3.5 transition-all hover:border-purple-500/50 hover:shadow-glow"
+                    >
+                      <div className="flex items-center justify-between text-caption font-semibold text-foreground">
+                        <span>Data Structures</span>
+                        <Badge variant="accent" className="font-mono text-[10px]">Intermediate</Badge>
+                      </div>
+                      <p className="mt-1 text-[11px] text-muted-foreground">4 prerequisite-mapped concepts</p>
+                      <span className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-purple-400 group-hover:translate-x-0.5 transition-transform">
+                        Start Diagnostic →
+                      </span>
+                    </Link>
+                    <Link
+                      href="/assessments?course=python-fastapi"
+                      className="group rounded-lg border border-border bg-surface p-3.5 transition-all hover:border-blue-500/50 hover:shadow-glow"
+                    >
+                      <div className="flex items-center justify-between text-caption font-semibold text-foreground">
+                        <span>FastAPI Engineering</span>
+                        <Badge variant="success" className="font-mono text-[10px]">Beginner</Badge>
+                      </div>
+                      <p className="mt-1 text-[11px] text-muted-foreground">Type hints, schemas & DI</p>
+                      <span className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-blue-400 group-hover:translate-x-0.5 transition-transform">
+                        Start Diagnostic →
+                      </span>
+                    </Link>
+                  </div>
                 </div>
               ) : (
                 courses.map((course) => (
@@ -480,8 +516,28 @@ export function DashboardClient({
             </CardHeader>
             <CardContent className="space-y-3">
               {recommendedLessons.length === 0 ? (
-                <div className="rounded-md border border-border bg-surface-elevated p-4 text-body text-muted-foreground">
-                  No concepts available yet. Ask the AI Tutor about any topic!
+                <div className="rounded-xl border border-dashed border-border-strong bg-surface-elevated/40 p-6 text-center space-y-3">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 border border-purple-500/20">
+                    <Sparkles className="h-5 w-5 text-purple-400" />
+                  </div>
+                  <h4 className="text-body font-semibold text-foreground">Calibration Engine Standing By</h4>
+                  <p className="text-caption text-muted-foreground max-w-sm mx-auto">
+                    Complete your first diagnostic assessment or ask the AI Tutor a question to illuminate your concept recommendations.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <Button variant="secondary" size="sm" asChild>
+                      <Link href="/tutor?topic=Arrays+and+Hash+Maps">
+                        <Bot className="h-3.5 w-3.5 mr-1 text-purple-400" />
+                        Ask AI Tutor
+                      </Link>
+                    </Button>
+                    <Button variant="primary" size="sm" asChild>
+                      <Link href="/assessments">
+                        <ClipboardCheck className="h-3.5 w-3.5 mr-1" />
+                        Take Diagnostic
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 recommendedLessons.map((lesson) => (
