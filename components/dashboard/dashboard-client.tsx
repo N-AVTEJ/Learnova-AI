@@ -106,10 +106,15 @@ export function DashboardClient({
 }: DashboardClientProps) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<DashboardCourseItem | null>(
     null
   );
   const [animateCharts, setAnimateCharts] = useState(true);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!selectedCourse) return;
@@ -284,58 +289,64 @@ export function DashboardClient({
             </CardHeader>
             <CardContent>
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
-                    data={weeklyActivity}
-                    margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.45} />
-                        <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="rgba(255,255,255,0.06)"
-                    />
-                    <XAxis
-                      dataKey="day"
-                      stroke="#94A3B8"
-                      fontSize={12}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      stroke="#94A3B8"
-                      fontSize={12}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#111629",
-                        border: "1px solid rgba(255,255,255,0.12)",
-                        borderRadius: "0.75rem",
-                        color: "#F1F5F9",
-                        fontSize: "0.75rem",
-                      }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="avgScore"
-                      name="Avg Score (%)"
-                      stroke="#7C3AED"
-                      strokeWidth={2.5}
-                      fill="url(#scoreFill)"
-                      isAnimationActive={animateCharts && !prefersReducedMotion}
-                      animationDuration={850}
-                      animationEasing="ease-out"
-                      onAnimationEnd={() => setAnimateCharts(false)}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {mounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={weeklyActivity}
+                      margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.45} />
+                          <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="rgba(255,255,255,0.06)"
+                      />
+                      <XAxis
+                        dataKey="day"
+                        stroke="#94A3B8"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        stroke="#94A3B8"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#111629",
+                          border: "1px solid rgba(255,255,255,0.12)",
+                          borderRadius: "0.75rem",
+                          color: "#F1F5F9",
+                          fontSize: "0.75rem",
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="avgScore"
+                        name="Avg Score (%)"
+                        stroke="#7C3AED"
+                        strokeWidth={2.5}
+                        fill="url(#scoreFill)"
+                        isAnimationActive={animateCharts && !prefersReducedMotion}
+                        animationDuration={850}
+                        animationEasing="ease-out"
+                        onAnimationEnd={() => setAnimateCharts(false)}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full w-full rounded-md bg-surface-elevated/40 animate-pulse flex items-center justify-center text-caption text-muted-foreground">
+                    Initializing chart telemetry...
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
