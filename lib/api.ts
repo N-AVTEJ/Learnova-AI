@@ -43,7 +43,11 @@ export async function apiFetch<T>(
 
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined") {
-      window.location.href = "/api/auth/logout";
+      const pathname = window.location.pathname;
+      const isPublic = pathname === "/" || pathname === "/login" || pathname === "/signup";
+      if (!isPublic) {
+        window.location.href = "/api/auth/logout";
+      }
     }
     let message = `Request failed (${res.status})`;
     try {
