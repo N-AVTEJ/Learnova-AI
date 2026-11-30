@@ -108,16 +108,16 @@ const STATUS_BADGE_VARIANT: Record<
 
 const STATUS_BAR_COLOR: Record<MasteryStatus, string> = {
   mastered: "#10B981",
-  improving: "#3B82F6",
+  improving: "#77CDB5",
   weak: "#EF4444",
   not_assessed: "#475569",
 };
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#111629",
-  border: "1px solid rgba(255,255,255,0.12)",
+  backgroundColor: "#171D19",
+  border: "1px solid rgba(226,235,220,0.12)",
   borderRadius: "0.75rem",
-  color: "#F1F5F9",
+  color: "#F1F3EB",
   fontSize: "0.75rem",
 };
 
@@ -632,10 +632,10 @@ export function AnalyticsClient() {
                           <Line
                             type="monotone"
                             dataKey="score"
-                            stroke="#8B5CF6"
+                            stroke="#C5EE70"
                             strokeWidth={2.5}
-                            dot={{ r: 4, fill: "#3B82F6", strokeWidth: 0 }}
-                            activeDot={{ r: 6, fill: "#A78BFA" }}
+                            dot={{ r: 4, fill: "#77CDB5", strokeWidth: 0 }}
+                            activeDot={{ r: 6, fill: "#D5F48B" }}
                             isAnimationActive={animateLine && !prefersReducedMotion}
                             animationDuration={850}
                             animationEasing="ease-out"
