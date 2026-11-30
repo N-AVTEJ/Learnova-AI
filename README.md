@@ -21,6 +21,10 @@ restart the development command after changing backend code.
 
 Open [http://localhost:3000](http://localhost:3000) when both services are ready.
 
+Set `YOUTUBE_API_KEY` in `backend/.env` to enable concept-specific YouTube
+learning resources. The key is used only by FastAPI; if it is not configured
+or the YouTube API is unavailable, the resource panels show an empty state.
+
 The development command forwards Next.js options, for example:
 
 ```powershell

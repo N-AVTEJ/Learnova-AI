@@ -54,6 +54,7 @@ import {
   STATUS_STYLE,
   StatusIcon,
 } from "@/components/knowledge-graph/mastery-transition";
+import { ConceptResources } from "@/components/resources/concept-resources";
 import type { MasteryStatus } from "@/components/knowledge-graph/types";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -857,6 +858,14 @@ export function AssessmentsClient({
                         <p className="text-caption text-muted-foreground">
                           {lastFeedback.explanation}
                         </p>
+
+                        {!lastFeedback.correct && currentQuestion ? (
+                          <ConceptResources
+                            key={currentQuestion.id}
+                            conceptId={currentQuestion.concept_id}
+                            compact
+                          />
+                        ) : null}
                       </motion.div>
                     ) : null}
                   </AnimatePresence>

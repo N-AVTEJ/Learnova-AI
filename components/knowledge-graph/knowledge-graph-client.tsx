@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from "@/components/ui";
 import { PageContent } from "@/components/shared/page-transition";
+import { ConceptResources } from "@/components/resources/concept-resources";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { ConceptNode, type ConceptFlowNode } from "./concept-node";
@@ -769,6 +770,8 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                       </Link>
                     </Button>
                   </div>
+
+                  <ConceptResources conceptId={selectedNode.id} />
                 </CardContent>
               </Card>
             </motion.aside>
