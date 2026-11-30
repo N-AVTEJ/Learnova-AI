@@ -60,13 +60,10 @@ export function Navbar({ userEmail }: NavbarProps) {
             transition={SNAPPY_SPRING}
             className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
           >
-            <BookOpenCheck className="h-[18px] w-[18px] text-[#172016]" />
+            <BookOpenCheck className="h-[18px] w-[18px] text-white" />
           </motion.div>
           <span className="text-h3 tracking-tight text-foreground">
-            Learnova<span className="ml-1 text-muted-foreground">/</span>
-            <span className="ml-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-accent-violet">
-              Learn
-            </span>
+            Learnova <span className="text-accent-violet">AI</span>
           </span>
         </Link>
 
