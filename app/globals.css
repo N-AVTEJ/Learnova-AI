@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --background: #070a13;
-  --foreground: #f1f5f9;
-  --surface: #0d1222;
-  --surface-elevated: #141b31;
-  --border: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --muted: #172038;
-  --muted-foreground: #94a3b8;
-  --accent-violet: #7c3aed;
-  --accent-blue: #3b82f6;
+  --background: #101411;
+  --foreground: #f1f3eb;
+  --surface: #171d19;
+  --surface-elevated: #202821;
+  --border: rgba(226, 235, 220, 0.09);
+  --border-strong: rgba(226, 235, 220, 0.17);
+  --muted: #252e27;
+  --muted-foreground: #a0aa9f;
+  --accent-violet: #c5ee70;
+  --accent-blue: #77cdb5;
 }
 
 @layer base {
@@ -20,10 +20,15 @@
     color-scheme: dark;
     background-color: var(--background);
     color: var(--foreground);
+    scroll-behavior: smooth;
   }
 
   body {
     background-color: var(--background);
+    background-image:
+      radial-gradient(ellipse at 50% -24rem, rgba(119, 205, 181, 0.11), transparent 58%),
+      radial-gradient(ellipse at 100% 42rem, rgba(197, 238, 112, 0.035), transparent 38%);
+    background-attachment: fixed;
     color: var(--foreground);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
@@ -48,30 +53,44 @@
   }
 
   .glass-panel {
-    background-color: rgba(11, 16, 29, 0.78);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(148, 163, 184, 0.12);
+    background-color: rgba(23, 29, 25, 0.84);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(226, 235, 220, 0.11);
     box-shadow:
-      0 12px 36px rgba(0, 0, 0, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      0 18px 48px rgba(0, 0, 0, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.045);
   }
 
   .instrument-panel {
-    background: linear-gradient(180deg, rgba(17, 24, 43, 0.86) 0%, rgba(11, 16, 29, 0.92) 100%);
-    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: linear-gradient(180deg, rgba(32, 40, 33, 0.92) 0%, rgba(23, 29, 25, 0.96) 100%);
+    border: 1px solid rgba(226, 235, 220, 0.12);
     box-shadow:
-      0 14px 40px rgba(0, 0, 0, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      0 18px 48px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.055);
   }
 
   .bg-grid-masked {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      linear-gradient(to right, rgba(219, 233, 209, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(219, 233, 209, 0.04) 1px, transparent 1px);
     background-size: 40px 40px;
     mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 35%, transparent 100%);
     -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 35%, transparent 100%);
+  }
+
+  ::selection {
+    background: rgba(197, 238, 112, 0.28);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline-color: var(--accent-violet);
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
   }
 
   .tabular-nums {
@@ -79,9 +98,40 @@
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 100%);
+    background: linear-gradient(118deg, #d5f48b 4%, #87d6bd 96%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+  }
+
+  .animate-in {
+    animation: page-arrive 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @keyframes page-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
