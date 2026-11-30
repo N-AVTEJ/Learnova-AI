@@ -771,7 +771,10 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                     </Button>
                   </div>
 
-                  <ConceptResources conceptId={selectedNode.id} />
+                  <ConceptResources
+                    conceptId={selectedNode.id}
+                    conceptTitle={selectedNode.title}
+                  />
                 </CardContent>
               </Card>
             </motion.aside>

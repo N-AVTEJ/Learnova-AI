@@ -863,6 +863,7 @@ export function AssessmentsClient({
                           <ConceptResources
                             key={currentQuestion.id}
                             conceptId={currentQuestion.concept_id}
+                            conceptTitle={currentQuestion.concept_title}
                             compact
                           />
                         ) : null}

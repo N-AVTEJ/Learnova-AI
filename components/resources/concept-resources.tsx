@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Play } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 
 import { Card, Skeleton } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
@@ -17,11 +17,13 @@ interface ConceptResource {
 
 interface ConceptResourcesProps {
   conceptId: string;
+  conceptTitle: string;
   compact?: boolean;
 }
 
 export function ConceptResources({
   conceptId,
+  conceptTitle,
   compact = false,
 }: ConceptResourcesProps) {
   const [resources, setResources] = useState<ConceptResource[]>([]);
@@ -56,6 +58,20 @@ export function ConceptResources({
   }, [conceptId]);
 
   const visibleResources = resources.slice(0, compact ? 3 : 4);
+  const youtubeSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
+    `${conceptTitle} tutorial`,
+  )}`;
+  const youtubeSearchLink = (
+    <a
+      href={youtubeSearchUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-caption font-medium text-accent-blue hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet"
+    >
+      Search YouTube for {conceptTitle}
+      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+    </a>
+  );
 
   return (
     <section className="space-y-2.5" aria-labelledby={`resources-${conceptId}`}>
@@ -84,13 +100,19 @@ export function ConceptResources({
           ))}
         </div>
       ) : state === "error" ? (
-        <p role="status" className="rounded-md border border-border bg-surface/40 p-3 text-caption text-muted-foreground">
-          Learning resources are unavailable right now.
-        </p>
+        <div className="space-y-2 rounded-md border border-border bg-surface/40 p-3">
+          <p role="status" className="text-caption text-muted-foreground">
+            Learning resources are unavailable right now.
+          </p>
+          {youtubeSearchLink}
+        </div>
       ) : visibleResources.length === 0 ? (
-        <p role="status" className="rounded-md border border-border bg-surface/40 p-3 text-caption text-muted-foreground">
-          No resources found yet.
-        </p>
+        <div className="space-y-2 rounded-md border border-border bg-surface/40 p-3">
+          <p role="status" className="text-caption text-muted-foreground">
+            No resources found yet.
+          </p>
+          {youtubeSearchLink}
+        </div>
       ) : (
         <div className="space-y-2">
           {visibleResources.map((resource) => (
@@ -129,6 +151,10 @@ export function ConceptResources({
                   </p>
                   <p className="truncate text-[11px] text-muted-foreground">
                     {resource.channel_title}
+                  </p>
+                  <p className="flex items-center gap-1 text-[11px] font-medium text-accent-blue">
+                    Watch on YouTube
+                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </p>
                 </div>
               </Card>
