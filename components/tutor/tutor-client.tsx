@@ -362,8 +362,24 @@ export function TutorClient({
       streamDoneRef.current = true;
       const msg =
         err instanceof Error ? err.message : "Failed to reach AI Tutor";
-      setChatError(msg);
-      setMessages((prev) => prev.filter((m) => m.id !== assistantId || m.content.length > 0));
+      if (
+        msg.includes("503") ||
+        msg.includes("GEMINI_API_KEY") ||
+        msg.includes("Gemini API error") ||
+        msg.includes("Failed to reach") ||
+        msg.includes("Failed to fetch")
+      ) {
+        setOfflineMode(true);
+        const fallbackReply = buildOfflineTutorReply(trimmed, topic);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, content: fallbackReply } : m
+          )
+        );
+      } else {
+        setChatError(msg);
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId || m.content.length > 0));
+      }
       setIsStreaming(false);
     }
   }
