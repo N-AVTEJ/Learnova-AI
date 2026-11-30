@@ -297,8 +297,8 @@ export function DashboardClient({
                     >
                       <defs>
                         <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.45} />
-                          <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                          <stop offset="5%" stopColor="#C5EE70" stopOpacity={0.45} />
+                          <stop offset="95%" stopColor="#77CDB5" stopOpacity={0.0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid
@@ -321,10 +321,10 @@ export function DashboardClient({
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#111629",
-                          border: "1px solid rgba(255,255,255,0.12)",
+                          backgroundColor: "#171D19",
+                          border: "1px solid rgba(226,235,220,0.12)",
                           borderRadius: "0.75rem",
-                          color: "#F1F5F9",
+                          color: "#F1F3EB",
                           fontSize: "0.75rem",
                         }}
                       />
@@ -332,7 +332,7 @@ export function DashboardClient({
                         type="monotone"
                         dataKey="avgScore"
                         name="Avg Score (%)"
-                        stroke="#7C3AED"
+                        stroke="#C5EE70"
                         strokeWidth={2.5}
                         fill="url(#scoreFill)"
                         isAnimationActive={animateCharts && !prefersReducedMotion}
