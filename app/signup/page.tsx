@@ -73,13 +73,13 @@ export default function SignUpPage() {
         <Card variant="glass" className="w-full max-w-md border-border/80 shadow-surface">
           <CardHeader className="text-center pb-4">
             <div className="flex items-center justify-center gap-2 mb-3">
-              <Badge variant="accent" className="font-mono text-[11px] uppercase tracking-wider py-0.5 px-2.5">
+              <Badge variant="accent" className="font-mono text-[11px] tracking-wide py-0.5 px-2.5">
                 <Terminal className="h-3 w-3 mr-1 text-accent-violet" />
-                Adaptive Twin
+                Personal learning plan
               </Badge>
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-blue-400/90 border border-blue-500/20 bg-blue-500/10 rounded-full px-2 py-0.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
-                Deterministic DAG
+                Built around your progress
               </span>
             </div>
 
@@ -93,7 +93,7 @@ export default function SignUpPage() {
             </motion.div>
             <CardTitle className="text-h2 tracking-tight">Create your account</CardTitle>
             <CardDescription className="text-muted-foreground text-caption">
-              Initialize your personalized learning twin and concept map
+              Start with a learning path you can shape as you go
             </CardDescription>
           </CardHeader>
 
@@ -102,7 +102,7 @@ export default function SignUpPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="fullName"
-                  className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                  className="font-mono text-[11px] tracking-wide text-muted-foreground"
                 >
                   Full Name
                 </label>
@@ -119,7 +119,7 @@ export default function SignUpPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="email" className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                <label htmlFor="email" className="font-mono text-[11px] tracking-wide text-muted-foreground">
                   Email Address
                 </label>
                 <Input
@@ -137,7 +137,7 @@ export default function SignUpPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="password"
-                  className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                  className="font-mono text-[11px] tracking-wide text-muted-foreground"
                 >
                   Password
                 </label>
@@ -200,7 +200,7 @@ export default function SignUpPage() {
 
               <div className="flex items-center justify-center gap-2 pt-1 font-mono text-[11px] text-muted-foreground">
                 <Shield className="h-3 w-3 text-muted-foreground/80" />
-                <span>Zero third-party tracking · SQLite encrypted storage</span>
+                <span>A private account for your learning and progress</span>
               </div>
             </CardContent>
           </form>

@@ -75,9 +75,9 @@ function LoginForm() {
     <Card variant="glass" className="w-full max-w-md border-border/80 shadow-surface">
       <CardHeader className="text-center pb-4">
         <div className="flex items-center justify-center gap-2 mb-3">
-          <Badge variant="accent" className="font-mono text-[11px] uppercase tracking-wider py-0.5 px-2.5">
+          <Badge variant="accent" className="font-mono text-[11px] tracking-wide py-0.5 px-2.5">
             <Terminal className="h-3 w-3 mr-1 text-accent-violet" />
-            v1.4 Gateway
+            Your workspace
           </Badge>
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400/90 border border-emerald-500/20 bg-emerald-500/10 rounded-full px-2 py-0.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -110,12 +110,12 @@ function LoginForm() {
             <div>
               <div className="flex items-center gap-1.5">
                 <KeyRound className="h-3.5 w-3.5 text-accent-violet" />
-                <span className="font-mono text-[11px] font-semibold text-foreground uppercase tracking-wider">
-                  One-Click Demo Account
+                <span className="font-mono text-[11px] font-semibold text-foreground tracking-wide">
+                  Try the demo
                 </span>
               </div>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Prefilled test learner with completed concepts & streak data
+                A sample learner account with lessons and progress already set up
               </p>
             </div>
             <Button
@@ -143,8 +143,8 @@ function LoginForm() {
         <div className="absolute inset-0 flex items-center px-6">
           <div className="w-full border-t border-border" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-surface px-2 text-[10px] font-mono tracking-widest text-muted-foreground">
+        <div className="relative flex justify-center text-xs">
+          <span className="bg-surface px-2 text-[10px] font-mono tracking-wide text-muted-foreground">
             or sign in with email
           </span>
         </div>
@@ -153,7 +153,7 @@ function LoginForm() {
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4 pt-1">
           <div className="space-y-1.5">
-            <label htmlFor="email" className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <label htmlFor="email" className="font-mono text-[11px] tracking-wide text-muted-foreground">
               Email Address
             </label>
             <Input
@@ -172,7 +172,7 @@ function LoginForm() {
             <div className="flex items-center justify-between">
               <label
                 htmlFor="password"
-                className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                className="font-mono text-[11px] tracking-wide text-muted-foreground"
               >
                 Password
               </label>
@@ -225,7 +225,7 @@ function LoginForm() {
 
           <div className="flex items-center justify-center gap-2 pt-1 font-mono text-[11px] text-muted-foreground">
             <Shield className="h-3 w-3 text-muted-foreground/80" />
-            <span>Encrypted with HS256 JWT & httpOnly storage</span>
+            <span>Protected sign-in for your learning space</span>
           </div>
         </CardContent>
       </form>
