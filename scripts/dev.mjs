@@ -12,8 +12,12 @@ const backendOrigin = (
 ).replace(/\/$/, "");
 const backendUrl = new URL(backendOrigin);
 const healthUrl = new URL("/health", backendUrl);
-const isLocalBackend = ["localhost", "127.0.0.1"].includes(backendUrl.hostname);
-const backendPort = Number(backendUrl.port || 8000);
+const isLocalBackend =
+  backendUrl.protocol === "http:" &&
+  ["localhost", "127.0.0.1"].includes(backendUrl.hostname);
+const backendPort = Number(
+  backendUrl.port || (backendUrl.protocol === "https:" ? 443 : 80)
+);
 const children = [];
 let stopping = false;
 
