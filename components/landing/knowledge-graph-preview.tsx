@@ -252,11 +252,7 @@ export function KnowledgeGraphPreview() {
                 onMouseLeave={() => setHoveredId(null)}
                 onFocus={() => setHoveredId(node.id)}
                 onBlur={() => setHoveredId(null)}
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : { opacity: 0, scale: 0.86 }
-                }
+                initial={{ opacity: 0, scale: 0.86 }}
                 animate={{
                   opacity: isDimmed ? 0.5 : 1,
                   scale: isHovered && !prefersReducedMotion ? 1.07 : 1,
