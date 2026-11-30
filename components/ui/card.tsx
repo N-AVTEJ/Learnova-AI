@@ -13,15 +13,13 @@ import { TACTILE_SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-  "relative overflow-hidden rounded-lg transition-colors duration-200",
+  "relative overflow-hidden border transition-[border-color,background-color,box-shadow] duration-200",
   {
     variants: {
       variant: {
-        default:
-          "bg-surface border border-border shadow-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
-        glass: "glass-panel",
-        elevated:
-          "bg-surface-elevated border border-border-strong shadow-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]",
+        default: "rounded-xl bg-surface border-border shadow-surface",
+        glass: "glass-panel rounded-2xl",
+        elevated: "rounded-lg bg-surface-elevated border-border-strong shadow-surface",
       },
     },
     defaultVariants: {
@@ -43,7 +41,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       className,
       variant,
       interactive = false,
-      spotlight = true,
+      spotlight = false,
       onMouseMove,
       children,
       ...props
@@ -59,7 +57,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     const mouseX = useMotionValue(-999);
     const mouseY = useMotionValue(-999);
 
-    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(197, 238, 112, 0.1), rgba(119, 205, 181, 0.055) 45%, transparent 80%)`;
+    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(156, 141, 240, 0.12), rgba(110, 174, 216, 0.07) 45%, transparent 80%)`;
 
     const enableSpotlight = mounted && spotlight && !prefersReducedMotion;
     const enableLift = mounted && interactive && !prefersReducedMotion;
@@ -91,7 +89,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
           cardVariants({ variant }),
           "group",
           interactive &&
-            "hover:border-border-strong hover:shadow-[0_16px_40px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.08)]",
+            "hover:border-accent-violet/35 hover:shadow-[0_18px_38px_rgba(2,8,20,0.28),0_0_26px_-18px_rgba(156,141,240,0.42)]",
           className
         )}
         {...(props as HTMLMotionProps<"div">)}
