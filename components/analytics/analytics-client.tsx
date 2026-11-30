@@ -179,6 +179,21 @@ export function AnalyticsClient() {
 
   useEffect(() => {
     setMounted(true);
+    apiFetch<Array<{ id: string; title: string; slug: string }>>("/api/courses")
+      .then((res) => {
+        if (Array.isArray(res) && res.length > 0) {
+          setCourses((prev) => {
+            const seen = new Map(prev.map((c) => [c.id, c.title]));
+            for (const item of res) {
+              if (!seen.has(item.id)) {
+                seen.set(item.id, item.title);
+              }
+            }
+            return Array.from(seen.entries()).map(([id, title]) => ({ id, title }));
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const loadAnalytics = useCallback(
