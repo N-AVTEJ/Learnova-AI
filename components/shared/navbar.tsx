@@ -53,6 +53,8 @@ export function Navbar({ userEmail }: NavbarProps) {
           className="flex items-center gap-2.5 group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
         >
           <motion.div
+            aria-hidden="true"
+            tabIndex={-1}
             whileHover={
               prefersReducedMotion ? undefined : { rotate: 8, scale: 1.06 }
             }
