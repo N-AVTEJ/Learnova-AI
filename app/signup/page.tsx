@@ -4,8 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Shield, Sparkles, Terminal } from "lucide-react";
-import { SNAPPY_SPRING, TACTILE_SPRING } from "@/lib/motion";
+import { ArrowRight, Check, Shield, Sparkles, Terminal } from "lucide-react";
+import { SNAPPY_SPRING } from "@/lib/motion";
 import {
   Badge,
   Button,
@@ -28,6 +28,9 @@ export default function SignUpPage() {
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+
+  const hasLength = password.length >= 8;
+  const hasMixed = /[A-Z]/.test(password) && /[0-9!@#$%^&*]/.test(password);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -60,9 +63,6 @@ export default function SignUpPage() {
     }
   }
 
-  const passwordLength = password.length;
-  const passwordValid = passwordLength >= 6;
-
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background bg-radial-spotlight px-6 py-12">
       <div
@@ -75,11 +75,11 @@ export default function SignUpPage() {
             <div className="flex items-center justify-center gap-2 mb-3">
               <Badge variant="accent" className="font-mono text-[11px] uppercase tracking-wider py-0.5 px-2.5">
                 <Terminal className="h-3 w-3 mr-1 text-accent-violet" />
-                v1.4 Provisioning
+                Adaptive Twin
               </Badge>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400/90 border border-emerald-500/20 bg-emerald-500/10 rounded-full px-2 py-0.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Ready
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-blue-400/90 border border-blue-500/20 bg-blue-500/10 rounded-full px-2 py-0.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+                Deterministic DAG
               </span>
             </div>
 
@@ -93,18 +93,18 @@ export default function SignUpPage() {
             </motion.div>
             <CardTitle className="text-h2 tracking-tight">Create your account</CardTitle>
             <CardDescription className="text-muted-foreground text-caption">
-              Initialize your structured learning twin & concept telemetry
+              Initialize your personalized learning twin and concept map
             </CardDescription>
           </CardHeader>
 
           <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
+            <CardContent className="space-y-4 pt-1">
+              <div className="space-y-1.5">
                 <label
                   htmlFor="fullName"
-                  className="text-caption text-muted-foreground"
+                  className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
                 >
-                  Full name
+                  Full Name
                 </label>
                 <Input
                   id="fullName"
@@ -114,15 +114,13 @@ export default function SignUpPage() {
                   onChange={(e) => setFullName(e.target.value)}
                   required
                   autoComplete="name"
+                  className="bg-surface-elevated/70 focus:ring-accent-violet/50"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="email"
-                  className="text-caption text-muted-foreground"
-                >
-                  Email
+              <div className="space-y-1.5">
+                <label htmlFor="email" className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Email Address
                 </label>
                 <Input
                   id="email"
@@ -132,43 +130,38 @@ export default function SignUpPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
+                  className="bg-surface-elevated/70 focus:ring-accent-violet/50"
                 />
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="text-caption text-muted-foreground"
-                  >
-                    Password
-                  </label>
-                  {passwordLength > 0 && (
-                    <span className={`text-[11px] font-mono ${passwordValid ? "text-emerald-400" : "text-amber-400"}`}>
-                      {passwordValid ? "Secure length" : `${6 - passwordLength} more required`}
-                    </span>
-                  )}
-                </div>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="password"
+                  className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+                >
+                  Password
+                </label>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Minimum 6 characters"
+                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
                   autoComplete="new-password"
+                  className="bg-surface-elevated/70 focus:ring-accent-violet/50"
                 />
-                {passwordLength > 0 && (
-                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                    <motion.div
-                      className={`h-full ${passwordValid ? "bg-emerald-400" : "bg-amber-400"}`}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${Math.min(100, (passwordLength / 8) * 100)}%` }}
-                      transition={TACTILE_SPRING}
-                    />
+                {password.length > 0 ? (
+                  <div className="flex items-center gap-3 pt-1 text-[11px] font-mono">
+                    <span className={`inline-flex items-center gap-1 ${hasLength ? "text-emerald-400" : "text-muted-foreground"}`}>
+                      <Check className="h-3 w-3" /> 8+ chars
+                    </span>
+                    <span className={`inline-flex items-center gap-1 ${hasMixed ? "text-emerald-400" : "text-muted-foreground"}`}>
+                      <Check className="h-3 w-3" /> Uppercase & symbol/num
+                    </span>
                   </div>
-                )}
+                ) : null}
               </div>
 
               <AnimatePresence>
@@ -189,26 +182,35 @@ export default function SignUpPage() {
               <Button
                 type="submit"
                 variant="primary"
-                className="w-full"
+                className="w-full mt-2 font-medium shadow-glow"
                 disabled={loading}
               >
-                {loading ? "Provisioning workspace..." : "Create account"}
-                {!loading ? <ArrowRight className="h-4 w-4" /> : null}
+                {loading ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                    Creating account...
+                  </span>
+                ) : (
+                  <>
+                    Initialize Learning Twin
+                    <ArrowRight className="h-4 w-4 ml-1.5" />
+                  </>
+                )}
               </Button>
 
-              <div className="flex items-center justify-center gap-1.5 pt-1 text-center font-mono text-[11px] text-muted-foreground/75">
-                <Shield className="h-3 w-3 text-accent-violet" />
-                <span>Deterministic encryption & local session storage</span>
+              <div className="flex items-center justify-center gap-2 pt-1 font-mono text-[11px] text-muted-foreground">
+                <Shield className="h-3 w-3 text-muted-foreground/80" />
+                <span>Zero third-party tracking · SQLite encrypted storage</span>
               </div>
             </CardContent>
           </form>
 
-          <CardFooter className="justify-center border-t border-border pt-6">
+          <CardFooter className="justify-center border-t border-border pt-4 pb-5">
             <p className="text-caption text-muted-foreground">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="text-foreground underline-offset-4 hover:underline"
+                className="text-foreground font-medium underline-offset-4 hover:underline hover:text-accent-blue"
               >
                 Sign in
               </Link>
