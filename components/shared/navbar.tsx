@@ -70,7 +70,7 @@ export function Navbar({ userEmail }: NavbarProps) {
         {/* Desktop nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-1 lg:gap-1.5"
+          className="hidden xl:flex items-center gap-1 lg:gap-1.5"
         >
           {AUTH_LINKS.map((item) => {
             const Icon = item.icon;
@@ -139,7 +139,7 @@ export function Navbar({ userEmail }: NavbarProps) {
         </nav>
 
         {/* Mobile menu toggle */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex xl:hidden items-center gap-2">
           <Button
             variant="ghost"
             size="icon"
@@ -178,7 +178,7 @@ export function Navbar({ userEmail }: NavbarProps) {
                 : { opacity: 0, height: 0 }
             }
             transition={{ duration: 0.22, ease: GENTLE_EASE }}
-            className="overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl lg:hidden"
+            className="overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl xl:hidden"
           >
             <div className="flex flex-col gap-1.5 px-4 py-3">
               {AUTH_LINKS.map((item) => {
