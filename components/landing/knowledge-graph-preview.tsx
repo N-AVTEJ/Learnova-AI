@@ -333,10 +333,10 @@ export function KnowledgeGraphPreview() {
             {activeNode ? (
               <motion.div
                 key={activeNode.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
                 className="flex flex-wrap items-center gap-3 text-caption"
               >
                 <span className="text-foreground font-semibold">{activeNode.label}</span>
@@ -348,10 +348,10 @@ export function KnowledgeGraphPreview() {
             ) : (
               <motion.span
                 key="default-hint"
-                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.16 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
                 className="text-caption text-muted-foreground"
               >
                 Select a concept to see what it builds on
