@@ -79,31 +79,62 @@ export function KnowledgeGraphPreview() {
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>("graphs");
+  const [simulatedBoosts, setSimulatedBoosts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const activeNode = hoveredId ? getNode(hoveredId) : null;
+  const nodesWithState = NODES.map((n) => {
+    const boost = simulatedBoosts[n.id] ?? 0;
+    const mastery = Math.min(100, n.mastery + boost);
+    const status: GraphNode["status"] =
+      mastery >= 85 ? "mastered" : mastery >= 40 ? "active" : "locked";
+    return { ...n, mastery, status };
+  });
+
+  const activeId = hoveredId ?? selectedId;
+  const activeNode = activeId
+    ? nodesWithState.find((n) => n.id === activeId) ?? nodesWithState[0]
+    : null;
+  const hasSimulation = Object.keys(simulatedBoosts).length > 0;
+
+  function handleNodeClick(id: string) {
+    setSelectedId(id);
+    setSimulatedBoosts((prev) => ({
+      ...prev,
+      [id]: Math.min(80, (prev[id] ?? 0) + 18),
+    }));
+  }
 
   return (
-    <div className="glass-panel relative overflow-hidden rounded-xl p-4 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div className="glass-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="relative flex h-2.5 w-2.5">
             {mounted && !prefersReducedMotion ? (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-violet opacity-60" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
             ) : null}
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent-violet" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
           </span>
           <span className="font-mono text-caption font-medium text-foreground">
             DAG · Knowledge Graph Telemetry
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {hasSimulation ? (
+            <button
+              type="button"
+              onClick={() => setSimulatedBoosts({})}
+              className="rounded-md border border-border-strong bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Reset
+            </button>
+          ) : null}
           <Badge variant="success">Mastered</Badge>
-          <Badge variant="accent">In Progress</Badge>
-          <Badge variant="outline">Prerequisite Locked</Badge>
+          <Badge variant="accent">Active</Badge>
+          <Badge variant="outline">Locked</Badge>
         </div>
       </div>
 
@@ -213,7 +244,7 @@ export function KnowledgeGraphPreview() {
           })}
 
           {/* Nodes stagger in once on mount */}
-          {NODES.map((node, idx) => {
+          {nodesWithState.map((node, idx) => {
             const strokeColor =
               node.status === "mastered"
                 ? "#10B981"
@@ -221,6 +252,7 @@ export function KnowledgeGraphPreview() {
                 ? "#7C3AED"
                 : "rgba(255,255,255,0.25)";
             const isHovered = hoveredId === node.id;
+            const isSelected = selectedId === node.id;
             const isDimmed = hoveredId !== null && hoveredId !== node.id;
 
             return (
@@ -230,7 +262,14 @@ export function KnowledgeGraphPreview() {
                 className="cursor-pointer outline-none"
                 tabIndex={0}
                 role="button"
-                aria-label={`${node.label}: ${node.mastery}% mastery, ${node.status}`}
+                aria-label={`${node.label}: ${node.mastery}% mastery, ${node.status}. Click to simulate mastery`}
+                onClick={() => handleNodeClick(node.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleNodeClick(node.id);
+                  }
+                }}
                 onMouseEnter={() => setHoveredId(node.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 onFocus={() => setHoveredId(node.id)}
@@ -244,6 +283,7 @@ export function KnowledgeGraphPreview() {
                   opacity: isDimmed ? 0.5 : 1,
                   scale: isHovered && !prefersReducedMotion ? 1.07 : 1,
                 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                 transition={
                   prefersReducedMotion
                     ? { duration: 0 }
@@ -262,7 +302,7 @@ export function KnowledgeGraphPreview() {
                   r={34}
                   fill="#0D1222"
                   stroke={strokeColor}
-                  strokeWidth={isHovered ? "3" : "2.5"}
+                  strokeWidth={isHovered || isSelected ? "3" : "2.5"}
                   filter={node.status !== "locked" ? "url(#nodeGlow)" : undefined}
                 />
                 <text
