@@ -18,7 +18,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-brand-gradient text-[#172016] shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] hover:bg-brand-gradient-hover",
+          "bg-brand-gradient text-white shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:bg-brand-gradient-hover",
         secondary:
           "bg-surface-elevated text-foreground border border-border-strong shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-white/[0.08] hover:border-white/25",
         ghost:
