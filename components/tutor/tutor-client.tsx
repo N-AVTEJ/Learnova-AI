@@ -424,13 +424,15 @@ export function TutorClient({
           <div>
             <div className="flex items-center gap-2">
               <Badge variant={offlineMode ? "warning" : "accent"}>
-                {offlineMode ? "Offline Tutor Fallback" : "Gemini AI Proxy"}
+                {offlineMode ? "Offline mode" : "Tutor online"}
               </Badge>
             </div>
-            <h1 className="mt-2 text-h1 text-foreground">AI Tutor Workspace</h1>
+            <h1 className="mt-2 text-h1 text-foreground">
+              Let&apos;s work through it.
+            </h1>
             <p className="text-body text-muted-foreground">
-              Streamed explanations, syntax-highlighted code, and instant
-              practice drills.
+              Ask a question, explore an explanation, then try a few practice
+              problems.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -445,7 +447,7 @@ export function TutorClient({
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              Generate practice questions
+              Create a practice set
             </Button>
           </div>
         </div>
@@ -457,7 +459,7 @@ export function TutorClient({
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
                   <Bot className="h-5 w-5 text-purple-400" />
-                  <CardTitle>Tutor Session</CardTitle>
+                  <CardTitle>Your conversation</CardTitle>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input
@@ -551,11 +553,11 @@ export function TutorClient({
                     </div>
                     <div className="max-w-md space-y-1">
                       <p className="text-h3 text-foreground">
-                        Ask anything about {topic}
+                        What would you like to understand about {topic}?
                       </p>
                       <p className="text-caption text-muted-foreground">
-                        Responses stream through the FastAPI Gemini proxy with
-                        syntax-highlighted code blocks.
+                        Ask a question and your tutor will work through it with
+                        examples and code when useful.
                       </p>
                     </div>
                   </div>
@@ -638,7 +640,7 @@ export function TutorClient({
                   <Textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder={`Ask about ${topic}, request a code example, or paste code to debug...`}
+                    placeholder={`Ask a question about ${topic}...`}
                     rows={2}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
@@ -706,8 +708,8 @@ export function TutorClient({
                 ) : practiceQuestions.length === 0 ? (
                   <div className="rounded-md border border-border bg-surface-elevated p-4 text-center space-y-2">
                     <p className="text-caption text-muted-foreground">
-                      Click &ldquo;Generate practice questions&rdquo; to create
-                      concept-tagged drills via Gemini.
+                      Create a short practice set for {topic} when you&apos;re
+                      ready.
                     </p>
                   </div>
                 ) : (
