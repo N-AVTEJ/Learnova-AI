@@ -113,13 +113,10 @@ export function KnowledgeGraphPreview() {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="relative flex h-2.5 w-2.5">
-            {mounted && !prefersReducedMotion ? (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            ) : null}
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
           </span>
           <span className="font-mono text-caption font-medium text-foreground">
-            DAG · Knowledge Graph Telemetry
+            Your learning map
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -147,8 +144,8 @@ export function KnowledgeGraphPreview() {
         >
           <defs>
             <linearGradient id="edgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#C5EE70" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#77CDB5" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="var(--accent-violet)" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="var(--accent-blue)" stopOpacity="0.9" />
             </linearGradient>
             <filter id="nodeGlow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="4" result="blur" />
@@ -167,7 +164,7 @@ export function KnowledgeGraphPreview() {
           </pattern>
           <rect width="760" height="300" fill="url(#kg-grid)" />
 
-          {/* Edges draw in once after nodes settle + live signal pulses */}
+          {/* Edges draw in once after the nodes settle. */}
           {EDGES.map(([fromId, toId], idx) => {
             const from = getNode(fromId);
             const to = getNode(toId);
@@ -218,25 +215,6 @@ export function KnowledgeGraphPreview() {
                             }
                       }
                     />
-                    {!prefersReducedMotion ? (
-                      <motion.circle
-                        r="3"
-                        fill="#D5F48B"
-                        initial={{ cx: from.x, cy: from.y, opacity: 0 }}
-                        animate={{
-                          cx: [from.x, to.x],
-                          cy: [from.y, to.y],
-                          opacity: [0, 0.95, 0.95, 0],
-                        }}
-                        transition={{
-                          duration: 2.2,
-                          repeat: Infinity,
-                          repeatDelay: 1.4,
-                          delay: 1.1 + idx * 0.35,
-                          ease: "easeInOut",
-                        }}
-                      />
-                    ) : null}
                   </>
                 ) : null}
               </g>
@@ -249,7 +227,7 @@ export function KnowledgeGraphPreview() {
               node.status === "mastered"
                 ? "#10B981"
                 : node.status === "active"
-                ? "#77CDB5"
+                ? "var(--accent-blue)"
                 : "rgba(255,255,255,0.25)";
             const isHovered = hoveredId === node.id;
             const isSelected = selectedId === node.id;
@@ -275,9 +253,9 @@ export function KnowledgeGraphPreview() {
                 onFocus={() => setHoveredId(node.id)}
                 onBlur={() => setHoveredId(null)}
                 initial={
-                  mounted && !prefersReducedMotion
-                    ? { opacity: 0, scale: 0.86 }
-                    : false
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, scale: 0.86 }
                 }
                 animate={{
                   opacity: isDimmed ? 0.5 : 1,
