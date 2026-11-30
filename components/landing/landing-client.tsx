@@ -298,7 +298,7 @@ export function LandingClient() {
           width={24}
           height={24}
           dotRadius={0.75}
-          className="z-0 text-accent-blue/20 opacity-35"
+          className="z-0 text-accent-blue/20 opacity-30"
         />
         <div className="relative z-10">
           <div className="flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -394,35 +394,35 @@ export function LandingClient() {
             collapsible
             className="relative z-10 grid lg:grid-cols-4"
           >
-          {STEPS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <AccordionItem
-                key={item.step}
-                value={`step-${item.step}`}
-                className="border-b border-border last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
-              >
-                <AccordionTrigger className="min-h-32 px-5 py-5 no-underline hover:bg-surface-elevated/50 hover:no-underline [&[data-state=open]>svg]:text-accent-blue">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                      <Icon className="h-4 w-4 text-accent-violet" aria-hidden="true" />
-                    </span>
-                    <span className="text-left">
-                      <span className="block font-mono text-[10px] font-semibold text-accent-violet">
-                        STEP {item.step}
+            {STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <AccordionItem
+                  key={item.step}
+                  value={`step-${item.step}`}
+                  className="border-b border-border last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
+                >
+                  <AccordionTrigger className="min-h-32 px-5 py-5 no-underline hover:bg-surface-elevated/50 hover:no-underline [&[data-state=open]>svg]:text-accent-blue">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                        <Icon className="h-4 w-4 text-accent-violet" aria-hidden="true" />
                       </span>
-                      <span className="mt-1 block text-h3 font-semibold text-foreground">
-                        {item.title}
+                      <span className="text-left">
+                        <span className="block font-mono text-[10px] font-semibold text-accent-violet">
+                          STEP {item.step}
+                        </span>
+                        <span className="mt-1 block text-h3 font-semibold text-foreground">
+                          {item.title}
+                        </span>
                       </span>
-                    </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="px-5 pb-5 pt-0 leading-relaxed">
-                  {item.description}
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-5 pb-5 pt-0 leading-relaxed">
+                    {item.description}
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
           </Accordion>
         </div>
       </section>
