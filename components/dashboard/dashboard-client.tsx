@@ -131,8 +131,10 @@ export function DashboardClient({
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="accent">Student Dashboard</Badge>
-            <h1 className="mt-2 text-h1 text-foreground">Learning Overview</h1>
+            <Badge variant="accent">Your progress</Badge>
+            <h1 className="mt-2 text-h1 text-foreground">
+              Your learning, at a glance
+            </h1>
             <p className="text-body text-muted-foreground">
               Signed in as {userEmail}
             </p>
@@ -147,7 +149,7 @@ export function DashboardClient({
             <Button variant="secondary" size="sm" asChild>
               <Link href="/tutor">
                 <Bot className="h-4 w-4" />
-                Open AI Tutor
+                Ask your tutor
               </Link>
             </Button>
             <Button variant="primary" size="sm" asChild>
@@ -183,7 +185,7 @@ export function DashboardClient({
           <>
         <ContentGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <ContentGridItem>
-            <Card variant="glass" interactive className="h-full">
+            <Card variant="elevated" interactive className="h-full">
               <CardContent className="flex items-center gap-4 p-6">
                 <ProgressRing value={overallMastery} size={68} strokeWidth={6} />
                 <div>
