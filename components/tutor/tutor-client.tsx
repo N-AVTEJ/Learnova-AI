@@ -50,6 +50,77 @@ interface TutorClientProps {
   availableTopics: string[];
 }
 
+function buildOfflineTutorReply(question: string, topic: string): string {
+  const cleanTopic = topic.trim() || "Computer Science Fundamentals";
+  return [
+    `### ${cleanTopic} — Structured Breakdown`,
+    "",
+    `You asked: *"${question}"*`,
+    "",
+    `1. **Core intuition:** Break **${cleanTopic}** into its invariant properties, base cases, and state transitions before optimizing.`,
+    `2. **Complexity & trade-offs:** Compare time vs. auxiliary space on worst-case inputs rather than average-case assumptions.`,
+    "",
+    "```python",
+    `# Quick mental model template for ${cleanTopic}`,
+    "def solve(state):",
+    "    if is_base_case(state):",
+    "        return base_value(state)",
+    "    return combine(solve(next_state) for next_state in transitions(state))",
+    "```",
+    "",
+    "**Next step:** Click **Generate practice questions** on the right to test your understanding with targeted drills.",
+  ].join("\n");
+}
+
+function buildOfflinePracticeQuestions(
+  topic: string,
+  difficulty: "beginner" | "intermediate" | "advanced"
+): PracticeQuestion[] {
+  const cleanTopic = topic.trim() || "Computer Science Fundamentals";
+  return [
+    {
+      id: `offline-1-${Date.now()}`,
+      type: "mcq",
+      concept: cleanTopic,
+      question: `At the ${difficulty} level, what is the primary invariant to verify first when designing a solution for ${cleanTopic}?`,
+      options: [
+        "Base cases and boundary conditions",
+        "Syntax formatting and variable naming",
+        "Hardware cache line alignment",
+        "UI rendering frame rate",
+      ],
+      answer: "Base cases and boundary conditions",
+      explanation:
+        "Verifying base cases and boundary invariants prevents infinite recursion, off-by-one errors, and invalid state transitions.",
+    },
+    {
+      id: `offline-2-${Date.now()}`,
+      type: "mcq",
+      concept: cleanTopic,
+      question: `Which diagnostic signal best indicates you have mastered ${cleanTopic}?`,
+      options: [
+        "Memorizing one boilerplate snippet",
+        "Explaining time/space trade-offs and edge cases under constraints",
+        "Skipping prerequisite concepts",
+        "Avoiding worst-case input analysis",
+      ],
+      answer: "Explaining time/space trade-offs and edge cases under constraints",
+      explanation:
+        "True mastery means reasoning about complexity, invariants, and edge cases across unfamiliar problem variants.",
+    },
+    {
+      id: `offline-3-${Date.now()}`,
+      type: "code",
+      concept: cleanTopic,
+      question: `Write a concise invariant check or base-case guard you would place at the top of a ${cleanTopic} helper function.`,
+      options: [],
+      answer: "if not input_data: return default_result",
+      explanation:
+        "An explicit guard clause handles empty or degenerate inputs immediately before any recursive or iterative work.",
+    },
+  ];
+}
+
 export function TutorClient({
   initialTopic,
   availableTopics,
@@ -64,6 +135,8 @@ export function TutorClient({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [offlineMode, setOfflineMode] = useState(false);
+  const [offlineMode, setOfflineMode] = useState(false);
 
   const [practiceQuestions, setPracticeQuestions] = useState<
     PracticeQuestion[]
@@ -173,6 +246,22 @@ export function TutorClient({
       if (!response.ok) {
         if (response.status === 401 && typeof window !== "undefined") {
           window.location.href = "/api/auth/logout";
+        }
+        if (response.status === 503) {
+          setOfflineMode(true);
+          const fallbackReply = buildOfflineTutorReply(trimmed, topic);
+          if (prefersReducedMotion) {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: fallbackReply } : m
+              )
+            );
+            setIsStreaming(false);
+          } else {
+            streamQueueRef.current += fallbackReply;
+            streamDoneRef.current = true;
+          }
+          return;
         }
         let detail = `Chat request failed (${response.status})`;
         try {
@@ -301,11 +390,13 @@ export function TutorClient({
       });
       setPracticeQuestions(data.questions || []);
     } catch (err) {
-      setQuestionsError(
-        err instanceof Error
-          ? err.message
-          : "Failed to generate practice questions"
-      );
+      const msg = err instanceof Error ? err.message : "Failed to generate practice questions";
+      if (msg.includes("GEMINI_API_KEY") || msg.includes("503")) {
+        setOfflineMode(true);
+        setPracticeQuestions(buildOfflinePracticeQuestions(topic, difficulty));
+      } else {
+        setQuestionsError(msg);
+      }
     } finally {
       setIsGeneratingQuestions(false);
     }
@@ -316,7 +407,11 @@ export function TutorClient({
       <PageTransition>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="accent">Gemini AI Proxy</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant={offlineMode ? "warning" : "accent"}>
+                {offlineMode ? "Offline Tutor Fallback" : "Gemini AI Proxy"}
+              </Badge>
+            </div>
             <h1 className="mt-2 text-h1 text-foreground">AI Tutor Workspace</h1>
             <p className="text-body text-muted-foreground">
               Streamed explanations, syntax-highlighted code, and instant
