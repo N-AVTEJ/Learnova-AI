@@ -950,12 +950,13 @@ export function AssessmentsClient({
       <PageContent>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="accent">Adaptive Diagnostic Engine</Badge>
+            <Badge variant="accent">Adaptive practice</Badge>
             <h1 className="mt-2 text-h1 text-foreground">
-              Assessment Center
+              Choose what to practice
             </h1>
             <p className="text-body text-muted-foreground">
-              Questions adapt live from difficulty 1 to 5 based on your answers. Earn XP, build streaks, and level up your Learning Twin.
+              Questions adjust to your answers as you go. Build a streak, earn
+              XP, and watch your understanding grow.
             </p>
           </div>
         </div>
@@ -988,7 +989,7 @@ export function AssessmentsClient({
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button variant="secondary" size="sm" onClick={loadCatalog}>
-                  Retry loading catalog
+                  Try again
                 </Button>
                 {loadError.includes("401") || loadError.includes("token") ? (
                   <Button variant="primary" size="sm" asChild>
@@ -1003,13 +1004,14 @@ export function AssessmentsClient({
             <CardContent className="p-8 text-center space-y-3">
               <ClipboardCheck className="mx-auto h-10 w-10 text-muted-foreground" />
               <p className="text-h3 text-foreground font-semibold">
-                No diagnostic concepts available yet
+                No practice topics available yet
               </p>
               <p className="text-body text-muted-foreground max-w-md mx-auto">
-                Seed courses and diagnostic questions in SQLite to begin adaptive testing.
+                New courses and practice topics will appear here when they&apos;re
+                ready.
               </p>
               <Button variant="secondary" size="sm" onClick={loadCatalog} className="mt-2">
-                Refresh Catalog
+                Refresh courses
               </Button>
             </CardContent>
           </Card>
@@ -1034,7 +1036,7 @@ export function AssessmentsClient({
                         {course.difficulty}
                       </Badge>
                       <Badge variant="accent">
-                        {masteredCount}/{course.concepts.length} Mastered
+                        {masteredCount}/{course.concepts.length} mastered
                       </Badge>
                     </div>
                     <CardTitle className="pt-2">{course.title}</CardTitle>
@@ -1047,7 +1049,7 @@ export function AssessmentsClient({
 
                   <CardContent className="space-y-3">
                     <p className="text-caption font-medium text-muted-foreground">
-                      Quick-launch a single concept or run a multi-concept diagnostic:
+                      Pick one topic or practice the full course:
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {course.concepts.map((concept) => {
@@ -1102,12 +1104,12 @@ export function AssessmentsClient({
                       {isStartingCourse ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          Starting Diagnostic...
+                          Starting practice...
                         </>
                       ) : (
                         <>
                           <Play className="h-4 w-4" />
-                          Start Course Diagnostic
+                          Start practice
                         </>
                       )}
                     </Button>
