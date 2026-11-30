@@ -315,13 +315,13 @@ export function AnalyticsClient() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="accent">Performance Analytics</Badge>
+            <Badge variant="accent">Progress overview</Badge>
             <h1 className="mt-2 text-h1 text-foreground">
-              Mastery &amp; Progress Insights
+              Your progress, over time
             </h1>
             <p className="text-body text-muted-foreground">
-              Real-time trends from your assessment submissions and concept
-              mastery scores.
+              See how your practice is building mastery and where to focus
+              next.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -423,12 +423,12 @@ export function AnalyticsClient() {
               </div>
               <div className="max-w-md space-y-1.5">
                 <h2 className="text-h2 text-foreground">
-                  No assessment analytics yet
+                  No assessment results yet
                 </h2>
                 <p className="text-body text-muted-foreground">
-                  Complete your first diagnostic assessment to unlock learning
-                  trends, topic-wise mastery charts, and personalized Gemini
-                  revision plans.
+                  Complete an assessment to see how your understanding changes
+                  over time, which topics feel solid, and where a little more
+                  practice can help.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
