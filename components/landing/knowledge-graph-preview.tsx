@@ -147,8 +147,8 @@ export function KnowledgeGraphPreview() {
         >
           <defs>
             <linearGradient id="edgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="#C5EE70" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#77CDB5" stopOpacity="0.9" />
             </linearGradient>
             <filter id="nodeGlow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="4" result="blur" />
@@ -221,7 +221,7 @@ export function KnowledgeGraphPreview() {
                     {!prefersReducedMotion ? (
                       <motion.circle
                         r="3"
-                        fill="#A78BFA"
+                        fill="#D5F48B"
                         initial={{ cx: from.x, cy: from.y, opacity: 0 }}
                         animate={{
                           cx: [from.x, to.x],
@@ -249,7 +249,7 @@ export function KnowledgeGraphPreview() {
               node.status === "mastered"
                 ? "#10B981"
                 : node.status === "active"
-                ? "#7C3AED"
+                ? "#77CDB5"
                 : "rgba(255,255,255,0.25)";
             const isHovered = hoveredId === node.id;
             const isSelected = selectedId === node.id;
