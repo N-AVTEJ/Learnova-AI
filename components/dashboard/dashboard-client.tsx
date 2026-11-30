@@ -17,6 +17,7 @@ import {
   AlertTriangle,
   BookOpen,
   Bot,
+  CheckCircle2,
   ClipboardCheck,
   Flame,
   Network,
