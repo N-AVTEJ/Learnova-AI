@@ -176,7 +176,7 @@ export function LandingClient() {
                     <ArrowRight className="h-4 w-4 ml-1" />
                   </Link>
                 </Button>
-              </div>
+              </motion.div>
               <Button variant="secondary" size="lg" asChild>
                 <Link href="/knowledge-graph">See your learning map</Link>
               </Button>
@@ -199,7 +199,7 @@ export function LandingClient() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         <div className="lg:col-span-7">
           <KnowledgeGraphPreview />
