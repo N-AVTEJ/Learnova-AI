@@ -30,7 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Skeleton } from "@/components/ui";
-import { PageTransition } from "@/components/shared/page-transition";
+import { PageContent } from "@/components/shared/page-transition";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { AnimatedCounter } from "./animated-counter";
@@ -331,7 +331,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <PageTransition className="space-y-5">
+      <PageContent className="space-y-5">
       {/* Top HUD: Overall Mastery + Status Legend + Controls */}
       <Card variant="glass" className="p-5 sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -834,7 +834,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
           </div>
         </div>
       </Card>
-      </PageTransition>
+      </PageContent>
     </main>
   );
 }

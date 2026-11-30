@@ -25,11 +25,6 @@ import {
   CardTitle,
 } from "@/components/ui";
 import { KnowledgeGraphPreview } from "@/components/landing/knowledge-graph-preview";
-import {
-  MotionReveal,
-  StaggerGrid,
-  StaggerItem,
-} from "@/components/shared/page-transition";
 import { SNAPPY_SPRING } from "@/lib/motion";
 
 const CURRICULUM_TRACKS = [
@@ -146,54 +141,34 @@ export function LandingClient() {
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-grid-masked"
       />
 
-      {/* A quiet signal that the learning space is ready */}
-      <MotionReveal className="mb-12 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/75 px-4 py-3 font-mono text-[11px] backdrop-blur-md shadow-sm sm:mb-16">
-        <div className="flex items-center gap-3">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-          </span>
-          <span className="text-foreground font-semibold">Your learning space is ready</span>
-          <span className="text-muted-foreground hidden sm:inline">·</span>
-          <span className="text-muted-foreground hidden sm:inline">A little progress, every day</span>
-        </div>
-        <div className="flex items-center gap-4 text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <GitBranch className="h-3 w-3 text-accent-violet" />
-            <span>Ideas, connected</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <BrainCircuit className="h-3 w-3 text-accent-blue" />
-            <span>Progress that is yours</span>
-          </span>
-        </div>
-      </MotionReveal>
-
       {/* Hero: Asymmetric Engineering Split */}
       <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-        <StaggerGrid stagger={0.06} className="space-y-6 lg:col-span-5">
-          <StaggerItem>
+        <div className="space-y-6 lg:col-span-5">
+          <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-accent-violet/30 bg-accent-violet/10 px-3 py-1 font-mono text-[11px] text-accent-violet">
               <Sparkles className="h-3 w-3 text-accent-violet" />
               <span>A calmer way to learn</span>
             </div>
-          </StaggerItem>
+          </div>
 
-          <StaggerItem>
-            <h1 className="text-h1 sm:text-[2.85rem] sm:leading-[1.08] tracking-tight text-foreground font-bold">
+          <div>
+            <h1 className="text-h1 sm:text-display max-w-xl text-foreground">
               Build real understanding, <span className="gradient-text">one idea at a time.</span>
             </h1>
-          </StaggerItem>
+          </div>
 
-          <StaggerItem>
+          <div>
             <p className="max-w-lg text-body text-muted-foreground leading-relaxed">
               Tough subjects feel easier when the next step is clear. Learnova brings your lessons, practice, and progress together in one thoughtful space.
             </p>
-          </StaggerItem>
+          </div>
 
-          <StaggerItem>
+          <div>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <motion.div whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <motion.div
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+              >
                 <Button variant="primary" size="lg" asChild className="shadow-glow">
                   <Link href="/dashboard">
                     Start learning
@@ -205,9 +180,9 @@ export function LandingClient() {
                 <Link href="/knowledge-graph">See your learning map</Link>
               </Button>
             </div>
-          </StaggerItem>
+          </div>
 
-          <StaggerItem>
+          <div>
             <div className="grid grid-cols-3 gap-4 border-t border-border pt-5 font-mono">
               <div>
                 <p className="text-h3 text-foreground tabular-nums font-bold">One</p>
@@ -222,20 +197,20 @@ export function LandingClient() {
                 <p className="text-[11px] text-muted-foreground">progress that lasts</p>
               </div>
             </div>
-          </StaggerItem>
-        </StaggerGrid>
+          </div>
+        </div>
 
-        <MotionReveal delay={0.14} className="lg:col-span-7">
+        <div className="lg:col-span-7">
           <KnowledgeGraphPreview />
-        </MotionReveal>
+        </div>
       </section>
 
       {/* Featured Curriculum Tracks */}
       <section className="mt-20 space-y-6">
-        <MotionReveal>
+        <div>
           <div className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-caption text-accent-violet uppercase tracking-wider">
+              <p className="font-mono text-caption text-accent-violet tracking-wide">
                 Find your next subject
               </p>
               <h2 className="mt-1 text-h2 text-foreground font-bold">
@@ -249,18 +224,18 @@ export function LandingClient() {
               Browse all practice <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-        </MotionReveal>
+        </div>
 
-        <StaggerGrid inView stagger={0.08} className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {CURRICULUM_TRACKS.map((track) => (
-            <StaggerItem key={track.slug}>
+            <div key={track.slug}>
               <Link href={track.href} className="block group h-full">
                 <Card
                   variant="glass"
                   className={`h-full bg-gradient-to-br p-5 transition-all duration-200 border-border group-hover:shadow-glow group-hover:-translate-y-1 ${track.color} ${track.border}`}
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <Badge variant="accent" className="font-mono text-[10px] uppercase">
+                    <Badge variant="accent" className="font-mono text-[10px]">
                       {track.difficulty}
                     </Badge>
                     <span className="font-mono text-[11px] text-muted-foreground">
@@ -283,17 +258,17 @@ export function LandingClient() {
                   </div>
                 </Card>
               </Link>
-            </StaggerItem>
+            </div>
           ))}
-        </StaggerGrid>
+        </div>
       </section>
 
       {/* Core Architecture Features */}
       <section className="mt-24 space-y-8">
-        <MotionReveal>
+        <div>
           <div className="flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-caption text-accent-violet uppercase tracking-wider">
+              <p className="font-mono text-caption text-accent-violet tracking-wide">
                 A little help goes a long way
               </p>
               <h2 className="mt-1 text-h1 text-foreground font-bold">
@@ -304,13 +279,13 @@ export function LandingClient() {
               Clear explanations, useful practice, and a view of how far you have come.
             </p>
           </div>
-        </MotionReveal>
+        </div>
 
-        <StaggerGrid inView stagger={0.06} className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           {FEATURES.map((feature, index) => {
             const Icon = feature.icon;
             return (
-              <StaggerItem key={feature.title} className="h-full">
+              <div key={feature.title} className="h-full">
                 <Card
                   variant={index === 0 || index === 3 ? "glass" : "default"}
                   interactive
@@ -325,7 +300,7 @@ export function LandingClient() {
                       >
                         <Icon className={`h-5 w-5 ${feature.iconColor}`} />
                       </motion.div>
-                      <Badge variant={feature.badgeVariant} className="font-mono text-[10px] uppercase">
+                      <Badge variant={feature.badgeVariant} className="font-mono text-[10px]">
                         {feature.badge}
                       </Badge>
                     </div>
@@ -345,18 +320,18 @@ export function LandingClient() {
                     </p>
                   </CardContent>
                 </Card>
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerGrid>
+        </div>
       </section>
 
       {/* Execution Pipeline */}
       <section className="mt-24 space-y-8">
-        <MotionReveal>
+        <div>
           <div className="flex flex-col gap-2 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-caption text-accent-blue uppercase tracking-wider">
+              <p className="font-mono text-caption text-accent-blue tracking-wide">
                 Make learning a habit
               </p>
               <h2 className="mt-1 text-h1 text-foreground font-bold">
@@ -367,13 +342,13 @@ export function LandingClient() {
               A simple path from curious to confident
             </p>
           </div>
-        </MotionReveal>
+        </div>
 
-        <StaggerGrid inView stagger={0.07} className="grid gap-0 divide-y divide-border rounded-xl border border-border bg-surface/70 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="grid gap-0 divide-y divide-border rounded-xl border border-border bg-surface/70 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           {STEPS.map((item) => {
             const Icon = item.icon;
             return (
-              <StaggerItem key={item.step} className="h-full">
+              <div key={item.step} className="h-full">
                 <div className="group flex h-full flex-col justify-between p-6 transition-colors hover:bg-surface-elevated/60">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -387,14 +362,14 @@ export function LandingClient() {
                   </div>
                   <div className="mt-6 h-0.5 w-full bg-gradient-to-r from-accent-violet/50 via-accent-blue/30 to-transparent opacity-60 transition-opacity group-hover:opacity-100" />
                 </div>
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerGrid>
+        </div>
       </section>
 
       {/* Footer CTA */}
-      <MotionReveal className="mt-20">
+      <div className="mt-20">
         <Card variant="glass" interactive className="overflow-hidden border-border/80 shadow-glow">
           <CardContent className="flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center sm:p-10">
             <div className="space-y-2 max-w-xl">
@@ -410,7 +385,10 @@ export function LandingClient() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <motion.div whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+              <motion.div
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+              >
                 <Button variant="primary" size="lg" asChild className="shadow-glow">
                   <Link href="/dashboard">
                     Start learning
@@ -421,7 +399,7 @@ export function LandingClient() {
             </div>
           </CardContent>
         </Card>
-      </MotionReveal>
+      </div>
     </main>
   );
 }

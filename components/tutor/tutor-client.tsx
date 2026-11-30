@@ -24,7 +24,7 @@ import {
   Skeleton,
   Textarea,
 } from "@/components/ui";
-import { PageTransition } from "@/components/shared/page-transition";
+import { PageContent } from "@/components/shared/page-transition";
 import { MarkdownRenderer } from "@/components/tutor/markdown-renderer";
 import { API_BASE_URL, apiFetch, getAuthHeaders } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -419,7 +419,7 @@ export function TutorClient({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <PageTransition>
+      <PageContent>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -801,7 +801,7 @@ export function TutorClient({
             </Card>
           </div>
         </div>
-      </PageTransition>
+      </PageContent>
     </main>
   );
 }

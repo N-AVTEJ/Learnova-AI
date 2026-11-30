@@ -38,9 +38,9 @@ import {
 } from "@/components/ui";
 import {
   AnimatedNumber,
-  PageTransition,
-  StaggerGrid,
-  StaggerItem,
+  PageContent,
+  ContentGrid,
+  ContentGridItem,
 } from "@/components/shared/page-transition";
 import { TACTILE_SPRING } from "@/lib/motion";
 
@@ -127,7 +127,7 @@ export function DashboardClient({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <PageTransition>
+      <PageContent>
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -181,8 +181,8 @@ export function DashboardClient({
           </Card>
         ) : (
           <>
-        <StaggerGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StaggerItem>
+        <ContentGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ContentGridItem>
             <Card variant="glass" interactive className="h-full">
               <CardContent className="flex items-center gap-4 p-6">
                 <ProgressRing value={overallMastery} size={68} strokeWidth={6} />
@@ -202,9 +202,9 @@ export function DashboardClient({
                 </div>
               </CardContent>
             </Card>
-          </StaggerItem>
+          </ContentGridItem>
 
-          <StaggerItem>
+          <ContentGridItem>
             <Card variant="glass" interactive className="h-full">
               <CardContent className="flex items-center justify-between p-6">
                 <div>
@@ -226,9 +226,9 @@ export function DashboardClient({
                 </div>
               </CardContent>
             </Card>
-          </StaggerItem>
+          </ContentGridItem>
 
-          <StaggerItem>
+          <ContentGridItem>
             <Card interactive className="h-full">
               <CardContent className="flex items-center justify-between p-6">
                 <div>
@@ -247,9 +247,9 @@ export function DashboardClient({
                 </div>
               </CardContent>
             </Card>
-          </StaggerItem>
+          </ContentGridItem>
 
-          <StaggerItem>
+          <ContentGridItem>
             <Card interactive className="h-full">
               <CardContent className="flex items-center justify-between p-6">
                 <div>
@@ -268,8 +268,8 @@ export function DashboardClient({
                 </div>
               </CardContent>
             </Card>
-          </StaggerItem>
-        </StaggerGrid>
+          </ContentGridItem>
+        </ContentGrid>
 
         {/* Weekly Activity + Recent Performance */}
         <section className="mt-8 grid gap-6 lg:grid-cols-3">
@@ -586,7 +586,7 @@ export function DashboardClient({
         </section>
           </>
         )}
-      </PageTransition>
+      </PageContent>
 
       {/* Shared layoutId Course Detail View */}
       <AnimatePresence>

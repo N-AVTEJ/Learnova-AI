@@ -17,7 +17,7 @@ import {
   CardTitle,
   Input,
 } from "@/components/ui";
-import { PageTransition } from "@/components/shared/page-transition";
+import { PageContent } from "@/components/shared/page-transition";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -69,7 +69,7 @@ export default function SignUpPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-grid-masked"
       />
-      <PageTransition className="w-full max-w-md">
+      <PageContent className="w-full max-w-md">
         <Card variant="glass" className="w-full max-w-md border-border/80 shadow-surface">
           <CardHeader className="text-center pb-4">
             <div className="flex items-center justify-center gap-2 mb-3">
@@ -217,7 +217,7 @@ export default function SignUpPage() {
             </p>
           </CardFooter>
         </Card>
-      </PageTransition>
+      </PageContent>
     </main>
   );
 }

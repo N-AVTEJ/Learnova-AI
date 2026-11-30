@@ -42,9 +42,9 @@ import {
 } from "@/components/ui";
 import {
   AnimatedNumber,
-  PageTransition,
-  StaggerGrid,
-  StaggerItem,
+  PageContent,
+  ContentGrid,
+  ContentGridItem,
 } from "@/components/shared/page-transition";
 import type {
   MasteryStatus,
@@ -311,7 +311,7 @@ export function AnalyticsClient() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <PageTransition>
+      <PageContent>
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -447,8 +447,8 @@ export function AnalyticsClient() {
         ) : (
           <>
             {/* Summary KPI Cards */}
-            <StaggerGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StaggerItem>
+            <ContentGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <ContentGridItem>
                 <Card variant="glass" interactive className="h-full">
                   <CardContent className="flex items-center gap-4 p-6">
                     <ProgressRing
@@ -476,9 +476,9 @@ export function AnalyticsClient() {
                     </div>
                   </CardContent>
                 </Card>
-              </StaggerItem>
+              </ContentGridItem>
 
-              <StaggerItem>
+              <ContentGridItem>
                 <Card variant="glass" interactive className="h-full">
                   <CardContent className="flex items-center justify-between p-6">
                     <div>
@@ -506,9 +506,9 @@ export function AnalyticsClient() {
                     </div>
                   </CardContent>
                 </Card>
-              </StaggerItem>
+              </ContentGridItem>
 
-              <StaggerItem>
+              <ContentGridItem>
                 <Card interactive className="h-full">
                   <CardContent className="flex items-center justify-between p-6">
                     <div>
@@ -538,9 +538,9 @@ export function AnalyticsClient() {
                     </div>
                   </CardContent>
                 </Card>
-              </StaggerItem>
+              </ContentGridItem>
 
-              <StaggerItem>
+              <ContentGridItem>
                 <Card interactive className="h-full">
                   <CardContent className="flex items-center justify-between p-6">
                     <div>
@@ -566,8 +566,8 @@ export function AnalyticsClient() {
                     </div>
                   </CardContent>
                 </Card>
-              </StaggerItem>
-            </StaggerGrid>
+              </ContentGridItem>
+            </ContentGrid>
 
             {/* Charts Grid: Learning Trends (Line) + Topic-Wise Scores (Bar) */}
             <section className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -886,7 +886,7 @@ export function AnalyticsClient() {
             </div>
           </Card>
         </section>
-      </PageTransition>
+      </PageContent>
     </main>
   );
 }

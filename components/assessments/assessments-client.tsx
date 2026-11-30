@@ -44,9 +44,9 @@ import {
   Skeleton,
 } from "@/components/ui";
 import {
-  PageTransition,
-  StaggerGrid,
-  StaggerItem,
+  PageContent,
+  ContentGrid,
+  ContentGridItem,
 } from "@/components/shared/page-transition";
 import { SNAPPY_SPRING } from "@/lib/motion";
 import {
@@ -420,7 +420,7 @@ export function AssessmentsClient({
     const highlight = sessionSummary.most_improved_concept;
     return (
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-        <PageTransition>
+        <PageContent>
           <Card variant="glass" className="overflow-hidden">
             <CardHeader className="border-b border-border">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -599,7 +599,7 @@ export function AssessmentsClient({
               </div>
             </CardFooter>
           </Card>
-        </PageTransition>
+        </PageContent>
       </main>
     );
   }
@@ -620,7 +620,7 @@ export function AssessmentsClient({
 
     return (
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-        <PageTransition>
+        <PageContent>
           {/* Top HUD Bar */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <Button variant="ghost" size="sm" onClick={resetToCatalog}>
@@ -939,7 +939,7 @@ export function AssessmentsClient({
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </PageTransition>
+        </PageContent>
       </main>
     );
   }
@@ -947,7 +947,7 @@ export function AssessmentsClient({
   // 3. Adaptive Diagnostic Hub / Catalog View
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <PageTransition>
+      <PageContent>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Badge variant="accent">Adaptive Diagnostic Engine</Badge>
@@ -1014,7 +1014,7 @@ export function AssessmentsClient({
             </CardContent>
           </Card>
         ) : (
-          <StaggerGrid className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ContentGrid className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {catalog.map((course) => {
               const masteredCount = course.concepts.filter(
                 (c) => c.status === "mastered"
@@ -1022,7 +1022,7 @@ export function AssessmentsClient({
               const isStartingCourse = startingId === `course:${course.id}`;
 
               return (
-                <StaggerItem key={course.id} className="h-full">
+                <ContentGridItem key={course.id} className="h-full">
                 <Card
                   variant="glass"
                   interactive
@@ -1113,12 +1113,12 @@ export function AssessmentsClient({
                     </Button>
                   </CardFooter>
                 </Card>
-                </StaggerItem>
+                </ContentGridItem>
               );
             })}
-          </StaggerGrid>
+          </ContentGrid>
         )}
-      </PageTransition>
+      </PageContent>
     </main>
   );
 }

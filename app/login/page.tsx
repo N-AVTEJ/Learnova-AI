@@ -18,7 +18,7 @@ import {
   Input,
   Skeleton,
 } from "@/components/ui";
-import { PageTransition } from "@/components/shared/page-transition";
+import { PageContent } from "@/components/shared/page-transition";
 
 function LoginForm() {
   const router = useRouter();
@@ -252,7 +252,7 @@ export default function LoginPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-grid-masked"
       />
-      <PageTransition className="w-full max-w-md">
+      <PageContent className="w-full max-w-md">
         <React.Suspense
           fallback={
             <Card variant="glass" className="w-full max-w-md space-y-4 p-8">
@@ -266,7 +266,7 @@ export default function LoginPage() {
         >
           <LoginForm />
         </React.Suspense>
-      </PageTransition>
+      </PageContent>
     </main>
   );
 }

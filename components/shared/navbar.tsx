@@ -46,12 +46,7 @@ export function Navbar({ userEmail }: NavbarProps) {
   }
 
   return (
-    <motion.header
-      initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-      className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-2xl"
-    >
+    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-2xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
@@ -233,6 +228,6 @@ export function Navbar({ userEmail }: NavbarProps) {
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }
