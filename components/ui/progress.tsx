@@ -18,11 +18,7 @@ export function ProgressBar({
   className,
   showLabel = false,
 }: ProgressBarProps) {
-  const [mounted, setMounted] = React.useState(false);
   const prefersReducedMotion = useReducedMotion();
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const clamped = Math.min(100, Math.max(0, (value / max) * 100));
 
@@ -44,14 +40,14 @@ export function ProgressBar({
         className="relative h-2 w-full overflow-hidden rounded-full bg-surface-elevated border border-border"
       >
         <motion.div
-          initial={mounted && !prefersReducedMotion ? { width: 0 } : false}
+          initial={false}
           animate={{ width: `${clamped}%` }}
           transition={
             prefersReducedMotion
               ? { duration: 0 }
               : { duration: 0.55, ease: GENTLE_EASE }
           }
-          className="relative h-full rounded-full bg-brand-gradient shadow-[0_0_12px_rgba(124,58,237,0.45)]"
+          className="relative h-full rounded-full bg-brand-gradient shadow-[0_0_10px_rgba(156,141,240,0.28)]"
         >
           <span
             aria-hidden="true"
@@ -78,11 +74,7 @@ export function ProgressRing({
   className,
   label,
 }: ProgressRingProps) {
-  const [mounted, setMounted] = React.useState(false);
   const prefersReducedMotion = useReducedMotion();
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const clamped = Math.min(100, Math.max(0, value));
   const radius = (size - strokeWidth) / 2;
@@ -119,11 +111,7 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={
-            mounted && !prefersReducedMotion
-              ? { strokeDashoffset: circumference }
-              : false
-          }
+          initial={false}
           animate={{ strokeDashoffset: offset }}
           transition={
             prefersReducedMotion
