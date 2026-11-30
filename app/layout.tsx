@@ -33,6 +33,10 @@ export default function RootLayout({
         className={`${inter.variable} ${fraunces.variable} min-h-screen bg-background font-sans text-foreground antialiased selection:bg-accent-violet/30 selection:text-white`}
       >
         <AppProviders>{children}</AppProviders>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[60] bg-noise-overlay opacity-[0.025]"
+        />
       </body>
     </html>
   );
