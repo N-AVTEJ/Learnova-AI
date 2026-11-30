@@ -59,7 +59,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     const mouseX = useMotionValue(-999);
     const mouseY = useMotionValue(-999);
 
-    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(124, 58, 237, 0.14), rgba(59, 130, 246, 0.06) 45%, transparent 80%)`;
+    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(197, 238, 112, 0.1), rgba(119, 205, 181, 0.055) 45%, transparent 80%)`;
 
     const enableSpotlight = mounted && spotlight && !prefersReducedMotion;
     const enableLift = mounted && interactive && !prefersReducedMotion;
@@ -91,7 +91,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
           cardVariants({ variant }),
           "group",
           interactive &&
-            "hover:border-border-strong hover:shadow-[0_12px_36px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.09)]",
+            "hover:border-border-strong hover:shadow-[0_16px_40px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.08)]",
           className
         )}
         {...(props as HTMLMotionProps<"div">)}
