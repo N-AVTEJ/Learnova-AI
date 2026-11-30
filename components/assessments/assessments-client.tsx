@@ -10,6 +10,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowLeft,
   Award,
   CheckCircle2,
@@ -979,24 +980,37 @@ export function AssessmentsClient({
             ))}
           </div>
         ) : loadError ? (
-          <Card className="mt-8" role="alert">
+          <Card className="mt-8 border-status-danger/40 bg-status-danger/[0.08]" role="alert">
             <CardContent className="p-6 space-y-3">
-              <p className="text-body text-status-danger">{loadError}</p>
-              <Button variant="secondary" size="sm" onClick={loadCatalog}>
-                Retry
-              </Button>
+              <div className="flex items-center gap-2 text-status-danger">
+                <AlertTriangle className="h-5 w-5 shrink-0" />
+                <p className="text-body font-medium">{loadError}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button variant="secondary" size="sm" onClick={loadCatalog}>
+                  Retry loading catalog
+                </Button>
+                {loadError.includes("401") || loadError.includes("token") ? (
+                  <Button variant="primary" size="sm" asChild>
+                    <Link href="/login?redirectedFrom=/assessments">Sign in</Link>
+                  </Button>
+                ) : null}
+              </div>
             </CardContent>
           </Card>
         ) : catalog.length === 0 ? (
-          <Card className="mt-8">
-            <CardContent className="p-8 text-center space-y-2">
-              <ClipboardCheck className="mx-auto h-8 w-8 text-muted-foreground" />
-              <p className="text-h3 text-foreground">
+          <Card className="mt-8 border-dashed border-border-strong bg-surface-elevated/40">
+            <CardContent className="p-8 text-center space-y-3">
+              <ClipboardCheck className="mx-auto h-10 w-10 text-muted-foreground" />
+              <p className="text-h3 text-foreground font-semibold">
                 No diagnostic concepts available yet
               </p>
-              <p className="text-body text-muted-foreground">
-                Seed courses and diagnostic questions in SQLite to begin.
+              <p className="text-body text-muted-foreground max-w-md mx-auto">
+                Seed courses and diagnostic questions in SQLite to begin adaptive testing.
               </p>
+              <Button variant="secondary" size="sm" onClick={loadCatalog} className="mt-2">
+                Refresh Catalog
+              </Button>
             </CardContent>
           </Card>
         ) : (
