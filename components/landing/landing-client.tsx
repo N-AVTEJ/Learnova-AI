@@ -166,6 +166,7 @@ export function LandingClient() {
           <div>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <motion.div
+                tabIndex={-1}
                 whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
               >
@@ -386,6 +387,7 @@ export function LandingClient() {
             </div>
             <div className="flex flex-wrap gap-3">
               <motion.div
+                tabIndex={-1}
                 whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
               >
