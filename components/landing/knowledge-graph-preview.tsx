@@ -331,7 +331,7 @@ export function KnowledgeGraphPreview() {
           })}
         </svg>
 
-        {/* Precision Telemetry Footer */}
+        {/* Concept details */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-background/60 px-4 py-2.5 text-caption">
           <AnimatePresence mode="wait">
             {activeNode ? (
@@ -341,13 +341,13 @@ export function KnowledgeGraphPreview() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
                 transition={{ duration: 0.16 }}
-                className="flex flex-wrap items-center gap-3 font-mono text-[11px]"
+                className="flex flex-wrap items-center gap-3 text-caption"
               >
                 <span className="text-foreground font-semibold">{activeNode.label}</span>
                 <span className="text-muted-foreground">·</span>
                 <span className="text-purple-300">{activeNode.mastery}% mastery</span>
                 <span className="text-muted-foreground">·</span>
-                <span className="text-muted-foreground">Prereq: {activeNode.prereq}</span>
+                <span className="text-muted-foreground">Builds on: {activeNode.prereq}</span>
               </motion.div>
             ) : (
               <motion.span
@@ -356,14 +356,14 @@ export function KnowledgeGraphPreview() {
                 animate={{ opacity: 1 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0 }}
                 transition={{ duration: 0.16 }}
-                className="font-mono text-[11px] text-muted-foreground"
+                className="text-caption text-muted-foreground"
               >
-                Hover or focus any concept node to inspect prerequisite dependencies
+                Select a concept to see what it builds on
               </motion.span>
             )}
           </AnimatePresence>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            5 nodes · 5 edges
+          <span className="text-caption text-muted-foreground">
+            5 ideas · 5 connections
           </span>
         </div>
       </div>
