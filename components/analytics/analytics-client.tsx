@@ -653,56 +653,62 @@ export function AnalyticsClient() {
                 </CardHeader>
                 <CardContent>
                   <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart
-                        data={topicChartData}
-                        margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
-                      >
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="rgba(255,255,255,0.06)"
-                        />
-                        <XAxis
-                          dataKey="name"
-                          stroke="#94A3B8"
-                          fontSize={11}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <YAxis
-                          domain={[0, 100]}
-                          stroke="#94A3B8"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <Tooltip
-                          contentStyle={TOOLTIP_STYLE}
-                          formatter={(value) => [`${value}%`, "Mastery"]}
-                          labelFormatter={(_, payload) => {
-                            const item = payload?.[0]?.payload as
-                              | { fullTitle?: string }
-                              | undefined;
-                            return item?.fullTitle || "";
-                          }}
-                        />
-                        <Bar
-                          dataKey="score"
-                          radius={[6, 6, 0, 0]}
-                          isAnimationActive={animateBar && !prefersReducedMotion}
-                          animationDuration={850}
-                          animationEasing="ease-out"
-                          onAnimationEnd={() => setAnimateBar(false)}
+                    {mounted ? (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={topicChartData}
+                          margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
                         >
-                          {topicChartData.map((entry, idx) => (
-                            <Cell
-                              key={`cell-${idx}`}
-                              fill={STATUS_BAR_COLOR[entry.status]}
-                            />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="rgba(255,255,255,0.06)"
+                          />
+                          <XAxis
+                            dataKey="name"
+                            stroke="#94A3B8"
+                            fontSize={11}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <YAxis
+                            domain={[0, 100]}
+                            stroke="#94A3B8"
+                            fontSize={12}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <Tooltip
+                            contentStyle={TOOLTIP_STYLE}
+                            formatter={(value) => [`${value}%`, "Mastery"]}
+                            labelFormatter={(_, payload) => {
+                              const item = payload?.[0]?.payload as
+                                | { fullTitle?: string }
+                                | undefined;
+                              return item?.fullTitle || "";
+                            }}
+                          />
+                          <Bar
+                            dataKey="score"
+                            radius={[6, 6, 0, 0]}
+                            isAnimationActive={animateBar && !prefersReducedMotion}
+                            animationDuration={850}
+                            animationEasing="ease-out"
+                            onAnimationEnd={() => setAnimateBar(false)}
+                          >
+                            {topicChartData.map((entry, idx) => (
+                              <Cell
+                                key={`cell-${idx}`}
+                                fill={STATUS_BAR_COLOR[entry.status]}
+                              />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-full w-full rounded-md bg-surface-elevated/40 animate-pulse flex items-center justify-center text-caption text-muted-foreground">
+                        Initializing topic mastery chart...
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
