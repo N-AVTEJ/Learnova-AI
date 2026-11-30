@@ -25,6 +25,7 @@ import {
   ClipboardCheck,
   Network,
   RefreshCw,
+  Search,
   Sparkles,
   X,
 } from "lucide-react";
@@ -74,6 +75,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
 
   const [selectedCourseId, setSelectedCourseId] = useState<string>("all");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [transitions, setTransitions] = useState<Record<string, MasteryStatus>>({});
   const [dragPositions, setDragPositions] = useState<
     Record<string, { x: number; y: number }>
@@ -231,10 +233,12 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
   );
 
   const flowNodes: ConceptFlowNode[] = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
     return visibleNodes.map((node) => {
       const isSelected = node.id === selectedNodeId;
       const inChain = prereqChain ? prereqChain.highlightedNodeIds.has(node.id) : false;
-      const isDimmed = Boolean(prereqChain && !inChain);
+      const matchesSearch = query ? (node.title.toLowerCase().includes(query) || (node.summary || "").toLowerCase().includes(query)) : true;
+      const isDimmed = Boolean((prereqChain && !inChain) || (query && !matchesSearch));
       return {
         id: node.id,
         type: "concept",
@@ -242,13 +246,13 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
         data: {
           concept: node,
           isSelected,
-          isHighlighted: Boolean(prereqChain && inChain && !isSelected),
+          isHighlighted: Boolean((prereqChain && inChain && !isSelected) || (query && matchesSearch && !isSelected)),
           isDimmed,
           transitionFrom: transitions[node.id] ?? null,
         },
       };
     });
-  }, [visibleNodes, positions, dragPositions, selectedNodeId, prereqChain, transitions]);
+  }, [visibleNodes, positions, dragPositions, selectedNodeId, prereqChain, transitions, searchQuery]);
 
   const handleNodeDrag: OnNodeDrag<ConceptFlowNode> = useCallback((_, node) => {
     setDragPositions((prev) => ({
@@ -259,8 +263,11 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
 
   const flowEdges: Edge[] = useMemo(() => {
     return visibleEdges.map((edge) => {
+      const isConnectedToSelected = Boolean(
+        selectedNodeId && (edge.source === selectedNodeId || edge.target === selectedNodeId)
+      );
       const isHighlighted = Boolean(
-        prereqChain && prereqChain.highlightedEdgeIds.has(edge.id)
+        (prereqChain && prereqChain.highlightedEdgeIds.has(edge.id)) || isConnectedToSelected
       );
       const isDimmed = Boolean(prereqChain && !isHighlighted);
 
@@ -283,7 +290,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
         },
       };
     });
-  }, [visibleEdges, prereqChain]);
+  }, [visibleEdges, prereqChain, selectedNodeId]);
 
   const handleNodeClick: NodeMouseHandler<ConceptFlowNode> = useCallback((_, node) => {
     setSelectedNodeId((prev) => (prev === node.id ? null : node.id));
@@ -380,59 +387,72 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
           </div>
         </div>
 
-        {/* Course filter pills */}
-        {courses.length > 1 ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-            <span className="text-caption text-muted-foreground mr-1">Course:</span>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCourseId("all");
-                setSelectedNodeId(null);
-              }}
-              className={cn(
-                "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
-                selectedCourseId === "all"
-                  ? "text-white"
-                  : "bg-surface-elevated text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {selectedCourseId === "all" ? (
-                <motion.span
-                  layoutId="kg-course-tab"
-                  transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
-                  className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
-                />
-              ) : null}
-              All Courses
-            </button>
-            {courses.map((c) => (
+        {/* Search & Course filter bar */}
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border pt-4">
+          {courses.length > 1 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-caption text-muted-foreground mr-1">Course:</span>
               <button
-                key={c.id}
                 type="button"
                 onClick={() => {
-                  setSelectedCourseId(c.id);
+                  setSelectedCourseId("all");
                   setSelectedNodeId(null);
                 }}
                 className={cn(
                   "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
-                  selectedCourseId === c.id
+                  selectedCourseId === "all"
                     ? "text-white"
                     : "bg-surface-elevated text-muted-foreground hover:text-foreground"
                 )}
               >
-                {selectedCourseId === c.id ? (
+                {selectedCourseId === "all" ? (
                   <motion.span
                     layoutId="kg-course-tab"
                     transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
                     className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
                   />
                 ) : null}
-                {c.title}
+                All Courses
               </button>
-            ))}
+              {courses.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCourseId(c.id);
+                    setSelectedNodeId(null);
+                  }}
+                  className={cn(
+                    "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                    selectedCourseId === c.id
+                      ? "text-white"
+                      : "bg-surface-elevated text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {selectedCourseId === c.id ? (
+                    <motion.span
+                      layoutId="kg-course-tab"
+                      transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
+                      className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
+                    />
+                  ) : null}
+                  {c.title}
+                </button>
+              ))}
+            </div>
+          ) : <div />}
+
+          <div className="relative w-full sm:w-64 shrink-0">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search concepts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-full border border-border bg-surface-elevated/80 pl-9 pr-3.5 py-1 text-caption text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent-violet"
+            />
           </div>
-        ) : null}
+        </div>
       </Card>
 
       {/* Prerequisite Chain Inline Banner when a Weak Node is clicked */}
@@ -523,11 +543,23 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
             </div>
           ) : visibleNodes.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-              <Network className="h-10 w-10 text-muted-foreground" />
-              <h3 className="text-h3 text-foreground">No concepts found yet</h3>
-              <p className="max-w-md text-body text-muted-foreground">
-                Publish or seed course concepts in SQLite to visualize your interactive knowledge graph.
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-violet/10 border border-accent-violet/20">
+                <Network className="h-6 w-6 text-accent-violet" />
+              </div>
+              <h3 className="text-h3 font-semibold text-foreground">Interactive Knowledge Graph</h3>
+              <p className="max-w-md text-caption text-muted-foreground">
+                No active concepts found for this selection. Start a diagnostic track to seed your prerequisite learning twin.
               </p>
+              <div className="flex items-center gap-2.5 pt-2">
+                <Button variant="secondary" size="sm" onClick={() => loadGraph(true)}>
+                  <RefreshCw className="h-3.5 w-3.5 mr-1" /> Reload
+                </Button>
+                <Button variant="primary" size="sm" asChild>
+                  <Link href="/assessments?course=dsa-foundations">
+                    Start Diagnostic Track
+                  </Link>
+                </Button>
+              </div>
             </div>
           ) : (
             <ReactFlow
