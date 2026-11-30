@@ -16,7 +16,8 @@ npm run dev
 `npm run dev` starts the local API and waits for its health check before starting
 Next.js. The API uses `backend/.venv` when available. If the API is already
 running and healthy, the frontend reuses it. To point at a different API, set
-`API_URL` before starting the frontend.
+`API_URL` before starting the frontend. Next.js hot reloads frontend changes;
+restart the development command after changing backend code.
 
 Open [http://localhost:3000](http://localhost:3000) when both services are ready.
 
