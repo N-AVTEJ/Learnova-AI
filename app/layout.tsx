@@ -25,9 +25,9 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Learnova AI — Adaptive Mastery & Knowledge Graphs",
+  title: "Learnova AI — A clearer way to learn",
   description:
-    "Precision AI learning platform built around structured knowledge graphs and adaptive mastery.",
+    "Find your next step, make sense of tough subjects, and build lasting understanding at your own pace.",
 };
 
 export default function RootLayout({
