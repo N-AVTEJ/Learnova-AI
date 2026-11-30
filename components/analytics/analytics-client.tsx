@@ -164,6 +164,7 @@ function AnalyticsSkeleton() {
 
 export function AnalyticsClient() {
   const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
   const [animateLine, setAnimateLine] = useState(true);
   const [animateBar, setAnimateBar] = useState(true);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
@@ -175,6 +176,10 @@ export function AnalyticsClient() {
   const [recLoading, setRecLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [recError, setRecError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const loadAnalytics = useCallback(
     async (courseId: string, showSkeleton = true) => {
@@ -567,61 +572,67 @@ export function AnalyticsClient() {
                 </CardHeader>
                 <CardContent>
                   <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart
-                        data={trendChartData}
-                        margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
-                      >
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="rgba(255,255,255,0.06)"
-                        />
-                        <XAxis
-                          dataKey="label"
-                          stroke="#94A3B8"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <YAxis
-                          domain={[0, 100]}
-                          stroke="#94A3B8"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <Tooltip
-                          contentStyle={TOOLTIP_STYLE}
-                          formatter={(value) => [`${value}%`, "Score"]}
-                          labelFormatter={(_, payload) => {
-                            const item = payload?.[0]?.payload as
-                              | { assessment?: string; concept?: string }
-                              | undefined;
-                            return item
-                              ? `${item.assessment} (${item.concept})`
-                              : "";
-                          }}
-                        />
-                        <ReferenceLine
-                          y={70}
-                          stroke="#10B981"
-                          strokeDasharray="4 4"
-                          strokeOpacity={0.65}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="score"
-                          stroke="#8B5CF6"
-                          strokeWidth={2.5}
-                          dot={{ r: 4, fill: "#3B82F6", strokeWidth: 0 }}
-                          activeDot={{ r: 6, fill: "#A78BFA" }}
-                          isAnimationActive={animateLine && !prefersReducedMotion}
-                          animationDuration={850}
-                          animationEasing="ease-out"
-                          onAnimationEnd={() => setAnimateLine(false)}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
+                    {mounted ? (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart
+                          data={trendChartData}
+                          margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
+                        >
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="rgba(255,255,255,0.06)"
+                          />
+                          <XAxis
+                            dataKey="label"
+                            stroke="#94A3B8"
+                            fontSize={12}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <YAxis
+                            domain={[0, 100]}
+                            stroke="#94A3B8"
+                            fontSize={12}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <Tooltip
+                            contentStyle={TOOLTIP_STYLE}
+                            formatter={(value) => [`${value}%`, "Score"]}
+                            labelFormatter={(_, payload) => {
+                              const item = payload?.[0]?.payload as
+                                | { assessment?: string; concept?: string }
+                                | undefined;
+                              return item
+                                ? `${item.assessment} (${item.concept})`
+                                : "";
+                            }}
+                          />
+                          <ReferenceLine
+                            y={70}
+                            stroke="#10B981"
+                            strokeDasharray="4 4"
+                            strokeOpacity={0.65}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="score"
+                            stroke="#8B5CF6"
+                            strokeWidth={2.5}
+                            dot={{ r: 4, fill: "#3B82F6", strokeWidth: 0 }}
+                            activeDot={{ r: 6, fill: "#A78BFA" }}
+                            isAnimationActive={animateLine && !prefersReducedMotion}
+                            animationDuration={850}
+                            animationEasing="ease-out"
+                            onAnimationEnd={() => setAnimateLine(false)}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-full w-full rounded-md bg-surface-elevated/40 animate-pulse flex items-center justify-center text-caption text-muted-foreground">
+                        Initializing trend chart...
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
