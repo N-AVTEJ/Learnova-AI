@@ -6,7 +6,7 @@ const PUBLIC_PATHS = new Set(["/", "/login", "/signup"]);
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/api/auth/")) {
+  if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 
