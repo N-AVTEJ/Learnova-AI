@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2, KeyRound, Shield, Sparkles, Terminal } from "lucide-react";
+import { ArrowRight, KeyRound, Shield, Sparkles, Terminal } from "lucide-react";
 import { SNAPPY_SPRING, TACTILE_SPRING } from "@/lib/motion";
 import {
   Badge,
