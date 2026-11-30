@@ -3,23 +3,18 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  Activity,
   ArrowRight,
   Bot,
   BrainCircuit,
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
-  Code2,
   Cpu,
   Database,
-  Flame,
   GitBranch,
   Layers,
-  Network,
   Sparkles,
   Target,
-  Terminal,
   TrendingUp,
   Zap,
 } from "lucide-react";
@@ -40,7 +35,7 @@ import {
   StaggerGrid,
   StaggerItem,
 } from "@/components/shared/page-transition";
-import { SNAPPY_SPRING, TACTILE_SPRING } from "@/lib/motion";
+import { SNAPPY_SPRING } from "@/lib/motion";
 
 const CURRICULUM_TRACKS = [
   {
