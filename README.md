@@ -1,24 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
 ## Getting Started
 
-First, run the development server:
+Configure the backend environment in `backend/.env` using `backend/.env.example`,
+then install the backend and frontend dependencies. From the repository root, run:
 
-```bash
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cd ..\frontend
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run dev` starts the local API and waits for its health check before starting
+Next.js. The API uses `backend/.venv` when available. If the API is already
+running and healthy, the frontend reuses it. To point at a different API, set
+`API_URL` before starting the frontend.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open [http://localhost:3000](http://localhost:3000) when both services are ready.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The development command forwards Next.js options, for example:
+
+```powershell
+npm run dev -- --port 3001
+```
 
 ## Learn More
 
