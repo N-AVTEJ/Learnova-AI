@@ -23,25 +23,25 @@ export const STATUS_STYLE: Record<
   mastered: {
     label: "Mastered",
     container:
-      "border-status-success/65 bg-status-success/[0.11] shadow-[0_0_26px_-6px_rgba(16,185,129,0.5)]",
+      "border-status-success/45 bg-status-success/[0.08]",
     bar: "bg-status-success",
-    pill: "bg-status-success/20 text-emerald-300 border-status-success/40",
+    pill: "bg-status-success/15 text-emerald-300 border-status-success/35",
     iconColor: "text-status-success",
   },
   improving: {
     label: "Improving",
     container:
-      "border-accent-blue/65 bg-accent-blue/[0.11] shadow-[0_0_24px_-6px_rgba(59,130,246,0.48)]",
-    bar: "bg-accent-blue",
-    pill: "bg-accent-blue/20 text-blue-300 border-accent-blue/40",
-    iconColor: "text-accent-blue",
+      "border-accent-secondary/45 bg-accent-secondary/[0.08]",
+    bar: "bg-accent-secondary",
+    pill: "bg-accent-secondary/15 text-blue-300 border-accent-secondary/35",
+    iconColor: "text-accent-secondary",
   },
   weak: {
     label: "Weak",
     container:
-      "border-status-danger/65 bg-status-danger/[0.11] shadow-[0_0_24px_-6px_rgba(239,68,68,0.45)]",
+      "border-status-danger/45 bg-status-danger/[0.08]",
     bar: "bg-status-danger",
-    pill: "bg-status-danger/20 text-red-300 border-status-danger/40",
+    pill: "bg-status-danger/15 text-red-300 border-status-danger/35",
     iconColor: "text-status-danger",
   },
   not_assessed: {
@@ -99,7 +99,7 @@ export function MasteryTransitionCard({
       animate={{ opacity: 1, scale: [1.06, 1] }}
       transition={{ duration: 0.65, ease: "easeOut" }}
       className={cn(
-        "relative rounded-lg border p-4 backdrop-blur-md ring-2 ring-accent-violet shadow-glow",
+        "relative rounded-lg border p-4 backdrop-blur-md ring-1 ring-accent-primary/50",
         style.container,
         className
       )}
@@ -108,7 +108,7 @@ export function MasteryTransitionCard({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.12, duration: 0.3 }}
-        className="inline-flex items-center gap-1.5 rounded-full border border-accent-violet/50 bg-surface-elevated px-2.5 py-0.5 text-[11px] font-semibold text-purple-200 shadow-glow"
+        className="inline-flex items-center gap-1.5 rounded-md border border-accent-primary/40 bg-surface-elevated px-2.5 py-0.5 font-mono text-[11px] font-semibold text-accent-primary"
       >
         {fromStyle.label} → {style.label}
       </motion.div>
