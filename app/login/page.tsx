@@ -4,10 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, KeyRound, Shield, Sparkles, Terminal } from "lucide-react";
-import { SNAPPY_SPRING, TACTILE_SPRING } from "@/lib/motion";
+import { ArrowRight, KeyRound, Shield } from "lucide-react";
+import { DURATION_FAST, GENTLE_EASE } from "@/lib/motion";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -72,50 +71,43 @@ function LoginForm() {
   }
 
   return (
-    <Card variant="glass" className="w-full max-w-md border-border/80 shadow-surface">
-      <CardHeader className="text-center pb-4">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <Badge variant="accent" className="font-mono text-[11px] tracking-wide py-0.5 px-2.5">
-            <Terminal className="h-3 w-3 mr-1 text-accent-violet" />
-            Your workspace
-          </Badge>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400/90 border border-emerald-500/20 bg-emerald-500/10 rounded-full px-2 py-0.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Online
-          </span>
+    <Card variant="glass" className="w-full max-w-md border-border-strong">
+      <CardHeader className="pb-4 text-center">
+        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-surface-elevated">
+          <svg
+            viewBox="0 0 20 20"
+            className="h-5 w-5 text-accent-primary"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="5" cy="10" r="2" />
+            <circle cx="15" cy="5.5" r="2" />
+            <circle cx="15" cy="14.5" r="2" />
+            <path d="M6.8 9.1L13.2 6.4M6.8 10.9L13.2 13.6" />
+          </svg>
         </div>
-
-        <motion.div
-          whileHover={prefersReducedMotion ? undefined : { rotate: 8, scale: 1.08 }}
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-          transition={SNAPPY_SPRING}
-          className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-gradient shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
-        >
-          <Sparkles className="h-5 w-5 text-white" />
-        </motion.div>
-        <CardTitle className="text-h2 tracking-tight">Welcome back</CardTitle>
-        <CardDescription className="text-muted-foreground text-caption">
-          Sign in to your Learnova AI workspace & learning twin
+        <CardTitle className="text-h2 tracking-tight">Sign in to Learnova</CardTitle>
+        <CardDescription className="text-caption text-muted-foreground">
+          Access your learning map, diagnostics, and tutor history
         </CardDescription>
       </CardHeader>
 
-      {/* One-Click Demo Access Card */}
+      {/* One-Click Demo Access */}
       <div className="px-6 pb-2">
-        <motion.div
-          whileHover={prefersReducedMotion ? undefined : { y: -1 }}
-          transition={TACTILE_SPRING}
-          className="relative overflow-hidden rounded-lg border border-accent-violet/30 bg-accent-violet/[0.06] p-3 text-left"
-        >
-          <div className="flex items-start justify-between gap-2">
+        <div className="rounded-lg border border-border-strong bg-surface-elevated/60 p-3 text-left">
+          <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-1.5">
-                <KeyRound className="h-3.5 w-3.5 text-accent-violet" />
-                <span className="font-mono text-[11px] font-semibold text-foreground tracking-wide">
-                  Try the demo
+                <KeyRound className="h-3.5 w-3.5 text-accent-primary" strokeWidth={1.6} />
+                <span className="font-mono text-[11px] font-medium text-foreground">
+                  Demo workspace
                 </span>
               </div>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                A sample learner account with lessons and progress already set up
+                Pre-seeded account with courses and mastery telemetry
               </p>
             </div>
             <Button
@@ -124,19 +116,19 @@ function LoginForm() {
               variant="secondary"
               disabled={loading || demoLoading}
               onClick={handleQuickDemoSignIn}
-              className="shrink-0 text-caption h-8 font-medium shadow-sm hover:border-accent-violet/50"
+              className="h-8 shrink-0 text-caption"
             >
               {demoLoading ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/20 border-t-white" />
-                  Entering...
+                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground" />
+                  Signing in
                 </span>
               ) : (
-                "Instant Demo"
+                "Launch demo"
               )}
             </Button>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       <div className="relative my-3 px-6">
@@ -144,8 +136,8 @@ function LoginForm() {
           <div className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs">
-          <span className="bg-surface px-2 text-[10px] font-mono tracking-wide text-muted-foreground">
-            or sign in with email
+          <span className="bg-surface px-2 font-mono text-[11px] text-muted-foreground">
+            or continue with email
           </span>
         </div>
       </div>
@@ -153,8 +145,8 @@ function LoginForm() {
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4 pt-1">
           <div className="space-y-1.5">
-            <label htmlFor="email" className="font-mono text-[11px] tracking-wide text-muted-foreground">
-              Email Address
+            <label htmlFor="email" className="font-mono text-[11px] text-muted-foreground">
+              Email address
             </label>
             <Input
               id="email"
@@ -164,19 +156,14 @@ function LoginForm() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="bg-surface-elevated/70 focus:ring-accent-violet/50"
+              className="bg-surface-elevated/70"
             />
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="password"
-                className="font-mono text-[11px] tracking-wide text-muted-foreground"
-              >
-                Password
-              </label>
-            </div>
+            <label htmlFor="password" className="font-mono text-[11px] text-muted-foreground">
+              Password
+            </label>
             <Input
               id="password"
               type="password"
@@ -185,17 +172,17 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="bg-surface-elevated/70 focus:ring-accent-violet/50"
+              className="bg-surface-elevated/70"
             />
           </div>
 
           <AnimatePresence>
             {error ? (
               <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: -6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.18 }}
+                transition={{ duration: DURATION_FAST, ease: GENTLE_EASE }}
                 role="alert"
                 className="rounded-md border border-status-danger/30 bg-status-danger/10 p-3 text-caption text-status-danger"
               >
@@ -207,35 +194,35 @@ function LoginForm() {
           <Button
             type="submit"
             variant="primary"
-            className="w-full mt-2 font-medium shadow-glow"
+            className="mt-2 w-full"
             disabled={loading || demoLoading}
           >
             {loading ? (
               <span className="inline-flex items-center gap-2">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-background/20 border-t-background" />
                 Signing in...
               </span>
             ) : (
               <>
-                Sign in to Learnova
-                <ArrowRight className="h-4 w-4 ml-1.5" />
+                Sign in
+                <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
               </>
             )}
           </Button>
 
-          <div className="flex items-center justify-center gap-2 pt-1 font-mono text-[11px] text-muted-foreground">
-            <Shield className="h-3 w-3 text-muted-foreground/80" />
-            <span>Protected sign-in for your learning space</span>
+          <div className="flex items-center justify-center gap-1.5 pt-1 font-mono text-[11px] text-muted-foreground">
+            <Shield className="h-3 w-3" strokeWidth={1.6} />
+            <span>Protected workspace session</span>
           </div>
         </CardContent>
       </form>
 
-      <CardFooter className="justify-center border-t border-border pt-4 pb-5">
+      <CardFooter className="justify-center border-t border-border pb-5 pt-4">
         <p className="text-caption text-muted-foreground">
-          Don&apos;t have an account?{" "}
+          No account yet?{" "}
           <Link
             href="/signup"
-            className="text-foreground font-medium underline-offset-4 hover:underline hover:text-accent-blue"
+            className="font-medium text-foreground underline-offset-4 hover:text-accent-primary hover:underline"
           >
             Create an account
           </Link>
@@ -247,7 +234,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background bg-radial-spotlight px-6 py-12">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6 py-12">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-grid-masked"
