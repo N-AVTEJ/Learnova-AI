@@ -631,10 +631,10 @@ export function AnalyticsClient() {
                           <Line
                             type="monotone"
                             dataKey="score"
-                            stroke="var(--accent-violet)"
+                            stroke="var(--accent-primary)"
                             strokeWidth={2.5}
-                            dot={{ r: 4, fill: "var(--accent-blue)", strokeWidth: 0 }}
-                            activeDot={{ r: 6, fill: "var(--accent-violet)" }}
+                            dot={{ r: 4, fill: "var(--accent-secondary)", strokeWidth: 0 }}
+                            activeDot={{ r: 6, fill: "var(--accent-primary)" }}
                             isAnimationActive={animateLine && !prefersReducedMotion}
                             animationDuration={850}
                             animationEasing="ease-out"
@@ -643,9 +643,7 @@ export function AnalyticsClient() {
                         </LineChart>
                       </ResponsiveContainer>
                     ) : (
-                      <div className="h-full w-full rounded-md bg-surface-elevated/40 animate-pulse flex items-center justify-center text-caption text-muted-foreground">
-                        Initializing trend chart...
-                      </div>
+                      <Skeleton className="h-full w-full" />
                     )}
                   </div>
                 </CardContent>
@@ -719,9 +717,7 @@ export function AnalyticsClient() {
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
-                      <div className="h-full w-full rounded-md bg-surface-elevated/40 animate-pulse flex items-center justify-center text-caption text-muted-foreground">
-                        Initializing topic mastery chart...
-                      </div>
+                      <Skeleton className="h-full w-full" />
                     )}
                   </div>
                 </CardContent>
