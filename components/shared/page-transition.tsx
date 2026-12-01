@@ -1,6 +1,20 @@
 "use client";
 
 import * as React from "react";
+import {
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
+import {
+  DURATION_ENTER,
+  GENTLE_EASE,
+  STAGGER_CONTAINER,
+  STAGGER_ITEM,
+  VIEWPORT_ONCE,
+} from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export function PageContent({
@@ -10,7 +24,22 @@ export function PageContent({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={className}>{children}</div>;
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: DURATION_ENTER, ease: GENTLE_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export function ContentGrid({
@@ -20,7 +49,22 @@ export function ContentGrid({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={className}>{children}</div>;
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      variants={STAGGER_CONTAINER}
+      initial="hidden"
+      animate="visible"
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export function ContentGridItem({
@@ -30,7 +74,45 @@ export function ContentGridItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={className}>{children}</div>;
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div variants={STAGGER_ITEM} className={className}>
+      {children}
+    </motion.div>
+  );
+}
+
+export function RevealSection({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.34, delay, ease: GENTLE_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export function AnimatedNumber({
@@ -44,10 +126,40 @@ export function AnimatedNumber({
   prefix?: string;
   className?: string;
 }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const isInView = useInView(ref, { once: true, margin: "0px" });
+  const motionValue = useMotionValue(0);
+  const springValue = useSpring(motionValue, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.6,
+  });
+
+  React.useEffect(() => {
+    if (!isInView) return;
+    if (prefersReducedMotion) {
+      motionValue.jump(value);
+      if (ref.current) {
+        ref.current.textContent = `${prefix}${Math.round(value)}${suffix}`;
+      }
+      return;
+    }
+    motionValue.set(value);
+  }, [isInView, value, prefix, suffix, prefersReducedMotion, motionValue]);
+
+  React.useEffect(() => {
+    return springValue.on("change", (latest) => {
+      if (ref.current) {
+        ref.current.textContent = `${prefix}${Math.round(latest)}${suffix}`;
+      }
+    });
+  }, [springValue, prefix, suffix]);
+
   return (
-    <span className={cn("tabular-nums", className)}>
+    <span ref={ref} className={cn("tabular-nums", className)}>
       {prefix}
-      {Math.round(value)}
+      {prefersReducedMotion ? Math.round(value) : 0}
       {suffix}
     </span>
   );
