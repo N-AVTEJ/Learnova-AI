@@ -519,7 +519,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div
           className={cn(
-            "relative h-[400px] sm:h-[540px] rounded-xl border border-border bg-surface/80 overflow-hidden shadow-surface transition-all",
+            "relative h-[400px] sm:h-[540px] rounded-xl border border-border bg-surface/80 overflow-hidden shadow-surface transition-[width] duration-200",
             selectedNode ? "lg:col-span-8" : "lg:col-span-12"
           )}
         >
@@ -549,8 +549,8 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
             </div>
           ) : visibleNodes.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-violet/10 border border-accent-violet/20">
-                <Network className="h-6 w-6 text-accent-violet" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-primary/10 border border-accent-primary/20">
+                <Network className="h-6 w-6 text-accent-primary" />
               </div>
               <h3 className="text-h3 font-semibold text-foreground">Interactive Knowledge Graph</h3>
               <p className="max-w-md text-caption text-muted-foreground">
@@ -597,10 +597,10 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                 maskColor="rgba(13, 20, 32, 0.78)"
                 nodeColor={(n) => {
                   const status = (n.data as ConceptFlowNode["data"])?.concept?.status;
-                  if (status === "mastered") return "#10B981";
-                  if (status === "improving") return "var(--accent-blue)";
-                  if (status === "weak") return "#EF4444";
-                  return "#64748B";
+                  if (status === "mastered") return "#2EC492";
+                  if (status === "improving") return "#5B9CF6";
+                  if (status === "weak") return "#E5534B";
+                  return "#6B7280";
                 }}
               />
             </ReactFlow>
@@ -655,7 +655,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                       <span className="text-caption text-muted-foreground">
                         Current Mastery
                       </span>
-                      <span className="text-h2 font-bold text-foreground tabular-nums">
+                      <span className="text-h2 font-semibold text-foreground tabular-nums">
                         {selectedNode.mastery_score !== null
                           ? `${Math.round(selectedNode.mastery_score)}%`
                           : "Not assessed"}
