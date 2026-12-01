@@ -47,7 +47,7 @@ import {
   ContentGrid,
   ContentGridItem,
 } from "@/components/shared/page-transition";
-import { SNAPPY_SPRING } from "@/lib/motion";
+import { GENTLE_EASE, SNAPPY_SPRING } from "@/lib/motion";
 import {
   MasteryTransitionCard,
   STATUS_STYLE,
@@ -458,7 +458,7 @@ export function AssessmentsClient({
                     <Zap className="h-4 w-4 text-accent-primary" strokeWidth={1.6} />
                     Total XP Earned
                   </div>
-                  <p className="mt-1 text-h1 font-bold text-foreground">
+                  <p className="mt-1 text-h1 font-semibold text-foreground">
                     +<XpTweenCounter value={sessionSummary.total_xp} fromZero /> XP
                   </p>
                 </motion.div>
@@ -466,14 +466,14 @@ export function AssessmentsClient({
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.08 }}
+                  transition={{ duration: 0.3, delay: 0.08, ease: GENTLE_EASE }}
                   className="rounded-lg border border-border bg-surface-elevated p-4"
                 >
                   <div className="flex items-center gap-2 text-caption text-muted-foreground">
                     <Flame className="h-4 w-4 text-accent-blue" />
                     Best Streak
                   </div>
-                  <p className="mt-1 text-h1 font-bold text-foreground tabular-nums">
+                  <p className="mt-1 text-h1 font-semibold text-foreground tabular-nums">
                     {sessionSummary.best_streak}
                   </p>
                 </motion.div>
@@ -481,14 +481,14 @@ export function AssessmentsClient({
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.16 }}
+                  transition={{ duration: 0.3, delay: 0.16, ease: GENTLE_EASE }}
                   className="rounded-lg border border-border bg-surface-elevated p-4"
                 >
                   <div className="flex items-center gap-2 text-caption text-muted-foreground">
                     <TrendingUp className="h-4 w-4 text-emerald-400" />
                     Concepts Leveled
                   </div>
-                  <p className="mt-1 text-h1 font-bold text-foreground tabular-nums">
+                  <p className="mt-1 text-h1 font-semibold text-foreground tabular-nums">
                     {sessionSummary.concepts_leveled_up.length} / {sessionSummary.concepts_assessed.length}
                   </p>
                 </motion.div>
@@ -497,9 +497,9 @@ export function AssessmentsClient({
               {/* Animated Highlight Reveal */}
               {highlight ? (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  initial={{ opacity: 0, scale: 0.96, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: 0.22, ease: "easeOut" }}
+                  transition={{ duration: 0.35, delay: 0.22, ease: GENTLE_EASE }}
                   className="space-y-2"
                 >
                   <div className="flex items-center gap-2 font-mono text-caption font-medium text-accent-primary">
@@ -642,8 +642,8 @@ export function AssessmentsClient({
                       initial={{ opacity: 0, y: 6, scale: 0.9 }}
                       animate={{ opacity: 1, y: -18, scale: 1 }}
                       exit={{ opacity: 0, y: -28 }}
-                      transition={{ duration: 0.55, ease: "easeOut" }}
-                      className="pointer-events-none absolute -top-1 right-2 rounded-md bg-accent-primary px-2 py-0.5 font-mono text-[10px] font-bold text-[#071510]"
+                      transition={{ duration: 0.45, ease: GENTLE_EASE }}
+                      className="pointer-events-none absolute -top-1 right-2 rounded-md bg-accent-primary px-2 py-0.5 font-mono text-[10px] font-semibold text-[#071510]"
                     >
                       +{lastFeedback.xp_awarded} XP
                     </motion.span>
@@ -656,19 +656,18 @@ export function AssessmentsClient({
                 animate={
                   prefersReducedMotion
                     ? undefined
-                    : { scale: session.streak >= 2 ? [1, 1.06, 1] : 1 }
+                    : { scale: session.streak >= 2 ? [1, 1.04, 1] : 1 }
                 }
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.3 }}
+                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.28, ease: GENTLE_EASE }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-caption font-semibold transition-all duration-300",
+                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-caption font-semibold transition-colors duration-200",
                   streakTier
                 )}
               >
                 <Flame
                   className={cn(
-                    "h-3.5 w-3.5 transition-transform",
-                    session.streak >= 3 && !prefersReducedMotion && "animate-pulse text-accent-violet",
-                    session.streak >= 3 && prefersReducedMotion && "text-accent-violet"
+                    "h-3.5 w-3.5 transition-colors",
+                    session.streak >= 3 && "text-accent-primary"
                   )}
                 />
                 <span className="font-mono tabular-nums">Streak {session.streak}</span>
@@ -718,25 +717,24 @@ export function AssessmentsClient({
                   : { opacity: 1, y: 0, x: 0 }
               }
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: "easeOut" }}
+              transition={{ duration: 0.28, ease: GENTLE_EASE }}
             >
               <Card
                 variant="glass"
                 className={cn(
-                  "relative overflow-hidden transition-all duration-300",
-                  lastFeedback?.correct &&
-                    "border-accent-violet/70 shadow-[0_0_32px_-6px_rgba(124,58,237,0.55)]"
+                  "relative overflow-hidden transition-colors duration-200",
+                  lastFeedback?.correct && "border-accent-primary/60"
                 )}
               >
-                {/* Violet/Blue Celebration Burst on Correct Answer */}
+                {/* Signal Emerald Feedback Flash on Correct Answer */}
                 <AnimatePresence>
                   {lastFeedback?.correct ? (
                     <motion.div
-                      initial={{ opacity: 0.7, scale: 0.75 }}
-                      animate={{ opacity: 0, scale: 1.5 }}
+                      initial={{ opacity: 0.6 }}
+                      animate={{ opacity: 0 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.65, ease: "easeOut" }}
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-br from-accent-violet/25 via-accent-blue/20 to-transparent"
+                      transition={{ duration: 0.5, ease: GENTLE_EASE }}
+                      className="pointer-events-none absolute inset-0 bg-accent-primary/[0.06]"
                     />
                   ) : null}
                 </AnimatePresence>
@@ -1078,7 +1076,7 @@ export function AssessmentsClient({
                             }
                             title={`Start adaptive diagnostic for ${concept.title}`}
                             className={cn(
-                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-transform hover:scale-[1.03] disabled:opacity-50",
+                              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors active:scale-[0.98] disabled:opacity-50",
                               style.pill
                             )}
                           >
