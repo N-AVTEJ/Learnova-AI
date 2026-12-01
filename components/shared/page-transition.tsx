@@ -25,15 +25,15 @@ export function PageContent({
 }) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: DURATION_ENTER, ease: GENTLE_EASE }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : { duration: DURATION_ENTER, ease: GENTLE_EASE }
+      }
       className={className}
     >
       {children}
@@ -50,14 +50,10 @@ export function ContentGrid({
 }) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
       variants={STAGGER_CONTAINER}
-      initial="hidden"
+      initial={prefersReducedMotion ? false : "hidden"}
       animate="visible"
       className={className}
     >
@@ -75,12 +71,11 @@ export function ContentGridItem({
 }) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
-    <motion.div variants={STAGGER_ITEM} className={className}>
+    <motion.div
+      variants={prefersReducedMotion ? undefined : STAGGER_ITEM}
+      className={className}
+    >
       {children}
     </motion.div>
   );
@@ -97,17 +92,17 @@ export function RevealSection({
 }) {
   const prefersReducedMotion = useReducedMotion();
 
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+      initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
       animate={prefersReducedMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.34, delay, ease: GENTLE_EASE }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : { duration: 0.34, delay, ease: GENTLE_EASE }
+      }
       className={className}
     >
       {children}
