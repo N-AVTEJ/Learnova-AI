@@ -8,7 +8,7 @@ export default async function KnowledgeGraphPage() {
   const userKey = auth?.userId ?? userEmail ?? "anon";
 
   return (
-    <div className="min-h-screen bg-background bg-radial-spotlight">
+    <div className="min-h-screen bg-background">
       <Navbar userEmail={userEmail} />
       <KnowledgeGraphClient userKey={userKey} />
     </div>
