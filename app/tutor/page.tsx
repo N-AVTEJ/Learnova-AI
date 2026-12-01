@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Navbar } from "@/components/shared/navbar";
 import { TutorClient } from "@/components/tutor/tutor-client";
-import { getServerAuth, SERVER_API_BASE_URL } from "@/lib/auth-server";
+import { getServerApiBaseUrl, getServerAuth } from "@/lib/auth-server";
 
 export default async function TutorPage({
   searchParams,
@@ -14,7 +14,7 @@ export default async function TutorPage({
 
   if (auth) {
     try {
-      const res = await fetch(`${SERVER_API_BASE_URL}/api/knowledge-graph`, {
+      const res = await fetch(`${getServerApiBaseUrl()}/api/knowledge-graph`, {
         headers: {
           Authorization: `Bearer ${auth.token}`,
         },

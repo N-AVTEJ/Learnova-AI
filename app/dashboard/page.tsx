@@ -7,7 +7,7 @@ import {
   type RecommendedLessonItem,
   type WeeklyActivityPoint,
 } from "@/components/dashboard/dashboard-client";
-import { getServerAuth, SERVER_API_BASE_URL } from "@/lib/auth-server";
+import { getServerApiBaseUrl, getServerAuth } from "@/lib/auth-server";
 
 interface ApiDashboardResponse {
   user_email: string;
@@ -64,7 +64,7 @@ export default async function DashboardPage() {
 
   if (auth) {
     try {
-      const res = await fetch(`${SERVER_API_BASE_URL}/api/dashboard`, {
+      const res = await fetch(`${getServerApiBaseUrl()}/api/dashboard`, {
         headers: {
           Authorization: `Bearer ${auth.token}`,
         },

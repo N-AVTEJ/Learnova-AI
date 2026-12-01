@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME } from "@/lib/jwt";
-import { SERVER_API_BASE_URL } from "@/lib/auth-server";
+import {
+  BackendUrlNotConfiguredError,
+  getServerApiBaseUrl,
+} from "@/lib/auth-server";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const res = await fetch(`${SERVER_API_BASE_URL}/api/auth/login`, {
+    const res = await fetch(`${getServerApiBaseUrl()}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -30,8 +33,18 @@ export async function POST(request: Request) {
     return response;
   } catch (err) {
     return NextResponse.json(
-      { detail: err instanceof Error ? err.message : "Login failed" },
-      { status: 500 }
+      {
+        detail:
+          err instanceof Error
+            ? err.message
+            : "Unable to connect to the Learnova API.",
+      },
+      {
+        status:
+          err instanceof BackendUrlNotConfiguredError
+            ? 503
+            : 502,
+      }
     );
   }
 }

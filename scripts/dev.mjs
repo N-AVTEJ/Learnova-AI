@@ -50,6 +50,21 @@ async function checkApi() {
   }
 }
 
+function isApiResponding(result) {
+  if (!result) return false;
+  if (result.status === 200) return true;
+
+  if (result.status === 503) {
+    try {
+      return JSON.parse(result.body).status === "degraded";
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 async function waitForApi(child) {
   const deadline = Date.now() + 45000;
   let lastStatus = null;
@@ -62,7 +77,14 @@ async function waitForApi(child) {
     }
 
     const result = await checkApi();
-    if (result?.status === 200) return;
+    if (isApiResponding(result)) {
+      if (result.status !== 200) {
+        console.warn(
+          "The Learnova API is running, but its health check is degraded. Check the backend database configuration."
+        );
+      }
+      return;
+    }
     if (result) lastStatus = result.status;
     await new Promise((resolveWait) => setTimeout(resolveWait, 400));
   }
@@ -77,8 +99,13 @@ async function waitForApi(child) {
 
 async function startBackend() {
   const existing = await checkApi();
-  if (existing?.status === 200) {
+  if (isApiResponding(existing)) {
     console.log(`Using the running Learnova API at ${backendOrigin}`);
+    if (existing.status !== 200) {
+      console.warn(
+        "The Learnova API is running, but its health check is degraded. Check the backend database configuration."
+      );
+    }
     return null;
   }
 
