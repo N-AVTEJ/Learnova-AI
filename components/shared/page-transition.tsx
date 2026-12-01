@@ -13,7 +13,6 @@ import {
   GENTLE_EASE,
   STAGGER_CONTAINER,
   STAGGER_ITEM,
-  VIEWPORT_ONCE,
 } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -104,9 +103,10 @@ export function RevealSection({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+      animate={prefersReducedMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={VIEWPORT_ONCE}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.34, delay, ease: GENTLE_EASE }}
       className={className}
     >
