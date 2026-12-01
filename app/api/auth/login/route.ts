@@ -32,12 +32,16 @@ export async function POST(request: Request) {
     });
     return response;
   } catch (err) {
+    const backendUnavailable =
+      err instanceof TypeError && err.message.toLowerCase().includes("fetch");
     return NextResponse.json(
       {
         detail:
-          err instanceof Error
-            ? err.message
-            : "Unable to connect to the Learnova API.",
+          backendUnavailable
+            ? "Unable to reach the Learnova API. Check that the backend is running and that API_URL points to its public address in your frontend hosting settings."
+            : err instanceof Error
+              ? err.message
+              : "Unable to sign in. Please try again.",
       },
       {
         status:
