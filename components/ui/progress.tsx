@@ -19,7 +19,6 @@ export function ProgressBar({
   showLabel = false,
 }: ProgressBarProps) {
   const prefersReducedMotion = useReducedMotion();
-
   const clamped = Math.min(100, Math.max(0, (value / max) * 100));
 
   return (
@@ -27,7 +26,7 @@ export function ProgressBar({
       {showLabel ? (
         <div className="flex items-center justify-between text-caption text-muted-foreground">
           <span>Progress</span>
-          <span className="font-mono text-foreground font-medium tabular-nums">
+          <span className="font-mono font-medium text-foreground tabular-nums">
             {Math.round(clamped)}%
           </span>
         </div>
@@ -37,23 +36,18 @@ export function ProgressBar({
         aria-valuenow={Math.round(clamped)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="relative h-2 w-full overflow-hidden rounded-full bg-surface-elevated border border-border"
+        className="relative h-1.5 w-full overflow-hidden rounded-full border border-border bg-surface-elevated"
       >
         <motion.div
-          initial={false}
-          animate={{ width: `${clamped}%` }}
+          initial={prefersReducedMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: clamped / 100 }}
           transition={
             prefersReducedMotion
               ? { duration: 0 }
               : { duration: 0.55, ease: GENTLE_EASE }
           }
-          className="relative h-full rounded-full bg-brand-gradient shadow-[0_0_10px_rgba(156,141,240,0.28)]"
-        >
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 right-0 w-2 rounded-full bg-white/40 blur-[1px]"
-          />
-        </motion.div>
+          className="h-full w-full origin-left rounded-full bg-accent-primary"
+        />
       </div>
     </div>
   );
@@ -70,7 +64,7 @@ export interface ProgressRingProps {
 export function ProgressRing({
   value,
   size = 80,
-  strokeWidth = 6,
+  strokeWidth = 5,
   className,
   label,
 }: ProgressRingProps) {
@@ -80,7 +74,6 @@ export function ProgressRing({
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
-  const gradientId = React.useId();
 
   return (
     <div
@@ -88,18 +81,12 @@ export function ProgressRing({
       style={{ width: size, height: size }}
     >
       <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--accent-violet)" />
-            <stop offset="100%" stopColor="var(--accent-blue)" />
-          </linearGradient>
-        </defs>
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke="rgba(255, 255, 255, 0.08)"
+          stroke="rgba(236, 239, 244, 0.08)"
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -107,11 +94,11 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke={`url(#${gradientId})`}
+          stroke="var(--accent-primary)"
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={false}
+          initial={prefersReducedMotion ? false : { strokeDashoffset: circumference }}
           animate={{ strokeDashoffset: offset }}
           transition={
             prefersReducedMotion
@@ -125,7 +112,7 @@ export function ProgressRing({
           {Math.round(clamped)}%
         </span>
         {label ? (
-          <span className="text-[10px] leading-none text-muted-foreground mt-0.5">
+          <span className="mt-0.5 text-[10px] leading-none text-muted-foreground">
             {label}
           </span>
         ) : null}
