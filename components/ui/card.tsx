@@ -30,7 +30,8 @@ export interface CardProps
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant, interactive = false, spotlight: _spotlight, children, ...props }, ref) => {
+  ({ className, variant, interactive = false, spotlight, children, ...props }, ref) => {
+    void spotlight;
     const prefersReducedMotion = useReducedMotion();
     const enableLift = interactive && !prefersReducedMotion;
 
