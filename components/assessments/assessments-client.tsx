@@ -20,7 +20,6 @@ import {
   Lightbulb,
   Loader2,
   Play,
-  Sparkles,
   TrendingUp,
   Zap,
 } from "lucide-react";
@@ -216,13 +215,13 @@ function DifficultyMeter({ level }: { level: number }) {
             className={cn(
               "h-2 w-4 rounded-full transition-colors",
               step <= level
-                ? "bg-gradient-to-r from-accent-violet to-accent-blue"
+                ? "bg-accent-primary"
                 : "bg-border-strong"
             )}
           />
         ))}
       </div>
-      <span className="text-caption font-medium text-purple-200">
+      <span className="font-mono text-caption font-medium text-accent-primary">
         L{level} · {labels[level - 1] || "Core"}
       </span>
     </div>
@@ -453,10 +452,10 @@ export function AssessmentsClient({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3 }}
-                  className="rounded-lg border border-accent-violet/40 bg-accent-violet/10 p-4"
+                  className="rounded-lg border border-accent-primary/35 bg-accent-primary/10 p-4"
                 >
-                  <div className="flex items-center gap-2 text-caption text-purple-200">
-                    <Zap className="h-4 w-4 text-accent-violet" />
+                  <div className="flex items-center gap-2 text-caption text-accent-primary">
+                    <Zap className="h-4 w-4 text-accent-primary" strokeWidth={1.6} />
                     Total XP Earned
                   </div>
                   <p className="mt-1 text-h1 font-bold text-foreground">
@@ -503,9 +502,9 @@ export function AssessmentsClient({
                   transition={{ duration: 0.45, delay: 0.22, ease: "easeOut" }}
                   className="space-y-2"
                 >
-                  <div className="flex items-center gap-2 text-caption font-semibold text-purple-200">
-                    <Sparkles className="h-4 w-4 text-accent-violet" />
-                    Session Highlight — Top Growth Concept
+                  <div className="flex items-center gap-2 font-mono text-caption font-medium text-accent-primary">
+                    <TrendingUp className="h-4 w-4 text-accent-primary" strokeWidth={1.6} />
+                    Session highlight — Top growth concept
                   </div>
                   {highlight.leveled_up ? (
                     <MasteryTransitionCard
@@ -609,11 +608,11 @@ export function AssessmentsClient({
   if (session && currentQuestion) {
     const streakTier =
       session.streak >= 3
-        ? "border-accent-violet bg-gradient-to-r from-accent-violet/25 to-accent-blue/20 shadow-[0_0_26px_-2px_rgba(124,58,237,0.65)] text-purple-100"
+        ? "border-accent-primary/60 bg-accent-primary/15 text-accent-primary"
         : session.streak === 2
-        ? "border-accent-violet/70 bg-accent-violet/15 shadow-[0_0_18px_-4px_rgba(124,58,237,0.45)] text-purple-200"
+        ? "border-accent-primary/40 bg-accent-primary/10 text-accent-primary"
         : session.streak === 1
-        ? "border-accent-blue/55 bg-accent-blue/10 text-blue-200"
+        ? "border-accent-secondary/45 bg-accent-secondary/10 text-accent-secondary"
         : "border-border bg-surface-elevated text-muted-foreground";
 
     const conceptProgressPct =
@@ -631,8 +630,8 @@ export function AssessmentsClient({
 
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Live XP Counter */}
-              <div className="relative inline-flex items-center gap-2 rounded-full border border-accent-violet/45 bg-accent-violet/15 px-3.5 py-1.5 font-mono text-caption font-semibold text-purple-100">
-                <Zap className="h-3.5 w-3.5 text-accent-violet" />
+              <div className="relative inline-flex items-center gap-2 rounded-md border border-accent-primary/35 bg-accent-primary/10 px-3 py-1.5 font-mono text-caption font-semibold text-foreground">
+                <Zap className="h-3.5 w-3.5 text-accent-primary" strokeWidth={1.6} />
                 <span>
                   <XpTweenCounter value={session.xp_earned} /> XP
                 </span>
@@ -640,11 +639,11 @@ export function AssessmentsClient({
                   {lastFeedback?.correct && lastFeedback.xp_awarded > 0 ? (
                     <motion.span
                       key={lastFeedback.question_id}
-                      initial={{ opacity: 0, y: 6, scale: 0.8 }}
+                      initial={{ opacity: 0, y: 6, scale: 0.9 }}
                       animate={{ opacity: 1, y: -18, scale: 1 }}
                       exit={{ opacity: 0, y: -28 }}
-                      transition={{ duration: 0.65, ease: "easeOut" }}
-                      className="pointer-events-none absolute -top-1 right-2 rounded-full bg-brand-gradient px-2 py-0.5 text-[10px] font-bold text-white shadow-glow"
+                      transition={{ duration: 0.55, ease: "easeOut" }}
+                      className="pointer-events-none absolute -top-1 right-2 rounded-md bg-accent-primary px-2 py-0.5 font-mono text-[10px] font-bold text-[#071510]"
                     >
                       +{lastFeedback.xp_awarded} XP
                     </motion.span>
@@ -744,7 +743,7 @@ export function AssessmentsClient({
 
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-caption font-medium text-purple-300">
+                    <span className="font-mono text-caption font-medium text-accent-primary">
                       Difficulty {currentQuestion.difficulty}/5
                     </span>
                     <Badge variant="outline">
@@ -800,8 +799,8 @@ export function AssessmentsClient({
                                 ? "border-amber-400/60 bg-amber-500/10 text-amber-100"
                                 : "border-border bg-surface-elevated/60 text-muted-foreground opacity-70"
                               : isSelected
-                              ? "border-accent-violet bg-accent-violet/20 text-foreground shadow-glow"
-                              : "border-border-strong bg-surface-elevated text-muted-foreground hover:border-accent-violet/50 hover:text-foreground"
+                              ? "border-accent-primary bg-accent-primary/15 text-foreground"
+                              : "border-border-strong bg-surface-elevated text-muted-foreground hover:border-border-strong hover:text-foreground"
                           )}
                         >
                           {option}
@@ -819,18 +818,18 @@ export function AssessmentsClient({
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.22 }}
                         className={cn(
-                          "rounded-lg border p-4 space-y-2",
+                          "space-y-2 rounded-lg border p-4",
                           lastFeedback.correct
-                            ? "border-accent-violet/50 bg-gradient-to-r from-accent-violet/15 to-accent-blue/15 text-purple-100"
+                            ? "border-accent-primary/40 bg-accent-primary/10 text-foreground"
                             : "border-amber-400/40 bg-amber-500/10 text-amber-100"
                         )}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 font-semibold text-body">
+                          <div className="flex items-center gap-2 text-body font-semibold">
                             {lastFeedback.correct ? (
                               <>
-                                <CheckCircle2 className="h-4 w-4 text-accent-blue" />
-                                <span>Spot on! +{lastFeedback.xp_awarded} XP</span>
+                                <CheckCircle2 className="h-4 w-4 text-accent-primary" strokeWidth={1.6} />
+                                <span>Correct · +{lastFeedback.xp_awarded} XP</span>
                               </>
                             ) : (
                               <>
@@ -921,11 +920,11 @@ export function AssessmentsClient({
           >
             <DialogContent>
               <DialogHeader>
-                <div className="flex items-center gap-2 text-caption font-semibold text-purple-200">
-                  <Sparkles className="h-4 w-4 text-accent-violet" />
-                  Milestone Unlocked
+                <div className="flex items-center gap-2 font-mono text-caption font-medium text-accent-primary">
+                  <Award className="h-4 w-4 text-accent-primary" strokeWidth={1.6} />
+                  Mastery tier updated
                 </div>
-                <DialogTitle>Concept Mastery Leveled Up!</DialogTitle>
+                <DialogTitle>Concept mastery leveled up</DialogTitle>
                 <DialogDescription>
                   Your adaptive performance pushed this concept into a higher mastery tier.
                 </DialogDescription>
