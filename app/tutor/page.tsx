@@ -35,7 +35,7 @@ export default async function TutorPage({
   }
 
   return (
-    <div className="min-h-screen bg-background bg-radial-spotlight">
+    <div className="min-h-screen bg-background">
       <Navbar userEmail={userEmail} />
       <TutorClient
         initialTopic={searchParams.topic || ""}
