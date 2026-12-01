@@ -14,7 +14,6 @@ import {
   ClipboardCheck,
   Network,
   BarChart3,
-  BookOpenCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { GENTLE_EASE, SNAPPY_SPRING } from "@/lib/motion";
@@ -28,7 +27,7 @@ const AUTH_LINKS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/knowledge-graph", label: "Learning Twin", icon: Network },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/tutor", label: "AI Tutor", icon: Bot },
+  { href: "/tutor", label: "Tutor", icon: Bot },
   { href: "/assessments", label: "Assessments", icon: ClipboardCheck },
 ];
 
@@ -46,33 +45,42 @@ export function Navbar({ userEmail }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-2xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+          className="group flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
         >
           <motion.div
             aria-hidden="true"
-            tabIndex={-1}
-            whileHover={
-              prefersReducedMotion ? undefined : { rotate: 8, scale: 1.06 }
-            }
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
             transition={SNAPPY_SPRING}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient shadow-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-border-strong bg-surface-elevated"
           >
-            <BookOpenCheck className="h-[18px] w-[18px] text-white" />
+            <svg
+              viewBox="0 0 20 20"
+              className="h-4 w-4 text-accent-primary"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="5" cy="10" r="2" />
+              <circle cx="15" cy="5.5" r="2" />
+              <circle cx="15" cy="14.5" r="2" />
+              <path d="M6.8 9.1L13.2 6.4M6.8 10.9L13.2 13.6" />
+            </svg>
           </motion.div>
-          <span className="text-h3 tracking-tight text-foreground">
-            Learnova <span className="text-accent-violet">AI</span>
+          <span className="text-[15px] font-semibold tracking-tight text-foreground">
+            Learnova
           </span>
         </Link>
 
         {/* Desktop nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden xl:flex items-center gap-1 lg:gap-1.5"
+          className="hidden xl:flex items-center gap-1"
         >
           {AUTH_LINKS.map((item) => {
             const Icon = item.icon;
@@ -82,7 +90,7 @@ export function Navbar({ userEmail }: NavbarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative isolate inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption lg:px-3 lg:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative isolate inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
@@ -94,14 +102,15 @@ export function Navbar({ userEmail }: NavbarProps) {
                     transition={
                       prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
                     }
-                    className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface-elevated shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                    className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface-elevated"
                   />
                 ) : null}
                 <Icon
                   className={cn(
-                    "h-4 w-4 shrink-0 transition-colors",
-                    active ? "text-purple-300" : "text-current"
+                    "h-3.5 w-3.5 shrink-0 transition-colors",
+                    active ? "text-accent-primary" : "text-current"
                   )}
+                  strokeWidth={1.6}
                 />
                 {item.label}
               </Link>
@@ -113,9 +122,9 @@ export function Navbar({ userEmail }: NavbarProps) {
               window.dispatchEvent(new CustomEvent("learnova:open-command-palette"))
             }
             aria-label="Open command palette"
-            className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated/70 px-2.5 py-1 text-caption text-muted-foreground transition-all hover:border-border-strong hover:text-foreground hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+            className="ml-2 inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1 text-caption text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
           >
-            <Search className="h-3.5 w-3.5" />
+            <Search className="h-3.5 w-3.5" strokeWidth={1.6} />
             <kbd className="font-mono text-[11px] tracking-tight">⌘K</kbd>
           </button>
           {userEmail ? (
@@ -123,9 +132,9 @@ export function Navbar({ userEmail }: NavbarProps) {
               variant="ghost"
               size="sm"
               onClick={handleSignOut}
-              className="ml-1 lg:ml-2"
+              className="ml-1"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
               Sign out
             </Button>
           ) : (
@@ -133,15 +142,15 @@ export function Navbar({ userEmail }: NavbarProps) {
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/login">Sign in</Link>
               </Button>
-              <Button variant="primary" size="sm" asChild className="shadow-glow">
-                <Link href="/signup">Get Started</Link>
+              <Button variant="primary" size="sm" asChild>
+                <Link href="/signup">Get started</Link>
               </Button>
             </div>
           )}
         </nav>
 
         {/* Mobile menu toggle */}
-        <div className="flex xl:hidden items-center gap-2">
+        <div className="flex xl:hidden items-center gap-1.5">
           <Button
             variant="ghost"
             size="icon"
@@ -150,7 +159,7 @@ export function Navbar({ userEmail }: NavbarProps) {
               window.dispatchEvent(new CustomEvent("learnova:open-command-palette"))
             }
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-4 w-4" strokeWidth={1.6} />
           </Button>
           <Button
             variant="ghost"
@@ -159,7 +168,11 @@ export function Navbar({ userEmail }: NavbarProps) {
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.6} />
+            ) : (
+              <Menu className="h-4 w-4" strokeWidth={1.6} />
+            )}
           </Button>
         </div>
       </div>
@@ -179,10 +192,10 @@ export function Navbar({ userEmail }: NavbarProps) {
                 ? { opacity: 0 }
                 : { opacity: 0, height: 0 }
             }
-            transition={{ duration: 0.22, ease: GENTLE_EASE }}
-            className="overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl xl:hidden"
+            transition={{ duration: 0.2, ease: GENTLE_EASE }}
+            className="overflow-hidden border-t border-border bg-background/95 backdrop-blur-md xl:hidden"
           >
-            <div className="flex flex-col gap-1.5 px-4 py-3">
+            <div className="flex flex-col gap-1 px-4 py-3">
               {AUTH_LINKS.map((item) => {
                 const Icon = item.icon;
                 const active = pathname === item.href;
@@ -192,13 +205,16 @@ export function Navbar({ userEmail }: NavbarProps) {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-2 rounded-md px-3 py-2 text-body transition-colors",
+                      "flex items-center gap-2.5 rounded-md px-3 py-2 text-body transition-colors",
                       active
-                        ? "bg-surface-elevated text-foreground border border-border-strong"
-                        : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+                        ? "border border-border-strong bg-surface-elevated text-foreground"
+                        : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
                     )}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon
+                      className={cn("h-4 w-4", active && "text-accent-primary")}
+                      strokeWidth={1.6}
+                    />
                     {item.label}
                   </Link>
                 );
@@ -210,16 +226,26 @@ export function Navbar({ userEmail }: NavbarProps) {
                   onClick={handleSignOut}
                   className="mt-1 justify-start"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-4 w-4" strokeWidth={1.6} />
                   Sign out
                 </Button>
               ) : (
-                <div className="mt-2 flex flex-col gap-2 pt-2 border-t border-border">
-                  <Button variant="ghost" size="sm" asChild onClick={() => setMobileOpen(false)}>
+                <div className="mt-2 flex flex-col gap-2 border-t border-border pt-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    asChild
+                    onClick={() => setMobileOpen(false)}
+                  >
                     <Link href="/login">Sign in</Link>
                   </Button>
-                  <Button variant="primary" size="sm" asChild onClick={() => setMobileOpen(false)}>
-                    <Link href="/signup">Get Started</Link>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    asChild
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Link href="/signup">Get started</Link>
                   </Button>
                 </div>
               )}
