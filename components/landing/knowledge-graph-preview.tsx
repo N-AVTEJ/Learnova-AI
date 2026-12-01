@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui";
-import { SNAPPY_SPRING } from "@/lib/motion";
+import { DRAW_EASE, DURATION_FAST, GENTLE_EASE, SNAPPY_SPRING } from "@/lib/motion";
 
 interface GraphNode {
   id: string;
@@ -109,129 +110,135 @@ export function KnowledgeGraphPreview() {
   }
 
   return (
-    <div className="glass-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
+    <div className="instrument-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          </span>
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-accent-primary" />
           <span className="font-mono text-caption font-medium text-foreground">
-            Your learning map
+            prerequisite_graph.svg
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {hasSimulation ? (
-            <button
-              type="button"
-              onClick={() => setSimulatedBoosts({})}
-              className="rounded-md border border-border-strong bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Reset
-            </button>
-          ) : null}
+          <AnimatePresence>
+            {hasSimulation ? (
+              <motion.button
+                key="reset-btn"
+                type="button"
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.92 }}
+                transition={{ duration: DURATION_FAST }}
+                onClick={() => setSimulatedBoosts({})}
+                className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset
+              </motion.button>
+            ) : null}
+          </AnimatePresence>
           <Badge variant="success">Mastered</Badge>
-          <Badge variant="accent">Active</Badge>
+          <Badge variant="accent" className="border-accent-secondary/30 bg-accent-secondary/10 text-accent-secondary">
+            Active
+          </Badge>
           <Badge variant="outline">Locked</Badge>
         </div>
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-lg border border-border bg-surface/90">
+      <div className="relative w-full overflow-hidden rounded-lg border border-border bg-background/90">
         <svg
           viewBox="0 0 760 300"
           className="h-auto w-full"
           role="img"
-          aria-label="Interactive knowledge graph preview"
+          aria-label="Interactive prerequisite knowledge graph preview"
         >
           <defs>
-            <linearGradient id="edgeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="var(--accent-violet)" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="var(--accent-blue)" stopOpacity="0.9" />
-            </linearGradient>
-            <filter id="nodeGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
+            <pattern id="kg-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path
+                d="M 32 0 L 0 0 0 32"
+                fill="none"
+                stroke="rgba(236,239,244,0.035)"
+                strokeWidth="1"
+              />
+            </pattern>
           </defs>
-
-          {/* Subtle architectural grid */}
-          <pattern id="kg-grid" width="38" height="38" patternUnits="userSpaceOnUse">
-            <path
-              d="M 38 0 L 0 0 0 38"
-              fill="none"
-              stroke="rgba(255,255,255,0.035)"
-              strokeWidth="1"
-            />
-          </pattern>
           <rect width="760" height="300" fill="url(#kg-grid)" />
 
-          {/* Edges draw in once after the nodes settle. */}
+          {/* Prerequisite edges */}
           {EDGES.map(([fromId, toId], idx) => {
             const from = getNode(fromId);
             const to = getNode(toId);
             const pathD = `M ${from.x} ${from.y} L ${to.x} ${to.y}`;
             const isConnected =
               hoveredId === null || hoveredId === fromId || hoveredId === toId;
+            const fromNode = nodesWithState.find((n) => n.id === fromId);
+            const edgeColor =
+              fromNode?.status === "mastered"
+                ? "var(--accent-primary)"
+                : "var(--accent-secondary)";
 
             return (
               <g
                 key={`${fromId}-${toId}`}
-                style={{ opacity: isConnected ? 1 : 0.28, transition: "opacity 180ms ease" }}
+                style={{ opacity: isConnected ? 1 : 0.22, transition: "opacity 160ms ease" }}
               >
                 <line
                   x1={from.x}
                   y1={from.y}
                   x2={to.x}
                   y2={to.y}
-                  stroke="rgba(255,255,255,0.09)"
-                  strokeWidth="2"
+                  stroke="rgba(236,239,244,0.07)"
+                  strokeWidth="1.5"
                 />
                 {mounted ? (
-                  <>
-                    <motion.path
-                      d={pathD}
-                      fill="none"
-                      stroke="url(#edgeGradient)"
-                      strokeWidth="2.25"
-                      strokeLinecap="round"
-                      initial={
-                        prefersReducedMotion
-                          ? { pathLength: 1, opacity: 0.9 }
-                          : { pathLength: 0, opacity: 0 }
-                      }
-                      animate={{ pathLength: 1, opacity: 0.9 }}
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : {
-                              pathLength: {
-                                duration: 0.42,
-                                ease: "easeOut",
-                                delay: 0.52 + idx * 0.08,
-                              },
-                              opacity: {
-                                duration: 0.2,
-                                delay: 0.52 + idx * 0.08,
-                              },
-                            }
-                      }
-                    />
-                  </>
+                  <motion.path
+                    d={pathD}
+                    fill="none"
+                    stroke={edgeColor}
+                    strokeOpacity={0.75}
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    initial={
+                      prefersReducedMotion
+                        ? { pathLength: 1, opacity: 0.75 }
+                        : { pathLength: 0, opacity: 0 }
+                    }
+                    animate={{ pathLength: 1, opacity: 0.75 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                            pathLength: {
+                              duration: 0.45,
+                              ease: DRAW_EASE,
+                              delay: 0.3 + idx * 0.07,
+                            },
+                            opacity: {
+                              duration: 0.2,
+                              delay: 0.3 + idx * 0.07,
+                            },
+                          }
+                    }
+                  />
                 ) : null}
               </g>
             );
           })}
 
-          {/* Nodes stagger in once on mount */}
+          {/* Concept nodes */}
           {nodesWithState.map((node, idx) => {
-            const strokeColor =
+            const ringColor =
               node.status === "mastered"
-                ? "#10B981"
+                ? "#2EC492"
                 : node.status === "active"
-                ? "var(--accent-blue)"
-                : "rgba(255,255,255,0.25)";
+                ? "#5B9CF6"
+                : "rgba(236,239,244,0.22)";
             const isHovered = hoveredId === node.id;
             const isSelected = selectedId === node.id;
             const isDimmed = hoveredId !== null && hoveredId !== node.id;
+
+            const ringRadius = 33;
+            const ringCirc = 2 * Math.PI * ringRadius;
+            const ringOffset = ringCirc - (node.mastery / 100) * ringCirc;
 
             return (
               <motion.g
@@ -252,10 +259,10 @@ export function KnowledgeGraphPreview() {
                 onMouseLeave={() => setHoveredId(null)}
                 onFocus={() => setHoveredId(node.id)}
                 onBlur={() => setHoveredId(null)}
-                initial={{ opacity: 0, scale: 0.86 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.88 }}
                 animate={{
-                  opacity: isDimmed ? 0.5 : 1,
-                  scale: isHovered && !prefersReducedMotion ? 1.07 : 1,
+                  opacity: isDimmed ? 0.45 : 1,
+                  scale: isHovered && !prefersReducedMotion ? 1.05 : 1,
                 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                 transition={
@@ -264,29 +271,67 @@ export function KnowledgeGraphPreview() {
                     : isHovered
                     ? SNAPPY_SPRING
                     : {
-                        duration: 0.34,
-                        delay: idx * 0.08,
-                        ease: [0.22, 1, 0.36, 1],
+                        duration: 0.3,
+                        delay: idx * 0.06,
+                        ease: GENTLE_EASE,
                       }
                 }
               >
+                {/* Selection ring */}
+                {isSelected ? (
+                  <circle
+                    cx={node.x}
+                    cy={node.y}
+                    r={39}
+                    fill="none"
+                    stroke="rgba(236,239,244,0.18)"
+                    strokeWidth="1"
+                    strokeDasharray="3 3"
+                  />
+                ) : null}
+
+                {/* Node base */}
                 <circle
                   cx={node.x}
                   cy={node.y}
-                  r={34}
-                  fill="#0D1222"
-                  stroke={strokeColor}
-                  strokeWidth={isHovered || isSelected ? "3" : "2.5"}
-                  filter={node.status !== "locked" ? "url(#nodeGlow)" : undefined}
+                  r={33}
+                  fill="#12151A"
+                  stroke="rgba(236,239,244,0.1)"
+                  strokeWidth="1.5"
                 />
+
+                {/* Animated mastery arc */}
+                <motion.circle
+                  cx={node.x}
+                  cy={node.y}
+                  r={ringRadius}
+                  fill="none"
+                  stroke={ringColor}
+                  strokeWidth={isHovered || isSelected ? "2.75" : "2.25"}
+                  strokeLinecap="round"
+                  strokeDasharray={ringCirc}
+                  initial={
+                    prefersReducedMotion
+                      ? { strokeDashoffset: ringOffset }
+                      : { strokeDashoffset: ringCirc }
+                  }
+                  animate={{ strokeDashoffset: ringOffset }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { duration: 0.55, delay: 0.15 + idx * 0.06, ease: GENTLE_EASE }
+                  }
+                  transform={`rotate(-90 ${node.x} ${node.y})`}
+                />
+
                 <text
                   x={node.x}
                   y={node.y - 2}
                   textAnchor="middle"
-                  fill="#F1F5F9"
-                  fontSize="11.5"
+                  fill="#ECEFF4"
+                  fontSize="12"
                   fontWeight="600"
-                  fontFamily="var(--font-mono), monospace"
+                  fontFamily="var(--font-geist-mono), monospace"
                 >
                   {node.mastery}%
                 </text>
@@ -294,8 +339,9 @@ export function KnowledgeGraphPreview() {
                   x={node.x}
                   y={node.y + 13}
                   textAnchor="middle"
-                  fill="#94A3B8"
+                  fill="#8F98A6"
                   fontSize="9"
+                  fontFamily="var(--font-geist-sans), sans-serif"
                 >
                   {node.status === "mastered"
                     ? "Mastered"
@@ -303,22 +349,24 @@ export function KnowledgeGraphPreview() {
                     ? "Active"
                     : "Locked"}
                 </text>
+
                 <rect
                   x={node.x - 54}
                   y={node.y + 42}
                   width="108"
                   height="22"
-                  rx="6"
-                  fill="#141B31"
-                  stroke={isHovered ? "rgba(167,139,250,0.45)" : "rgba(255,255,255,0.1)"}
+                  rx="5"
+                  fill="#181C23"
+                  stroke={isHovered || isSelected ? "rgba(236,239,244,0.28)" : "rgba(236,239,244,0.1)"}
                 />
                 <text
                   x={node.x}
                   y={node.y + 56}
                   textAnchor="middle"
-                  fill="#F1F5F9"
+                  fill="#ECEFF4"
                   fontSize="10.5"
                   fontWeight="500"
+                  fontFamily="var(--font-geist-sans), sans-serif"
                 >
                   {node.label}
                 </text>
@@ -327,39 +375,32 @@ export function KnowledgeGraphPreview() {
           })}
         </svg>
 
-        {/* Concept details */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-background/60 px-4 py-2.5 text-caption">
+        {/* Concept telemetry bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/80 px-4 py-2.5 text-caption">
           <AnimatePresence mode="wait">
             {activeNode ? (
               <motion.div
-                key={activeNode.id}
-                initial={{ opacity: 0, y: 4 }}
+                key={`${activeNode.id}-${activeNode.mastery}`}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
-                className="flex flex-wrap items-center gap-3 text-caption"
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.14 }}
+                className="flex flex-wrap items-center gap-2.5 text-caption"
               >
-                <span className="text-foreground font-semibold">{activeNode.label}</span>
-                <span className="text-muted-foreground">·</span>
-                <span className="text-purple-300">{activeNode.mastery}% mastery</span>
-                <span className="text-muted-foreground">·</span>
-                <span className="text-muted-foreground">Builds on: {activeNode.prereq}</span>
+                <span className="font-medium text-foreground">{activeNode.label}</span>
+                <span className="text-border-strong">/</span>
+                <span className="font-mono text-accent-primary tabular-nums">
+                  {activeNode.mastery}% mastery
+                </span>
+                <span className="text-border-strong">/</span>
+                <span className="text-muted-foreground">
+                  Requires: {activeNode.prereq}
+                </span>
               </motion.div>
-            ) : (
-              <motion.span
-                key="default-hint"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
-                className="text-caption text-muted-foreground"
-              >
-                Select a concept to see what it builds on
-              </motion.span>
-            )}
+            ) : null}
           </AnimatePresence>
-          <span className="text-caption text-muted-foreground">
-            5 ideas · 5 connections
+          <span className="font-mono text-[11px] text-muted-foreground">
+            Click node to simulate +18%
           </span>
         </div>
       </div>
