@@ -2,24 +2,18 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  type HTMLMotionProps,
-} from "framer-motion";
+import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
 import { TACTILE_SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-  "relative overflow-hidden border transition-[border-color,background-color,box-shadow] duration-200",
+  "relative overflow-hidden border transition-[border-color,background-color] duration-150",
   {
     variants: {
       variant: {
-        default: "rounded-xl bg-surface border-border shadow-surface",
-        glass: "glass-panel rounded-2xl",
-        elevated: "rounded-lg bg-surface-elevated border-border-strong shadow-surface",
+        default: "rounded-xl bg-surface border-border",
+        glass: "glass-panel rounded-xl",
+        elevated: "rounded-lg bg-surface-elevated border-border-strong",
       },
     },
     defaultVariants: {
@@ -36,71 +30,23 @@ export interface CardProps
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  (
-    {
-      className,
-      variant,
-      interactive = false,
-      spotlight = false,
-      onMouseMove,
-      children,
-      ...props
-    },
-    ref
-  ) => {
-    const [mounted, setMounted] = React.useState(false);
-    React.useEffect(() => {
-      setMounted(true);
-    }, []);
-
+  ({ className, variant, interactive = false, spotlight: _spotlight, children, ...props }, ref) => {
     const prefersReducedMotion = useReducedMotion();
-    const mouseX = useMotionValue(-999);
-    const mouseY = useMotionValue(-999);
-
-    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(156, 141, 240, 0.12), rgba(110, 174, 216, 0.07) 45%, transparent 80%)`;
-
-    const enableSpotlight = mounted && spotlight && !prefersReducedMotion;
-    const enableLift = mounted && interactive && !prefersReducedMotion;
-
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (enableSpotlight) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        mouseX.set(e.clientX - rect.left);
-        mouseY.set(e.clientY - rect.top);
-      }
-      onMouseMove?.(e);
-    };
-
-    const handleMouseLeave = () => {
-      if (enableSpotlight) {
-        mouseX.set(-999);
-        mouseY.set(-999);
-      }
-    };
+    const enableLift = interactive && !prefersReducedMotion;
 
     return (
       <motion.div
         ref={ref}
         whileHover={enableLift ? { y: -2 } : undefined}
         transition={TACTILE_SPRING}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
         className={cn(
           cardVariants({ variant }),
           "group",
-          interactive &&
-            "hover:border-accent-violet/35 hover:shadow-[0_18px_38px_rgba(2,8,20,0.28),0_0_26px_-18px_rgba(156,141,240,0.42)]",
+          interactive && "hover:border-border-strong hover:bg-surface-elevated/80",
           className
         )}
         {...(props as HTMLMotionProps<"div">)}
       >
-        {enableSpotlight ? (
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            style={{ background: spotlightBg }}
-          />
-        ) : null}
         {children}
       </motion.div>
     );
@@ -114,7 +60,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("relative z-10 flex flex-col gap-2 p-6", className)}
+    className={cn("relative z-10 flex flex-col gap-1.5 p-5 sm:p-6", className)}
     {...props}
   />
 ));
@@ -124,7 +70,7 @@ const CardTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
-  <h3 ref={ref} className={cn("text-h3 text-foreground", className)} {...props} />
+  <h3 ref={ref} className={cn("text-h3 font-medium text-foreground", className)} {...props} />
 ));
 CardTitle.displayName = "CardTitle";
 
@@ -146,7 +92,7 @@ const CardContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("relative z-10 px-6 pb-6", className)}
+    className={cn("relative z-10 px-5 pb-5 sm:px-6 sm:pb-6", className)}
     {...props}
   />
 ));
@@ -158,7 +104,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("relative z-10 flex items-center px-6 pb-6 pt-2", className)}
+    className={cn("relative z-10 flex items-center px-5 pb-5 pt-2 sm:px-6 sm:pb-6", className)}
     {...props}
   />
 ));
