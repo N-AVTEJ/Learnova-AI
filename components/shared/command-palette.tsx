@@ -13,7 +13,6 @@ import {
   Network,
   Play,
   Search,
-  Sparkles,
 } from "lucide-react";
 import {
   Dialog,
@@ -172,20 +171,20 @@ export function CommandPalette() {
     const tutorActions: CommandItem[] = [
       {
         id: "action-tutor-trees",
-        label: "Study with AI Tutor: Binary Trees",
+        label: "Study with Tutor: Binary Trees",
         hint: "Open guided session",
         group: "Quick Actions",
         href: "/tutor?topic=Binary%20Trees",
-        icon: Sparkles,
+        icon: Bot,
         keywords: "tutor binary trees study",
       },
       {
         id: "action-tutor-dp",
-        label: "Study with AI Tutor: Dynamic Programming",
+        label: "Study with Tutor: Dynamic Programming",
         hint: "Open guided session",
         group: "Quick Actions",
         href: "/tutor?topic=Dynamic%20Programming",
-        icon: Sparkles,
+        icon: Bot,
         keywords: "tutor dynamic programming dp study",
       },
     ];
@@ -302,14 +301,14 @@ export function CommandPalette() {
                         transition={
                           prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
                         }
-                        className="absolute inset-0 -z-10 rounded-md border border-accent-violet/40 bg-accent-violet/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                        className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface-elevated"
                       />
                     ) : null}
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       <Icon
                         className={cn(
                           "h-4 w-4 shrink-0 transition-colors",
-                          isSelected ? "text-purple-300" : "text-muted-foreground"
+                          isSelected ? "text-accent-primary" : "text-muted-foreground"
                         )}
                       />
                       <span className="truncate text-body font-medium text-foreground">
