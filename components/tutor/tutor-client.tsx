@@ -6,10 +6,10 @@ import { GENTLE_EASE, SNAPPY_SPRING } from "@/lib/motion";
 import {
   Bot,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   Loader2,
   Send,
-  Sparkles,
   User,
 } from "lucide-react";
 import {
@@ -445,7 +445,7 @@ export function TutorClient({
               {isGeneratingQuestions ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Sparkles className="h-4 w-4" />
+                <ClipboardCheck className="h-4 w-4" strokeWidth={1.6} />
               )}
               Create a practice set
             </Button>
@@ -458,7 +458,7 @@ export function TutorClient({
             <CardHeader className="border-b border-border pb-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <Bot className="h-5 w-5 text-purple-400" />
+                  <Bot className="h-5 w-5 text-accent-primary" strokeWidth={1.6} />
                   <CardTitle>Your conversation</CardTitle>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -518,9 +518,9 @@ export function TutorClient({
                         type="button"
                         onClick={() => setTopic(t)}
                         className={cn(
-                          "relative isolate rounded-full border px-2.5 py-0.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                          "relative isolate rounded-md border px-2.5 py-0.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60",
                           isActive
-                            ? "border-accent-violet/50 text-purple-200"
+                            ? "border-accent-primary/40 text-accent-primary"
                             : "border-border bg-surface-elevated text-muted-foreground hover:text-foreground"
                         )}
                       >
@@ -530,7 +530,7 @@ export function TutorClient({
                             transition={
                               prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
                             }
-                            className="absolute inset-0 -z-10 rounded-full bg-accent-violet/20"
+                            className="absolute inset-0 -z-10 rounded-md bg-accent-primary/10"
                           />
                         ) : null}
                         {t}
@@ -549,7 +549,7 @@ export function TutorClient({
                 {messages.length === 0 ? (
                   <div className="flex h-full min-h-[280px] flex-col items-center justify-center text-center space-y-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-strong bg-surface-elevated">
-                      <Bot className="h-6 w-6 text-purple-400" />
+                      <Bot className="h-6 w-6 text-accent-primary" strokeWidth={1.6} />
                     </div>
                     <div className="max-w-md space-y-1">
                       <p className="text-h3 text-foreground">
@@ -583,8 +583,8 @@ export function TutorClient({
                         )}
                       >
                         {msg.role === "assistant" ? (
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-gradient text-white shadow-glow">
-                            <Bot className="h-4 w-4" />
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface-elevated text-accent-primary">
+                            <Bot className="h-4 w-4" strokeWidth={1.6} />
                           </div>
                         ) : null}
 
@@ -777,7 +777,7 @@ export function TutorClient({
                                 [pq.id]: !prev[pq.id],
                               }))
                             }
-                            className="px-0 text-purple-300"
+                            className="px-0 text-accent-primary"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             {revealed ? "Hide answer" : "Check answer"}
