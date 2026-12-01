@@ -60,7 +60,7 @@ function highlightLine(line: string) {
     }
     if (KEYWORDS.has(token)) {
       return (
-        <span key={idx} className="text-purple-300 font-medium">
+        <span key={idx} className="text-accent-secondary font-medium">
           {token}
         </span>
       );
@@ -134,7 +134,7 @@ function renderInlineText(text: string) {
       return (
         <code
           key={i}
-          className="rounded bg-surface-elevated px-1.5 py-0.5 font-mono text-xs text-purple-300 border border-border"
+          className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 font-mono text-xs text-accent-primary"
         >
           {part.slice(1, -1)}
         </code>
@@ -191,7 +191,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
               if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
                 return (
                   <div key={lineIdx} className="flex gap-2 pl-2">
-                    <span className="text-purple-400">•</span>
+                    <span className="text-accent-primary">•</span>
                     <span>{renderInlineText(trimmed.slice(2))}</span>
                   </div>
                 );
