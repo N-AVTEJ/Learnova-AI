@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ExternalLink, Play } from "lucide-react";
 
 import { Card, Skeleton } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
+import { STAGGER_CONTAINER, STAGGER_ITEM } from "@/lib/motion";
 
 interface ConceptResource {
   video_id: string;
@@ -26,6 +28,7 @@ export function ConceptResources({
   conceptTitle,
   compact = false,
 }: ConceptResourcesProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [resources, setResources] = useState<ConceptResource[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -66,7 +69,7 @@ export function ConceptResources({
       href={youtubeSearchUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-caption font-medium text-accent-blue hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet"
+      className="inline-flex items-center gap-1 text-caption font-medium text-accent-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
     >
       Search YouTube for {conceptTitle}
       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -114,15 +117,21 @@ export function ConceptResources({
           {youtubeSearchLink}
         </div>
       ) : (
-        <div className="space-y-2">
+        <motion.div
+          variants={STAGGER_CONTAINER}
+          initial={prefersReducedMotion ? false : "hidden"}
+          animate="visible"
+          className="space-y-2"
+        >
           {visibleResources.map((resource) => (
-            <a
+            <motion.a
               key={resource.video_id}
+              variants={STAGGER_ITEM}
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${resource.title} on YouTube by ${resource.channel_title}`}
-              className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <Card
                 variant="elevated"
@@ -152,15 +161,15 @@ export function ConceptResources({
                   <p className="truncate text-[11px] text-muted-foreground">
                     {resource.channel_title}
                   </p>
-                  <p className="flex items-center gap-1 text-[11px] font-medium text-accent-blue">
+                  <p className="flex items-center gap-1 text-[11px] font-medium text-accent-secondary">
                     Watch on YouTube
                     <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </p>
                 </div>
               </Card>
-            </a>
+            </motion.a>
           ))}
-        </div>
+        </motion.div>
       )}
     </section>
   );
