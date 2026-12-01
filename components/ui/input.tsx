@@ -15,7 +15,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           className={cn(
             "flex h-10 w-full rounded-md border bg-surface px-4 py-2 text-body text-foreground placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 ease-out",
-            "focus-visible:outline-none focus-visible:border-accent-violet/70 focus-visible:ring-2 focus-visible:ring-accent-violet/40 focus-visible:shadow-[0_0_18px_-5px_rgba(156,141,240,0.42),0_0_12px_-5px_rgba(110,174,216,0.32)]",
+            "focus-visible:outline-none focus-visible:border-accent-primary focus-visible:ring-2 focus-visible:ring-accent-primary/25",
             "disabled:cursor-not-allowed disabled:opacity-50",
             error ? "border-status-danger/60" : "border-border-strong",
             className
