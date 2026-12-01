@@ -21,7 +21,6 @@ import {
   ClipboardCheck,
   Flame,
   Network,
-  Sparkles,
   TrendingUp,
   X,
 } from "lucide-react";
@@ -41,6 +40,7 @@ import {
   PageContent,
   ContentGrid,
   ContentGridItem,
+  RevealSection,
 } from "@/components/shared/page-transition";
 import { TACTILE_SPRING } from "@/lib/motion";
 
@@ -129,14 +129,14 @@ export function DashboardClient({
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <PageContent>
         {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="accent">Your progress</Badge>
-            <h1 className="mt-2 text-h1 text-foreground">
-              Your learning, at a glance
+            <p className="font-mono text-caption text-accent-primary">Overview</p>
+            <h1 className="mt-1 text-h1 text-foreground">
+              Learning workspace
             </h1>
-            <p className="text-body text-muted-foreground">
-              Signed in as {userEmail}
+            <p className="mt-0.5 font-mono text-caption text-muted-foreground">
+              {userEmail}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -274,7 +274,7 @@ export function DashboardClient({
         </ContentGrid>
 
         {/* Weekly Activity + Recent Performance */}
-        <section className="mt-8 grid gap-6 lg:grid-cols-3">
+        <RevealSection className="mt-8 grid gap-6 lg:grid-cols-3">
           <Card variant="glass" className="lg:col-span-2">
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -284,8 +284,8 @@ export function DashboardClient({
                     Average assessment score over the last 7 days
                   </CardDescription>
                 </div>
-                <Badge variant="outline">
-                  <TrendingUp className="h-3.5 w-3.5" />7 Days
+                <Badge variant="outline" className="font-mono">
+                  <TrendingUp className="h-3.5 w-3.5" strokeWidth={1.6} />7 days
                 </Badge>
               </div>
             </CardHeader>
@@ -299,34 +299,34 @@ export function DashboardClient({
                     >
                       <defs>
                         <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="var(--accent-violet)" stopOpacity={0.45} />
-                          <stop offset="95%" stopColor="var(--accent-blue)" stopOpacity={0.0} />
+                          <stop offset="5%" stopColor="var(--accent-primary)" stopOpacity={0.32} />
+                          <stop offset="95%" stopColor="var(--accent-primary)" stopOpacity={0.0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid
                         strokeDasharray="3 3"
-                        stroke="rgba(255,255,255,0.06)"
+                        stroke="rgba(236,239,244,0.06)"
                       />
                       <XAxis
                         dataKey="day"
-                        stroke="#94A3B8"
+                        stroke="#8F98A6"
                         fontSize={12}
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
                         domain={[0, 100]}
-                        stroke="#94A3B8"
+                        stroke="#8F98A6"
                         fontSize={12}
                         tickLine={false}
                         axisLine={false}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#17243A",
-                          border: "1px solid rgba(185,202,230,0.12)",
-                          borderRadius: "0.75rem",
-                          color: "#EDF2FA",
+                          backgroundColor: "#12151A",
+                          border: "1px solid rgba(236,239,244,0.12)",
+                          borderRadius: "0.5rem",
+                          color: "#ECEFF4",
                           fontSize: "0.75rem",
                         }}
                       />
@@ -334,19 +334,19 @@ export function DashboardClient({
                         type="monotone"
                         dataKey="avgScore"
                         name="Avg Score (%)"
-                        stroke="var(--accent-violet)"
-                        strokeWidth={2.5}
+                        stroke="var(--accent-primary)"
+                        strokeWidth={2}
                         fill="url(#scoreFill)"
                         isAnimationActive={animateCharts && !prefersReducedMotion}
-                        animationDuration={850}
+                        animationDuration={750}
                         animationEasing="ease-out"
                         onAnimationEnd={() => setAnimateCharts(false)}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full w-full rounded-md bg-surface-elevated/40 animate-pulse flex items-center justify-center text-caption text-muted-foreground">
-                    Initializing chart telemetry...
+                  <div className="flex h-full w-full items-center justify-center rounded-md bg-surface-elevated/40 text-caption text-muted-foreground">
+                    Loading chart...
                   </div>
                 )}
               </div>
@@ -398,10 +398,10 @@ export function DashboardClient({
               )}
             </CardContent>
           </Card>
-        </section>
+        </RevealSection>
 
         {/* Current Courses + Recommended Lessons */}
-        <section className="mt-8 grid gap-6 lg:grid-cols-2">
+        <RevealSection className="mt-8 grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Current Courses</CardTitle>
@@ -421,31 +421,31 @@ export function DashboardClient({
                       Choose a calibrated path below to seed your diagnostic learning twin.
                     </p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                  <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
                     <Link
                       href="/assessments?course=dsa-foundations"
-                      className="group rounded-lg border border-border bg-surface p-3.5 transition-all hover:border-purple-500/50 hover:shadow-glow"
+                      className="group rounded-lg border border-border bg-surface p-3.5 transition-colors hover:border-border-strong"
                     >
                       <div className="flex items-center justify-between text-caption font-semibold text-foreground">
                         <span>Data Structures</span>
                         <Badge variant="accent" className="font-mono text-[10px]">Intermediate</Badge>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">4 prerequisite-mapped concepts</p>
-                      <span className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-purple-400 group-hover:translate-x-0.5 transition-transform">
-                        Start Diagnostic →
+                      <span className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-accent-primary transition-transform group-hover:translate-x-0.5">
+                        Start diagnostic
                       </span>
                     </Link>
                     <Link
                       href="/assessments?course=python-fastapi"
-                      className="group rounded-lg border border-border bg-surface p-3.5 transition-all hover:border-blue-500/50 hover:shadow-glow"
+                      className="group rounded-lg border border-border bg-surface p-3.5 transition-colors hover:border-border-strong"
                     >
                       <div className="flex items-center justify-between text-caption font-semibold text-foreground">
                         <span>FastAPI Engineering</span>
                         <Badge variant="success" className="font-mono text-[10px]">Beginner</Badge>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">Type hints, schemas & DI</p>
-                      <span className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                        Start Diagnostic →
+                      <span className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-accent-secondary transition-transform group-hover:translate-x-0.5">
+                        Start diagnostic
                       </span>
                     </Link>
                   </div>
@@ -470,7 +470,7 @@ export function DashboardClient({
                         setSelectedCourse(course);
                       }
                     }}
-                    className="rounded-md border border-border bg-surface-elevated p-4 space-y-3 cursor-pointer transition-colors hover:border-accent-violet/50 hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+                    className="cursor-pointer space-y-3 rounded-md border border-border bg-surface-elevated p-4 transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -493,7 +493,7 @@ export function DashboardClient({
                       <Link
                         href="/assessments"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 rounded text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60"
+                        className="inline-flex items-center gap-1 rounded text-accent-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
                       >
                         Practice
                       </Link>
@@ -513,30 +513,30 @@ export function DashboardClient({
                     Lowest-mastery concepts to focus on next
                   </CardDescription>
                 </div>
-                <Sparkles className="h-5 w-5 text-purple-400" />
+                <TrendingUp className="h-4 w-4 text-accent-primary" strokeWidth={1.6} />
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
               {recommendedLessons.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border-strong bg-surface-elevated/40 p-6 text-center space-y-3">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 border border-purple-500/20">
-                    <Sparkles className="h-5 w-5 text-purple-400" />
+                <div className="space-y-3 rounded-xl border border-dashed border-border-strong bg-surface-elevated/40 p-6 text-center">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                    <Bot className="h-5 w-5 text-accent-primary" strokeWidth={1.6} />
                   </div>
-                  <h4 className="text-body font-semibold text-foreground">Calibration Engine Standing By</h4>
-                  <p className="text-caption text-muted-foreground max-w-sm mx-auto">
-                    Complete your first diagnostic assessment or ask the AI Tutor a question to illuminate your concept recommendations.
+                  <h4 className="text-body font-semibold text-foreground">No diagnostics recorded yet</h4>
+                  <p className="mx-auto max-w-sm text-caption text-muted-foreground">
+                    Complete a diagnostic assessment or ask the tutor a question to populate concept recommendations.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                     <Button variant="secondary" size="sm" asChild>
                       <Link href="/tutor?topic=Arrays+and+Hash+Maps">
-                        <Bot className="h-3.5 w-3.5 mr-1 text-purple-400" />
-                        Ask AI Tutor
+                        <Bot className="mr-1 h-3.5 w-3.5 text-accent-primary" strokeWidth={1.6} />
+                        Ask tutor
                       </Link>
                     </Button>
                     <Button variant="primary" size="sm" asChild>
                       <Link href="/assessments">
-                        <ClipboardCheck className="h-3.5 w-3.5 mr-1" />
-                        Take Diagnostic
+                        <ClipboardCheck className="mr-1 h-3.5 w-3.5" strokeWidth={1.6} />
+                        Take diagnostic
                       </Link>
                     </Button>
                   </div>
@@ -585,7 +585,7 @@ export function DashboardClient({
               )}
             </CardContent>
           </Card>
-        </section>
+        </RevealSection>
           </>
         )}
       </PageContent>
