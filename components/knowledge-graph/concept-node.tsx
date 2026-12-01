@@ -54,9 +54,9 @@ function ConceptNodeComponent({ data, dragging }: NodeProps<ConceptFlowNode>) {
       className={cn(
         "relative w-[248px] rounded-lg border p-3.5 backdrop-blur-md transition-colors duration-300 cursor-grab active:cursor-grabbing select-none",
         style.container,
-        hasTransition && "ring-2 ring-accent-violet shadow-glow",
-        isSelected && "ring-2 ring-accent-violet shadow-glow",
-        isHighlighted && !isSelected && "ring-2 ring-accent-blue/80 shadow-glow"
+        hasTransition && "ring-2 ring-accent-primary",
+        isSelected && "ring-2 ring-accent-primary",
+        isHighlighted && !isSelected && "ring-2 ring-accent-secondary/80"
       )}
     >
       {/* Hover mini mastery preview tooltip */}
@@ -99,7 +99,7 @@ function ConceptNodeComponent({ data, dragging }: NodeProps<ConceptFlowNode>) {
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="absolute -top-3 right-3 rounded-full border border-accent-violet/50 bg-surface-elevated px-2 py-0.5 text-[10px] font-semibold text-purple-200 shadow-glow"
+          className="absolute -top-3 right-3 rounded-md border border-accent-primary/40 bg-surface-elevated px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-primary"
         >
           {STATUS_STYLE[transitionFrom].label} → {style.label}
         </motion.div>
