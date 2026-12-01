@@ -13,7 +13,7 @@ export default async function AssessmentsPage({
     typeof searchParams?.course === "string" ? searchParams.course : undefined;
 
   return (
-    <div className="min-h-screen bg-background bg-radial-spotlight">
+    <div className="min-h-screen bg-background">
       <Navbar userEmail={userEmail} />
       <AssessmentsClient initialCourse={initialCourse} />
     </div>
