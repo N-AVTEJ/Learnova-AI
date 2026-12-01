@@ -26,7 +26,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   RefreshCw,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import {
@@ -45,6 +44,7 @@ import {
   PageContent,
   ContentGrid,
   ContentGridItem,
+  RevealSection,
 } from "@/components/shared/page-transition";
 import type {
   MasteryStatus,
@@ -114,10 +114,10 @@ const STATUS_BAR_COLOR: Record<MasteryStatus, string> = {
 };
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#17243A",
-  border: "1px solid rgba(185,202,230,0.12)",
-  borderRadius: "0.75rem",
-  color: "#EDF2FA",
+  backgroundColor: "#12151A",
+  border: "1px solid rgba(236,239,244,0.12)",
+  borderRadius: "0.5rem",
+  color: "#ECEFF4",
   fontSize: "0.75rem",
 };
 
@@ -313,15 +313,14 @@ export function AnalyticsClient() {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <PageContent>
         {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Badge variant="accent">Progress overview</Badge>
-            <h1 className="mt-2 text-h1 text-foreground">
-              Your progress, over time
+            <p className="font-mono text-caption text-accent-primary">Telemetry</p>
+            <h1 className="mt-1 text-h1 text-foreground">
+              Performance analytics
             </h1>
-            <p className="text-body text-muted-foreground">
-              See how your practice is building mastery and where to focus
-              next.
+            <p className="mt-0.5 text-body text-muted-foreground">
+              Score trajectories, topic mastery, and recommended review areas.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -358,17 +357,17 @@ export function AnalyticsClient() {
               type="button"
               onClick={() => setSelectedCourseId("all")}
               className={cn(
-                "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                "relative isolate rounded-md px-3 py-1.5 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60",
                 selectedCourseId === "all"
-                  ? "text-white"
-                  : "bg-surface-elevated text-muted-foreground hover:text-foreground"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {selectedCourseId === "all" ? (
                 <motion.span
                   layoutId="analytics-course-tab"
                   transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
-                  className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
+                  className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface-elevated"
                 />
               ) : null}
               All Courses
@@ -379,17 +378,17 @@ export function AnalyticsClient() {
                 type="button"
                 onClick={() => setSelectedCourseId(c.id)}
                 className={cn(
-                  "relative isolate rounded-full px-3.5 py-1.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
+                  "relative isolate rounded-md px-3 py-1.5 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60",
                   selectedCourseId === c.id
-                    ? "text-white"
-                    : "bg-surface-elevated text-muted-foreground hover:text-foreground"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {selectedCourseId === c.id ? (
                   <motion.span
                     layoutId="analytics-course-tab"
                     transition={prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING}
-                    className="absolute inset-0 -z-10 rounded-full bg-brand-gradient shadow-glow"
+                    className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface-elevated"
                   />
                 ) : null}
                 {c.title}
@@ -418,8 +417,8 @@ export function AnalyticsClient() {
           /* Designed Empty State for New Users */
           <Card variant="glass" className="mt-8">
             <CardContent className="flex flex-col items-center justify-center gap-4 p-10 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border-strong bg-surface-elevated">
-                <BarChart3 className="h-7 w-7 text-purple-400" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
+                <BarChart3 className="h-6 w-6 text-accent-primary" strokeWidth={1.6} />
               </div>
               <div className="max-w-md space-y-1.5">
                 <h2 className="text-h2 text-foreground">
@@ -534,7 +533,7 @@ export function AnalyticsClient() {
                       </p>
                     </div>
                     <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                      <TrendingUp className="h-5 w-5 text-purple-400" />
+                      <TrendingUp className="h-5 w-5 text-accent-primary" strokeWidth={1.6} />
                     </div>
                   </CardContent>
                 </Card>
@@ -815,16 +814,15 @@ export function AnalyticsClient() {
           </>
         )}
 
-        {/* AI Revision Recommendations (reuses Phase 3 Gemini pattern) */}
-        <section className="mt-8">
+        {/* Revision Recommendation */}
+        <RevealSection className="mt-8">
           <Card variant="glass" className="p-5 sm:p-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-              <div className="space-y-2 max-w-3xl">
+              <div className="max-w-3xl space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-gradient px-2.5 py-0.5 text-caption font-semibold text-white">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    AI Revision Recommendation
-                  </span>
+                  <Badge variant="accent" className="font-mono">
+                    Revision focus
+                  </Badge>
                   {recommendation?.concept_title ? (
                     <Badge
                       variant={
@@ -885,7 +883,7 @@ export function AnalyticsClient() {
               </div>
             </div>
           </Card>
-        </section>
+        </RevealSection>
       </PageContent>
     </main>
   );
