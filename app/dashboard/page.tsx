@@ -125,7 +125,7 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background bg-radial-spotlight">
+    <div className="min-h-screen bg-background">
       <Navbar userEmail={userEmail} />
       <DashboardClient
         userEmail={userEmail || "Learner"}
