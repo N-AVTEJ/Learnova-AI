@@ -34,7 +34,6 @@ import {
   GENTLE_EASE,
   STAGGER_CONTAINER,
   STAGGER_ITEM,
-  VIEWPORT_ONCE,
 } from "@/lib/motion";
 
 const CURRICULUM_TRACKS = [
@@ -237,8 +236,9 @@ export function LandingClient() {
         <motion.div
           variants={STAGGER_CONTAINER}
           initial={prefersReducedMotion ? false : "hidden"}
+          animate={prefersReducedMotion ? "visible" : undefined}
           whileInView="visible"
-          viewport={VIEWPORT_ONCE}
+          viewport={{ once: true, amount: 0.08 }}
           className="grid gap-4 md:grid-cols-3"
         >
           {CURRICULUM_TRACKS.map((track) => (
@@ -301,8 +301,9 @@ export function LandingClient() {
         <motion.div
           variants={STAGGER_CONTAINER}
           initial={prefersReducedMotion ? false : "hidden"}
+          animate={prefersReducedMotion ? "visible" : undefined}
           whileInView="visible"
-          viewport={VIEWPORT_ONCE}
+          viewport={{ once: true, amount: 0.08 }}
           className="grid gap-4 sm:grid-cols-2"
         >
           {FEATURES.map((feature) => {
