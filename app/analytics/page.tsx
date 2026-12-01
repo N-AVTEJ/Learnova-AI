@@ -8,7 +8,7 @@ export default async function AnalyticsPage() {
   const userEmail = auth?.email ?? null;
 
   return (
-    <div className="min-h-screen bg-background bg-radial-spotlight">
+    <div className="min-h-screen bg-background">
       <ScrollProgress />
       <Navbar userEmail={userEmail} />
       <AnalyticsClient />
