@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, Skeleton } from "@/components/ui";
 
 export default function DashboardLoading() {
   return (
-    <div className="min-h-screen bg-background bg-radial-spotlight">
+    <div className="min-h-screen bg-background">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
