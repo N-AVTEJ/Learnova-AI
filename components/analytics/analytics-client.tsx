@@ -741,7 +741,7 @@ export function AnalyticsClient() {
                     </div>
                     <Link
                       href="/knowledge-graph"
-                      className="inline-flex items-center gap-1 text-caption text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60 rounded"
+                      className="inline-flex items-center gap-1 rounded text-caption text-accent-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60"
                     >
                       Inspect in Learning Twin
                     </Link>
