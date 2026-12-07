@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   Badge,
+  BorderBeam,
   Button,
   Card,
   CardContent,
@@ -246,7 +247,7 @@ export function TutorClient({
         if (response.status === 401 && typeof window !== "undefined") {
           window.location.href = "/api/auth/logout";
         }
-        if (response.status === 503) {
+        if (response.status === 503 || response.status === 502) {
           setOfflineMode(true);
           const fallbackReply = buildOfflineTutorReply(trimmed, topic);
           if (prefersReducedMotion) {
@@ -405,8 +406,16 @@ export function TutorClient({
       });
       setPracticeQuestions(data.questions || []);
     } catch (err) {
+      const status = (err as { status?: number })?.status;
       const msg = err instanceof Error ? err.message : "Failed to generate practice questions";
-      if (msg.includes("GEMINI_API_KEY") || msg.includes("503")) {
+      if (
+        status === 502 ||
+        status === 503 ||
+        msg.includes("GEMINI_API_KEY") ||
+        msg.includes("Gemini API") ||
+        msg.includes("502") ||
+        msg.includes("503")
+      ) {
         setOfflineMode(true);
         setPracticeQuestions(buildOfflinePracticeQuestions(topic, difficulty));
       } else {
@@ -454,7 +463,8 @@ export function TutorClient({
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           {/* Chat Panel */}
-          <Card variant="glass" className="lg:col-span-2 flex flex-col">
+          <Card variant="glass" spotlight className="lg:col-span-2 flex flex-col">
+            <BorderBeam size={80} duration={7} delay={0.2} />
             <CardHeader className="border-b border-border pb-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
