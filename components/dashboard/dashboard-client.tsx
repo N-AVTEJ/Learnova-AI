@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import {
   Badge,
+  BorderBeam,
   Button,
   Card,
   CardContent,
@@ -185,7 +186,8 @@ export function DashboardClient({
           <>
         <ContentGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <ContentGridItem>
-            <Card variant="elevated" interactive className="h-full">
+            <Card variant="elevated" interactive spotlight className="h-full">
+              <BorderBeam size={80} duration={7} delay={0.3} />
               <CardContent className="flex items-center gap-4 p-6">
                 <ProgressRing value={overallMastery} size={68} strokeWidth={6} />
                 <div>
@@ -207,7 +209,7 @@ export function DashboardClient({
           </ContentGridItem>
 
           <ContentGridItem>
-            <Card variant="glass" interactive className="h-full">
+            <Card variant="glass" interactive spotlight className="h-full">
               <CardContent className="flex items-center justify-between p-6">
                 <div>
                   <p className="text-caption text-muted-foreground">
@@ -231,7 +233,7 @@ export function DashboardClient({
           </ContentGridItem>
 
           <ContentGridItem>
-            <Card interactive className="h-full">
+            <Card interactive spotlight className="h-full">
               <CardContent className="flex items-center justify-between p-6">
                 <div>
                   <p className="text-caption text-muted-foreground">
@@ -252,7 +254,7 @@ export function DashboardClient({
           </ContentGridItem>
 
           <ContentGridItem>
-            <Card interactive className="h-full">
+            <Card interactive spotlight className="h-full">
               <CardContent className="flex items-center justify-between p-6">
                 <div>
                   <p className="text-caption text-muted-foreground">
@@ -357,7 +359,7 @@ export function DashboardClient({
             <CardHeader>
               <CardTitle>Recent Performance</CardTitle>
               <CardDescription>
-                Latest assessment results from SQLite
+                Latest assessment evaluations
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
