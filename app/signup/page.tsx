@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Shield } from "lucide-react";
 import { DURATION_FAST, GENTLE_EASE } from "@/lib/motion";
 import {
+  BorderBeam,
   Button,
   Card,
   CardContent,
@@ -69,7 +70,8 @@ export default function SignUpPage() {
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-grid-masked"
       />
       <PageContent className="w-full max-w-md">
-        <Card variant="glass" className="w-full max-w-md border-border-strong">
+        <Card variant="glass" spotlight className="w-full max-w-md border-border-strong">
+          <BorderBeam size={85} duration={7} delay={0.2} />
           <CardHeader className="pb-4 text-center">
             <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-surface-elevated">
               <svg
