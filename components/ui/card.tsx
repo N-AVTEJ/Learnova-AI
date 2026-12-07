@@ -2,7 +2,13 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  type HTMLMotionProps,
+} from "framer-motion";
 import { TACTILE_SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -30,16 +36,31 @@ export interface CardProps
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant, interactive = false, spotlight, children, ...props }, ref) => {
-    void spotlight;
+  ({ className, variant, interactive = false, spotlight = false, children, onMouseMove, ...props }, ref) => {
     const prefersReducedMotion = useReducedMotion();
     const enableLift = interactive && !prefersReducedMotion;
+    const enableSpotlight = spotlight && !prefersReducedMotion;
+    const mouseX = useMotionValue(-200);
+    const mouseY = useMotionValue(-200);
+
+    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(46, 196, 146, 0.08), transparent 75%)`;
+
+    function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+      if (enableSpotlight) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        mouseX.set(e.clientX - rect.left);
+        mouseY.set(e.clientY - rect.top);
+      }
+      onMouseMove?.(e);
+    }
 
     return (
       <motion.div
         ref={ref}
         whileHover={enableLift ? { y: -2 } : undefined}
+        whileTap={enableLift ? { scale: 0.995 } : undefined}
         transition={TACTILE_SPRING}
+        onMouseMove={enableSpotlight || onMouseMove ? handleMouseMove : undefined}
         className={cn(
           cardVariants({ variant }),
           "group",
@@ -48,6 +69,13 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         )}
         {...(props as HTMLMotionProps<"div">)}
       >
+        {enableSpotlight ? (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+            style={{ background: spotlightBg }}
+          />
+        ) : null}
         {children}
       </motion.div>
     );
