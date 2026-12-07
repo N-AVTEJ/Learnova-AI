@@ -39,7 +39,7 @@ export function ProgressBar({
         className="relative h-1.5 w-full overflow-hidden rounded-full border border-border bg-surface-elevated"
       >
         <motion.div
-          initial={prefersReducedMotion ? false : { scaleX: 0 }}
+          initial={{ scaleX: 0 }}
           animate={{ scaleX: clamped / 100 }}
           transition={
             prefersReducedMotion
@@ -98,7 +98,7 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={prefersReducedMotion ? false : { strokeDashoffset: circumference }}
+          initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset: offset }}
           transition={
             prefersReducedMotion
