@@ -23,17 +23,11 @@ export function PageContent({
   children: React.ReactNode;
   className?: string;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={
-        prefersReducedMotion
-          ? { duration: 0 }
-          : { duration: DURATION_ENTER, ease: GENTLE_EASE }
-      }
+      transition={{ duration: DURATION_ENTER, ease: GENTLE_EASE }}
       className={className}
     >
       {children}
@@ -48,12 +42,10 @@ export function ContentGrid({
   children: React.ReactNode;
   className?: string;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <motion.div
       variants={STAGGER_CONTAINER}
-      initial={prefersReducedMotion ? false : "hidden"}
+      initial="hidden"
       animate="visible"
       className={className}
     >
@@ -69,11 +61,9 @@ export function ContentGridItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <motion.div
-      variants={prefersReducedMotion ? undefined : STAGGER_ITEM}
+      variants={STAGGER_ITEM}
       className={className}
     >
       {children}
@@ -90,19 +80,12 @@ export function RevealSection({
   className?: string;
   delay?: number;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <motion.div
-      initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-      animate={prefersReducedMotion ? { opacity: 1, y: 0 } : undefined}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={
-        prefersReducedMotion
-          ? { duration: 0 }
-          : { duration: 0.34, delay, ease: GENTLE_EASE }
-      }
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.34, delay, ease: GENTLE_EASE }}
       className={className}
     >
       {children}
