@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import { motion, type HTMLMotionProps } from "framer-motion";
 import { DURATION_FAST, GENTLE_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -45,12 +45,11 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size, asChild = false, disabled, ...props }, ref) => {
-    const prefersReducedMotion = useReducedMotion();
-
     if (asChild) {
       return (
         <motion.span
-          whileTap={prefersReducedMotion || disabled ? undefined : { scale: 0.98 }}
+          tabIndex={-1}
+          whileTap={disabled ? undefined : { scale: 0.98 }}
           transition={{ duration: DURATION_FAST, ease: GENTLE_EASE }}
           className="inline-flex"
         >
@@ -67,7 +66,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <motion.button
         ref={ref}
         disabled={disabled}
-        whileTap={prefersReducedMotion || disabled ? undefined : { scale: 0.98 }}
+        whileTap={disabled ? undefined : { scale: 0.98 }}
         transition={{ duration: DURATION_FAST, ease: GENTLE_EASE }}
         className={cn(buttonVariants({ variant, size, className }))}
         {...(props as HTMLMotionProps<"button">)}
