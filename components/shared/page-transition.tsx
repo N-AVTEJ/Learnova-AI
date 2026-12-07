@@ -137,7 +137,7 @@ export function AnimatedNumber({
   return (
     <span ref={ref} className={cn("tabular-nums", className)}>
       {prefix}
-      {prefersReducedMotion ? Math.round(value) : 0}
+      {0}
       {suffix}
     </span>
   );
