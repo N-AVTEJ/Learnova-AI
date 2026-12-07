@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import {
   Badge,
+  BorderBeam,
   Button,
   Card,
   CardContent,
@@ -415,7 +416,8 @@ export function AnalyticsClient() {
           </Card>
         ) : !hasAttempts ? (
           /* Designed Empty State for New Users */
-          <Card variant="glass" className="mt-8">
+          <Card variant="glass" spotlight className="mt-8">
+            <BorderBeam size={90} duration={7} delay={0.3} />
             <CardContent className="flex flex-col items-center justify-center gap-4 p-10 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
                 <BarChart3 className="h-6 w-6 text-accent-primary" strokeWidth={1.6} />
@@ -448,7 +450,8 @@ export function AnalyticsClient() {
             {/* Summary KPI Cards */}
             <ContentGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <ContentGridItem>
-                <Card variant="glass" interactive className="h-full">
+                <Card variant="glass" interactive spotlight className="h-full">
+                  <BorderBeam size={80} duration={7} delay={0.3} />
                   <CardContent className="flex items-center gap-4 p-6">
                     <ProgressRing
                       value={data?.summary.overall_mastery ?? 0}
