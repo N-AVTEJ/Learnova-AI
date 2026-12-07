@@ -38,8 +38,11 @@ export interface CardProps
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant, interactive = false, spotlight = false, children, onMouseMove, ...props }, ref) => {
     const prefersReducedMotion = useReducedMotion();
-    const enableLift = interactive && !prefersReducedMotion;
-    const enableSpotlight = spotlight && !prefersReducedMotion;
+    const [mounted, setMounted] = React.useState(false);
+    React.useEffect(() => setMounted(true), []);
+    const reduced = mounted && Boolean(prefersReducedMotion);
+    const enableLift = interactive && !reduced;
+    const enableSpotlight = spotlight && !reduced;
     const mouseX = useMotionValue(-200);
     const mouseY = useMotionValue(-200);
 
