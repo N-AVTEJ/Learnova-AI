@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, KeyRound, Shield } from "lucide-react";
 import { DURATION_FAST, GENTLE_EASE } from "@/lib/motion";
 import {
+  BorderBeam,
   Button,
   Card,
   CardContent,
@@ -71,7 +72,8 @@ function LoginForm() {
   }
 
   return (
-    <Card variant="glass" className="w-full max-w-md border-border-strong">
+    <Card variant="glass" spotlight className="w-full max-w-md border-border-strong">
+      <BorderBeam size={85} duration={7} delay={0.2} />
       <CardHeader className="pb-4 text-center">
         <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-border-strong bg-surface-elevated">
           <svg
