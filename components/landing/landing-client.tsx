@@ -19,6 +19,7 @@ import {
   AccordionItem,
   AccordionTrigger,
   Badge,
+  BorderBeam,
   Button,
   Card,
   CardContent,
@@ -30,7 +31,6 @@ import {
 import { KnowledgeGraphPreview } from "@/components/landing/knowledge-graph-preview";
 import { RevealSection } from "@/components/shared/page-transition";
 import {
-  DURATION_ENTER,
   GENTLE_EASE,
   STAGGER_CONTAINER,
   STAGGER_ITEM,
@@ -143,39 +143,57 @@ export function LandingClient() {
       {/* Hero: Asymmetric Engineering Split */}
       <section className="relative grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION_ENTER, ease: GENTLE_EASE }}
+          variants={STAGGER_CONTAINER}
+          initial={prefersReducedMotion ? false : "hidden"}
+          animate="visible"
           className="relative z-10 space-y-6 lg:col-span-5"
         >
-          <div className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-surface px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-primary" />
-            <span>Adaptive CS workspace</span>
-          </div>
+          <motion.div variants={STAGGER_ITEM}>
+            <div className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-surface px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+              <motion.span
+                animate={prefersReducedMotion ? undefined : { opacity: [1, 0.35, 1] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                className="h-1.5 w-1.5 rounded-full bg-accent-primary"
+              />
+              <span>Adaptive CS workspace</span>
+            </div>
+          </motion.div>
 
-          <h1 className="text-h1 sm:text-display max-w-xl text-foreground">
+          <motion.h1
+            variants={STAGGER_ITEM}
+            className="text-h1 sm:text-display max-w-xl text-foreground"
+          >
             Build real understanding, one concept at a time
-          </h1>
+          </motion.h1>
 
-          <p className="max-w-lg text-body leading-relaxed text-muted-foreground">
+          <motion.p
+            variants={STAGGER_ITEM}
+            className="max-w-lg text-body leading-relaxed text-muted-foreground"
+          >
             Tough subjects get clearer when the prerequisite chain is visible.
             Learnova maps what you know, adapts practice to your level, and
             helps you reason through every gap.
-          </p>
+          </motion.p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <motion.div
+            variants={STAGGER_ITEM}
+            className="flex flex-wrap items-center gap-3 pt-1"
+          >
             <Button variant="primary" size="lg" asChild>
-              <Link href="/dashboard">
+              <Link href="/dashboard" className="group">
                 Start learning
-                <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={1.6} />
               </Link>
             </Button>
             <Button variant="secondary" size="lg" asChild>
               <Link href="/knowledge-graph">Open learning map</Link>
             </Button>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-3 gap-4 border-t border-border pt-5">
+          <motion.div
+            variants={STAGGER_ITEM}
+            className="grid grid-cols-3 gap-4 border-t border-border pt-5"
+          >
             <div>
               <p className="font-mono text-h3 font-semibold text-foreground tabular-nums">
                 Graph
@@ -200,7 +218,7 @@ export function LandingClient() {
                 Mastery telemetry
               </p>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
 
         <motion.div
@@ -246,6 +264,7 @@ export function LandingClient() {
               <Link href={track.href} className="group block h-full">
                 <Card
                   interactive
+                  spotlight
                   className="flex h-full flex-col justify-between p-5"
                 >
                   <div>
@@ -310,10 +329,10 @@ export function LandingClient() {
             const Icon = feature.icon;
             return (
               <motion.div key={feature.title} variants={STAGGER_ITEM} className="h-full">
-                <Card interactive className="flex h-full flex-col justify-between">
+                <Card interactive spotlight className="flex h-full flex-col justify-between">
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border-strong bg-surface-elevated text-muted-foreground">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border-strong bg-surface-elevated text-muted-foreground transition-colors duration-150 group-hover:border-accent-primary/40 group-hover:text-accent-primary">
                         <Icon className="h-4 w-4" strokeWidth={1.6} />
                       </div>
                       <Badge variant="outline" className="font-mono">
@@ -390,7 +409,8 @@ export function LandingClient() {
 
       {/* Footer CTA */}
       <RevealSection className="mt-20">
-        <div className="instrument-panel flex flex-col items-start justify-between gap-6 rounded-xl p-8 sm:flex-row sm:items-center sm:p-10">
+        <div className="instrument-panel relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-xl p-8 sm:flex-row sm:items-center sm:p-10">
+          <BorderBeam size={110} duration={7} delay={0.4} />
           <div className="max-w-xl space-y-2">
             <p className="font-mono text-caption text-accent-primary">
               Ready to begin
