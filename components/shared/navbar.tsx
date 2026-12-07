@@ -53,7 +53,8 @@ export function Navbar({ userEmail }: NavbarProps) {
         >
           <motion.div
             aria-hidden="true"
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+            tabIndex={-1}
+            whileTap={{ scale: 0.94 }}
             transition={SNAPPY_SPRING}
             className="flex h-8 w-8 items-center justify-center rounded-md border border-border-strong bg-surface-elevated"
           >
