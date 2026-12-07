@@ -21,7 +21,7 @@ interface BorderBeamProps {
 export const BorderBeam = ({
   className,
   size = 50,
-  delay = 1.8,
+  delay = 0.2,
   duration = 6,
   colorFrom = "var(--accent-violet)",
   colorTo = "var(--accent-blue)",
