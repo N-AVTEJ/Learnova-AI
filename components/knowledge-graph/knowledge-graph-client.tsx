@@ -299,7 +299,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
   useEffect(() => {
     if (!rfInstance || visibleNodes.length === 0) return;
     const timer = setTimeout(() => {
-      rfInstance.fitView({ padding: 0.24, duration: 300 });
+      rfInstance.fitView({ padding: 0.14, duration: 280 });
     }, 80);
     return () => clearTimeout(timer);
   }, [rfInstance, selectedCourseId, visibleNodes.length, hasSelectedNode]);
@@ -578,8 +578,8 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
               onNodeClick={handleNodeClick}
               onPaneClick={() => setSelectedNodeId(null)}
               fitView
-              fitViewOptions={{ padding: 0.24 }}
-              minZoom={0.4}
+              fitViewOptions={{ padding: 0.14 }}
+              minZoom={0.18}
               maxZoom={1.6}
               proOptions={{ hideAttribution: true }}
             >
