@@ -779,14 +779,8 @@ export function AssessmentsClient({
                           whileHover={
                             lastFeedback || prefersReducedMotion ? undefined : { x: 2 }
                           }
-                          whileTap={
-                            lastFeedback || prefersReducedMotion
-                              ? undefined
-                              : { scale: 0.99 }
-                          }
-                          transition={
-                            prefersReducedMotion ? { duration: 0 } : SNAPPY_SPRING
-                          }
+                          whileTap={lastFeedback ? undefined : { scale: 0.99 }}
+                          transition={SNAPPY_SPRING}
                           onClick={() => setSelectedOption(option)}
                           className={cn(
                             "w-full rounded-md border px-4 py-3 text-left text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
@@ -1035,6 +1029,7 @@ export function AssessmentsClient({
                 <Card
                   variant="glass"
                   interactive
+                  spotlight
                   className="flex h-full flex-col justify-between"
                 >
                   <CardHeader>
