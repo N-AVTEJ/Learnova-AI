@@ -323,28 +323,43 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                 />
 
                 {/* Animated mastery arc */}
-                <motion.circle
-                  cx={node.x}
-                  cy={node.y}
-                  r={ringRadius}
-                  fill="none"
-                  stroke={ringColor}
-                  strokeWidth={isHovered || isSelected ? "2.75" : "2.25"}
-                  strokeLinecap="round"
-                  strokeDasharray={ringCirc}
-                  initial={
-                    prefersReducedMotion
-                      ? { strokeDashoffset: ringOffset }
-                      : { strokeDashoffset: ringCirc }
-                  }
-                  animate={{ strokeDashoffset: ringOffset }}
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : { duration: 0.55, delay: 0.15 + idx * 0.06, ease: GENTLE_EASE }
-                  }
-                  transform={`rotate(-90 ${node.x} ${node.y})`}
-                />
+                {mounted ? (
+                  <motion.circle
+                    cx={node.x}
+                    cy={node.y}
+                    r={ringRadius}
+                    fill="none"
+                    stroke={ringColor}
+                    strokeWidth={isHovered || isSelected ? "2.75" : "2.25"}
+                    strokeLinecap="round"
+                    strokeDasharray={ringCirc}
+                    initial={
+                      prefersReducedMotion
+                        ? { strokeDashoffset: ringOffset }
+                        : { strokeDashoffset: ringCirc }
+                    }
+                    animate={{ strokeDashoffset: ringOffset }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.55, delay: 0.15 + idx * 0.06, ease: GENTLE_EASE }
+                    }
+                    transform={`rotate(-90 ${node.x} ${node.y})`}
+                  />
+                ) : (
+                  <circle
+                    cx={node.x}
+                    cy={node.y}
+                    r={ringRadius}
+                    fill="none"
+                    stroke={ringColor}
+                    strokeWidth={isHovered || isSelected ? "2.75" : "2.25"}
+                    strokeLinecap="round"
+                    strokeDasharray={ringCirc}
+                    strokeDashoffset={ringOffset}
+                    transform={`rotate(-90 ${node.x} ${node.y})`}
+                  />
+                )}
 
                 <text
                   x={node.x}
