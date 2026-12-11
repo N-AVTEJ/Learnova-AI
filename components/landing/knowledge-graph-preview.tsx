@@ -431,13 +431,13 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
 
         {/* Concept telemetry bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/80 px-4 py-2.5 text-caption">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             {activeNode ? (
               <motion.div
                 key={`${activeNode.id}-${activeNode.mastery}`}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.14 }}
                 className="flex flex-wrap items-center gap-2.5 text-caption"
               >
