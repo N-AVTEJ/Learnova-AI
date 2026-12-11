@@ -8,7 +8,7 @@ import { DURATION_FAST, GENTLE_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-body font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-[0.9375rem] leading-[1.6] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none",
   {
     variants: {
       variant: {
@@ -24,9 +24,9 @@ const buttonVariants = cva(
           "bg-status-danger/15 text-status-danger border border-status-danger/30 hover:bg-status-danger/25",
       },
       size: {
-        sm: "h-8 px-3 text-caption",
-        md: "h-9 px-4 text-caption sm:text-body",
-        lg: "h-11 px-5 text-body",
+        sm: "h-8 px-3 text-[0.8125rem]",
+        md: "h-9 px-4 text-[0.8125rem] sm:text-[0.9375rem]",
+        lg: "h-11 px-5 text-[0.9375rem]",
         icon: "h-9 w-9",
       },
     },
