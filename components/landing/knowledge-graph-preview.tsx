@@ -76,12 +76,24 @@ function getNode(id: string): GraphNode {
   return NODES.find((n) => n.id === id) || NODES[0];
 }
 
-export function KnowledgeGraphPreview() {
+interface KnowledgeGraphPreviewProps {
+  onNodePulse?: () => void;
+}
+
+interface NodeShockwave {
+  id: number;
+  x: number;
+  y: number;
+  color: string;
+}
+
+export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProps = {}) {
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>("graphs");
   const [simulatedBoosts, setSimulatedBoosts] = useState<Record<string, number>>({});
+  const [shockwaves, setShockwaves] = useState<NodeShockwave[]>([]);
 
   useEffect(() => {
     setMounted(true);
@@ -107,6 +119,16 @@ export function KnowledgeGraphPreview() {
       ...prev,
       [id]: Math.min(80, (prev[id] ?? 0) + 18),
     }));
+    const clickedNode = getNode(id);
+    const waveId = Date.now() + Math.random();
+    setShockwaves((prev) => [
+      ...prev.slice(-3),
+      { id: waveId, x: clickedNode.x, y: clickedNode.y, color: "#2EC492" },
+    ]);
+    window.setTimeout(() => {
+      setShockwaves((prev) => prev.filter((w) => w.id !== waveId));
+    }, 750);
+    onNodePulse?.();
   }
 
   return (
@@ -373,6 +395,23 @@ export function KnowledgeGraphPreview() {
               </motion.g>
             );
           })}
+
+          {/* Expanding click shockwave rings */}
+          {shockwaves.map((wave) => (
+            <motion.circle
+              key={wave.id}
+              cx={wave.x}
+              cy={wave.y}
+              r={34}
+              fill="none"
+              stroke={wave.color}
+              strokeWidth="2.5"
+              initial={{ r: 34, opacity: 0.9 }}
+              animate={{ r: 88, opacity: 0 }}
+              transition={{ duration: 0.68, ease: DRAW_EASE }}
+              pointerEvents="none"
+            />
+          ))}
         </svg>
 
         {/* Concept telemetry bar */}
