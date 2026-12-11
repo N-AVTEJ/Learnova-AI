@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -28,9 +29,17 @@ import {
   CardTitle,
   NumberTicker,
 } from "@/components/ui";
+import { HyperspaceTunnel } from "@/components/landing/hyperspace-tunnel";
+import { InteractiveNeuralCore } from "@/components/landing/interactive-orb";
+import {
+  KineticTextReveal,
+  ScrollScrubText,
+} from "@/components/landing/kinetic-text-reveal";
 import { KnowledgeGraphPreview } from "@/components/landing/knowledge-graph-preview";
+import { Scroll3DStage, TiltCard3D } from "@/components/landing/scroll-3d-stage";
 import { RevealSection } from "@/components/shared/page-transition";
 import {
+  DRAW_EASE,
   GENTLE_EASE,
   STAGGER_CONTAINER,
   STAGGER_ITEM,
@@ -131,20 +140,28 @@ const STEPS = [
 
 export function LandingClient() {
   const prefersReducedMotion = useReducedMotion();
+  const [warpPulseKey, setWarpPulseKey] = useState(0);
+
+  function triggerWarp() {
+    setWarpPulseKey((prev) => prev + 1);
+  }
 
   return (
     <main className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20">
+      {/* Hyperspace 3D warp tunnel canvas */}
+      <HyperspaceTunnel warpPulseKey={warpPulseKey} />
+
       {/* Architectural Grid Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-grid-masked"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[560px] bg-grid-masked"
       />
 
       {/* Hero: Asymmetric Engineering Split */}
-      <section className="relative grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+      <section className="relative z-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
         <motion.div
           variants={STAGGER_CONTAINER}
-          initial={prefersReducedMotion ? false : "hidden"}
+          initial="hidden"
           animate="visible"
           className="relative z-10 space-y-6 lg:col-span-5"
         >
@@ -159,15 +176,17 @@ export function LandingClient() {
             </div>
           </motion.div>
 
-          <motion.h1
-            variants={STAGGER_ITEM}
-            className="text-h1 sm:text-display max-w-xl text-foreground"
-          >
-            Build real understanding, one concept at a time
-          </motion.h1>
+          <h1 className="text-h1 sm:text-display max-w-xl text-foreground">
+            <KineticTextReveal
+              text="Build real understanding, one concept at a time"
+              accentWord="understanding"
+            />
+          </h1>
 
           <motion.p
-            variants={STAGGER_ITEM}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.42, ease: DRAW_EASE }}
             className="max-w-lg text-body leading-relaxed text-muted-foreground"
           >
             Tough subjects get clearer when the prerequisite chain is visible.
@@ -176,7 +195,9 @@ export function LandingClient() {
           </motion.p>
 
           <motion.div
-            variants={STAGGER_ITEM}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.52, ease: DRAW_EASE }}
             className="flex flex-wrap items-center gap-3 pt-1"
           >
             <Button variant="primary" size="lg" asChild>
@@ -191,7 +212,17 @@ export function LandingClient() {
           </motion.div>
 
           <motion.div
-            variants={STAGGER_ITEM}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.62, ease: DRAW_EASE }}
+          >
+            <InteractiveNeuralCore onWarpPulse={triggerWarp} />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.72, ease: GENTLE_EASE }}
             className="grid grid-cols-3 gap-4 border-t border-border pt-5"
           >
             <div>
@@ -222,17 +253,32 @@ export function LandingClient() {
         </motion.div>
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.08, ease: GENTLE_EASE }}
+          initial={{ opacity: 0, y: 22, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.65, delay: 0.16, ease: DRAW_EASE }}
           className="relative z-10 lg:col-span-7"
         >
-          <KnowledgeGraphPreview />
+          <Scroll3DStage>
+            <KnowledgeGraphPreview onNodePulse={triggerWarp} />
+          </Scroll3DStage>
         </motion.div>
       </section>
 
+      {/* Scroll-scrubbed kinetic editorial statement */}
+      <section className="relative z-10 mt-24 border-y border-border/80 bg-surface/45 px-2 py-14 backdrop-blur-sm sm:px-6 sm:py-20 rounded-2xl">
+        <div className="mx-auto max-w-4xl space-y-4">
+          <p className="font-mono text-caption text-accent-primary">
+            Engineered learning loop
+          </p>
+          <ScrollScrubText
+            text="Mastery is not a streak counter. It is a directed graph of verified invariants, adaptive diagnostics, and deliberate depth."
+            highlightWords={["directed", "graph", "verified", "adaptive"]}
+          />
+        </div>
+      </section>
+
       {/* Featured Curriculum Tracks */}
-      <RevealSection className="mt-24 space-y-6">
+      <RevealSection className="relative z-10 mt-24 space-y-6">
         <div className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-caption text-accent-primary">
@@ -253,55 +299,67 @@ export function LandingClient() {
 
         <motion.div
           variants={STAGGER_CONTAINER}
-          initial={prefersReducedMotion ? false : "hidden"}
-          animate={prefersReducedMotion ? "visible" : undefined}
+          initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.08 }}
           className="grid gap-4 md:grid-cols-3"
         >
           {CURRICULUM_TRACKS.map((track) => (
-            <motion.div key={track.slug} variants={STAGGER_ITEM}>
-              <Link href={track.href} className="group block h-full">
-                <Card
-                  interactive
-                  spotlight
-                  className="flex h-full flex-col justify-between p-5"
-                >
-                  <div>
-                    <div className="mb-3 flex items-center justify-between">
-                      <Badge variant="default" className="font-mono">
-                        {track.difficulty}
-                      </Badge>
-                      <span className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums">
-                        <NumberTicker value={track.concepts} /> concepts
+            <motion.div
+              key={track.slug}
+              variants={{
+                hidden: { opacity: 0, y: 32, scale: 0.96 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  transition: { duration: 0.5, ease: DRAW_EASE },
+                },
+              }}
+            >
+              <TiltCard3D onCardClick={triggerWarp}>
+                <Link href={track.href} className="group block h-full">
+                  <Card
+                    interactive
+                    spotlight
+                    className="flex h-full flex-col justify-between p-5"
+                  >
+                    <div>
+                      <div className="mb-3 flex items-center justify-between">
+                        <Badge variant="default" className="font-mono">
+                          {track.difficulty}
+                        </Badge>
+                        <span className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums">
+                          <NumberTicker value={track.concepts} /> concepts
+                        </span>
+                      </div>
+                      <h3 className="text-h3 font-medium text-foreground transition-colors group-hover:text-accent-primary">
+                        {track.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-2 text-caption text-muted-foreground">
+                        {track.focus}
+                      </p>
+                    </div>
+                    <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent-primary" />
+                        Ready
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-caption font-medium text-foreground transition-transform duration-150 group-hover:translate-x-0.5">
+                        Start track
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                       </span>
                     </div>
-                    <h3 className="text-h3 font-medium text-foreground transition-colors group-hover:text-accent-primary">
-                      {track.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-caption text-muted-foreground">
-                      {track.focus}
-                    </p>
-                  </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-                      <span className="h-1.5 w-1.5 rounded-full bg-accent-primary" />
-                      Ready
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-caption font-medium text-foreground transition-transform duration-150 group-hover:translate-x-0.5">
-                      Start track
-                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    </span>
-                  </div>
-                </Card>
-              </Link>
+                  </Card>
+                </Link>
+              </TiltCard3D>
             </motion.div>
           ))}
         </motion.div>
       </RevealSection>
 
       {/* Core Architecture Features */}
-      <RevealSection className="mt-24 space-y-8">
+      <RevealSection className="relative z-10 mt-24 space-y-8">
         <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-caption text-accent-primary">
@@ -319,8 +377,7 @@ export function LandingClient() {
 
         <motion.div
           variants={STAGGER_CONTAINER}
-          initial={prefersReducedMotion ? false : "hidden"}
-          animate={prefersReducedMotion ? "visible" : undefined}
+          initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.08 }}
           className="grid gap-4 sm:grid-cols-2"
@@ -328,28 +385,42 @@ export function LandingClient() {
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
-              <motion.div key={feature.title} variants={STAGGER_ITEM} className="h-full">
-                <Card interactive spotlight className="flex h-full flex-col justify-between">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border-strong bg-surface-elevated text-muted-foreground transition-colors duration-150 group-hover:border-accent-primary/40 group-hover:text-accent-primary">
-                        <Icon className="h-4 w-4" strokeWidth={1.6} />
+              <motion.div
+                key={feature.title}
+                variants={{
+                  hidden: { opacity: 0, y: 32, scale: 0.96 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    transition: { duration: 0.5, ease: DRAW_EASE },
+                  },
+                }}
+                className="h-full"
+              >
+                <TiltCard3D onCardClick={triggerWarp}>
+                  <Card interactive spotlight className="flex h-full flex-col justify-between">
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border-strong bg-surface-elevated text-muted-foreground transition-colors duration-150 group-hover:border-accent-primary/40 group-hover:text-accent-primary">
+                          <Icon className="h-4 w-4" strokeWidth={1.6} />
+                        </div>
+                        <Badge variant="outline" className="font-mono">
+                          {feature.tag}
+                        </Badge>
                       </div>
-                      <Badge variant="outline" className="font-mono">
-                        {feature.tag}
-                      </Badge>
-                    </div>
-                    <CardTitle className="pt-3">{feature.title}</CardTitle>
-                    <CardDescription className="text-caption leading-relaxed">
-                      {feature.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-1">
-                    <div className="rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[11px] text-muted-foreground">
-                      {feature.meta}
-                    </div>
-                  </CardContent>
-                </Card>
+                      <CardTitle className="pt-3">{feature.title}</CardTitle>
+                      <CardDescription className="text-caption leading-relaxed">
+                        {feature.description}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="pt-1">
+                      <div className="rounded-md border border-border bg-background/60 px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                        {feature.meta}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TiltCard3D>
               </motion.div>
             );
           })}
@@ -357,7 +428,7 @@ export function LandingClient() {
       </RevealSection>
 
       {/* Sequential Workflow */}
-      <RevealSection className="mt-24 space-y-8">
+      <RevealSection className="relative z-10 mt-24 space-y-8">
         <div className="flex flex-col gap-2 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-caption text-accent-secondary">
@@ -372,7 +443,7 @@ export function LandingClient() {
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border bg-surface/90 backdrop-blur-sm">
           <Accordion type="single" collapsible className="grid lg:grid-cols-4">
             {STEPS.map((item) => {
               const Icon = item.icon;
@@ -408,28 +479,30 @@ export function LandingClient() {
       </RevealSection>
 
       {/* Footer CTA */}
-      <RevealSection className="mt-20">
-        <div className="instrument-panel relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-xl p-8 sm:flex-row sm:items-center sm:p-10">
-          <BorderBeam size={110} duration={7} delay={0.4} />
-          <div className="max-w-xl space-y-2">
-            <p className="font-mono text-caption text-accent-primary">
-              Ready to begin
-            </p>
-            <h2 className="text-h1 text-foreground">
-              Map your current understanding
-            </h2>
-            <p className="text-body text-muted-foreground">
-              Open your dashboard to pick a track, run a diagnostic, and see
-              your prerequisite graph take shape.
-            </p>
+      <RevealSection className="relative z-10 mt-20">
+        <TiltCard3D onCardClick={triggerWarp}>
+          <div className="instrument-panel relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-xl p-8 sm:flex-row sm:items-center sm:p-10">
+            <BorderBeam size={110} duration={7} delay={0.4} />
+            <div className="max-w-xl space-y-2">
+              <p className="font-mono text-caption text-accent-primary">
+                Ready to begin
+              </p>
+              <h2 className="text-h1 text-foreground">
+                Map your current understanding
+              </h2>
+              <p className="text-body text-muted-foreground">
+                Open your dashboard to pick a track, run a diagnostic, and see
+                your prerequisite graph take shape.
+              </p>
+            </div>
+            <Button variant="primary" size="lg" asChild>
+              <Link href="/dashboard">
+                Start learning
+                <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+              </Link>
+            </Button>
           </div>
-          <Button variant="primary" size="lg" asChild>
-            <Link href="/dashboard">
-              Start learning
-              <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-            </Link>
-          </Button>
-        </div>
+        </TiltCard3D>
       </RevealSection>
     </main>
   );
