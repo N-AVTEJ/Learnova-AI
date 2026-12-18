@@ -13,15 +13,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-foreground text-background hover:bg-foreground/90 border border-transparent",
+          "bg-brand-gradient text-white hover:bg-brand-gradient-hover shadow-[0_6px_18px_rgba(29,78,216,0.28)] border border-transparent",
         accent:
-          "bg-accent-primary text-[#071510] hover:bg-accent-primary/90 border border-transparent font-semibold",
+          "bg-white text-accent-primary border border-accent-primary/25 hover:bg-surface-elevated font-semibold shadow-sm",
         secondary:
-          "bg-surface-elevated text-foreground border border-border-strong hover:bg-white/[0.06] hover:border-white/20",
+          "bg-white/85 text-foreground border border-border-strong backdrop-blur-md hover:bg-surface-elevated hover:border-accent-primary/35",
         ghost:
-          "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]",
+          "text-muted-foreground hover:text-foreground hover:bg-accent-primary/[0.07]",
         danger:
-          "bg-status-danger/15 text-status-danger border border-status-danger/30 hover:bg-status-danger/25",
+          "bg-status-danger/10 text-status-danger border border-status-danger/30 hover:bg-status-danger/20",
       },
       size: {
         sm: "h-8 px-3 text-[0.8125rem]",

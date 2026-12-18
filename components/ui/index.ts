@@ -30,3 +30,5 @@ export { BorderBeam } from "./border-beam";
 export { DotPattern } from "./dot-pattern";
 export { NumberTicker } from "./number-ticker";
 export { Spotlight } from "./spotlight";
+export { WatermelonTabs } from "./watermelon-tabs";
+export { WatermelonScrollIsland } from "./watermelon-scroll-island";

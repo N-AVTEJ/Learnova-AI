@@ -362,15 +362,15 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
 
           {/* 4-state legend */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-status-success/40 bg-status-success/10 px-3 py-1 text-caption text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-status-success/40 bg-status-success/10 px-3 py-1 text-caption text-sky-800">
               <span className="h-2 w-2 rounded-full bg-status-success" />
               Mastered ({statusCounts.mastered})
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-blue/40 bg-accent-blue/10 px-3 py-1 text-caption text-blue-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-blue/40 bg-accent-blue/10 px-3 py-1 text-caption text-blue-800">
               <span className="h-2 w-2 rounded-full bg-accent-blue" />
               Improving ({statusCounts.improving})
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-status-danger/40 bg-status-danger/10 px-3 py-1 text-caption text-red-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-status-danger/40 bg-status-danger/10 px-3 py-1 text-caption text-red-700">
               <span className="h-2 w-2 rounded-full bg-status-danger" />
               Weak ({statusCounts.weak})
             </span>
@@ -478,7 +478,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
               <p className="text-body text-foreground">
                 {prereqChain?.primaryPrereq ? (
                   <>
-                    <span className="font-semibold text-red-200">
+                    <span className="font-semibold text-red-700">
                       Revise {prereqChain.primaryPrereq.title} before moving to{" "}
                       {selectedNode.title}.
                     </span>{" "}
@@ -487,7 +487,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                     </span>
                   </>
                 ) : (
-                  <span className="font-semibold text-red-200">
+                  <span className="font-semibold text-red-700">
                     {selectedNode.title} is a foundational weak concept — review it before advancing.
                   </span>
                 )}
@@ -587,20 +587,20 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                 variant={BackgroundVariant.Dots}
                 gap={22}
                 size={1.2}
-                color="rgba(148, 163, 184, 0.18)"
+                color="rgba(29, 78, 216, 0.14)"
               />
-              <Controls className="!bg-surface-elevated !border-border-strong !rounded-lg [&>button]:!bg-surface-elevated [&>button]:!border-border [&>button]:!text-foreground hover:[&>button]:!bg-muted" />
+              <Controls className="!bg-white/90 !border-border-strong !rounded-lg [&>button]:!bg-white [&>button]:!border-border [&>button]:!text-foreground hover:[&>button]:!bg-surface-elevated" />
               <MiniMap
                 pannable
                 zoomable
-                className="!bg-surface/90 !border !border-border-strong !rounded-lg"
-                maskColor="rgba(13, 20, 32, 0.78)"
+                className="!bg-white/90 !border !border-border-strong !rounded-lg"
+                maskColor="rgba(244, 248, 255, 0.72)"
                 nodeColor={(n) => {
                   const status = (n.data as ConceptFlowNode["data"])?.concept?.status;
-                  if (status === "mastered") return "#2EC492";
-                  if (status === "improving") return "#5B9CF6";
-                  if (status === "weak") return "#E5534B";
-                  return "#6B7280";
+                  if (status === "mastered") return "#0284C7";
+                  if (status === "improving") return "#2563EB";
+                  if (status === "weak") return "#DC2626";
+                  return "#94A3B8";
                 }}
               />
             </ReactFlow>
@@ -707,7 +707,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                                     key={`${attempt.result_id}-${m.question_id}-${i}`}
                                     className="text-caption space-y-0.5"
                                   >
-                                    <p className="text-red-300 font-medium">
+                                    <p className="text-red-700 font-medium">
                                       Missed: {m.prompt}
                                     </p>
                                     {m.student_answer ? (
@@ -720,7 +720,7 @@ export function KnowledgeGraphClient({ userKey = "anon" }: { userKey?: string })
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-caption text-emerald-300/90 flex items-center gap-1">
+                              <p className="text-caption text-sky-700 flex items-center gap-1">
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 All questions answered accurately.
                               </p>

@@ -108,18 +108,19 @@ const STATUS_BADGE_VARIANT: Record<
 };
 
 const STATUS_BAR_COLOR: Record<MasteryStatus, string> = {
-  mastered: "#10B981",
-  improving: "var(--accent-blue)",
-  weak: "#EF4444",
-  not_assessed: "#475569",
+  mastered: "#0284C7",
+  improving: "#2563EB",
+  weak: "#DC2626",
+  not_assessed: "#94A3B8",
 };
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#12151A",
-  border: "1px solid rgba(236,239,244,0.12)",
+  backgroundColor: "rgba(255, 255, 255, 0.96)",
+  border: "1px solid rgba(15, 43, 102, 0.14)",
   borderRadius: "0.5rem",
-  color: "#ECEFF4",
+  color: "#0B1B3A",
   fontSize: "0.75rem",
+  boxShadow: "0 10px 28px rgba(15, 43, 102, 0.12)",
 };
 
 function AnalyticsSkeleton() {
@@ -521,8 +522,8 @@ export function AnalyticsClient() {
                         className={cn(
                           "mt-1 font-mono text-h1 tabular-nums",
                           (data?.summary.improvement_delta ?? 0) >= 0
-                            ? "text-emerald-400"
-                            : "text-amber-400"
+                            ? "text-sky-600"
+                            : "text-amber-700"
                         )}
                       >
                         <AnimatedNumber
@@ -564,7 +565,7 @@ export function AnalyticsClient() {
                       </p>
                     </div>
                     <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                      <CheckCircle2 className="h-5 w-5 text-sky-600" />
                     </div>
                   </CardContent>
                 </Card>
@@ -597,18 +598,18 @@ export function AnalyticsClient() {
                         >
                           <CartesianGrid
                             strokeDasharray="3 3"
-                            stroke="rgba(255,255,255,0.06)"
+                            stroke="rgba(15,43,102,0.08)"
                           />
                           <XAxis
                             dataKey="label"
-                            stroke="#94A3B8"
+                            stroke="#445B82"
                             fontSize={12}
                             tickLine={false}
                             axisLine={false}
                           />
                           <YAxis
                             domain={[0, 100]}
-                            stroke="#94A3B8"
+                            stroke="#445B82"
                             fontSize={12}
                             tickLine={false}
                             axisLine={false}
@@ -627,7 +628,7 @@ export function AnalyticsClient() {
                           />
                           <ReferenceLine
                             y={70}
-                            stroke="#10B981"
+                            stroke="#0284C7"
                             strokeDasharray="4 4"
                             strokeOpacity={0.65}
                           />
@@ -676,18 +677,18 @@ export function AnalyticsClient() {
                         >
                           <CartesianGrid
                             strokeDasharray="3 3"
-                            stroke="rgba(255,255,255,0.06)"
+                            stroke="rgba(15,43,102,0.08)"
                           />
                           <XAxis
                             dataKey="name"
-                            stroke="#94A3B8"
+                            stroke="#445B82"
                             fontSize={11}
                             tickLine={false}
                             axisLine={false}
                           />
                           <YAxis
                             domain={[0, 100]}
-                            stroke="#94A3B8"
+                            stroke="#445B82"
                             fontSize={12}
                             tickLine={false}
                             axisLine={false}
@@ -777,8 +778,8 @@ export function AnalyticsClient() {
                               className={cn(
                                 "inline-flex items-center gap-0.5 text-body font-semibold tabular-nums",
                                 topic.delta >= 0
-                                  ? "text-emerald-400"
-                                  : "text-amber-400"
+                                  ? "text-sky-600"
+                                  : "text-amber-700"
                               )}
                             >
                               {topic.delta >= 0 ? (

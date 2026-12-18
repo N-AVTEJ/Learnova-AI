@@ -1,33 +1,49 @@
+/* Hallmark · v2.0.0 · genre: modern-minimal · theme: Cobalt Glass (custom blue-white) · surface: #F4F8FF · ink: #0B1B3A · accent: #1A4FD6 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: E, lifted every glass surface shadow and gradient into root CSS tokens */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #0b0d10;
-  --foreground: #eceff4;
-  --surface: #12151a;
-  --surface-elevated: #181c23;
-  --border: rgba(236, 239, 244, 0.08);
-  --border-strong: rgba(236, 239, 244, 0.16);
-  --muted: #222832;
-  --muted-foreground: #8f98a6;
-  --accent-primary: #2ec492;
-  --accent-secondary: #5b9cf6;
-  --accent-violet: #2ec492;
-  --accent-blue: #5b9cf6;
+  --background: #f4f8ff;
+  --foreground: #0b1b3a;
+  --surface: #ffffff;
+  --surface-elevated: #eaf2ff;
+  --border: rgba(15, 43, 102, 0.11);
+  --border-strong: rgba(15, 43, 102, 0.22);
+  --muted: #dce8fd;
+  --muted-foreground: #445b82;
+  --accent-primary: #1a4fd6;
+  --accent-secondary: #3678f2;
+  --accent-violet: #1a4fd6;
+  --accent-blue: #2361e8;
+  --selection-bg: rgba(26, 79, 214, 0.18);
+  --grid-line: rgba(26, 79, 214, 0.06);
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(234, 242, 255, 0.76) 100%);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-shadow: 0 18px 42px rgba(15, 43, 102, 0.09);
+  --glass-hero-bg: linear-gradient(140deg, rgba(255, 255, 255, 0.8) 0%, rgba(238, 245, 255, 0.68) 55%, rgba(219, 234, 254, 0.64) 100%);
+  --glass-hero-shadow: 0 28px 64px rgba(11, 27, 58, 0.16);
+  --instrument-bg: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  --instrument-shadow: 0 12px 32px rgba(15, 43, 102, 0.08);
+  --canvas-bg: radial-gradient(ellipse 85% 48% at 50% 0%, rgba(54, 120, 242, 0.12), transparent 70%), linear-gradient(180deg, #f4f8ff 0%, #ffffff 52%, #eef5ff 100%);
+  --keycap-shadow: inset 0 -1px 0 rgba(15, 43, 102, 0.12);
 }
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     background-color: var(--background);
     color: var(--foreground);
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--background);
     color: var(--foreground);
+    overflow-x: clip;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -36,6 +52,18 @@
   * {
     border-color: var(--border);
   }
+
+  button:active:not(:disabled),
+  a:active {
+    transform: translateY(0.5px);
+  }
+
+  button:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 @layer utilities {
@@ -43,42 +71,54 @@
   .text-h1,
   .text-h2 {
     font-family: var(--font-geist-sans), system-ui, sans-serif;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
 
   .glass-panel {
-    background-color: rgba(18, 21, 26, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
-    box-shadow:
-      0 8px 28px rgba(0, 0, 0, 0.32),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(155%);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-panel-hero {
+    background: var(--glass-hero-bg);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    box-shadow: var(--glass-hero-shadow);
   }
 
   .instrument-panel {
-    background-color: var(--surface);
+    background: var(--instrument-bg);
     border: 1px solid var(--border-strong);
-    box-shadow:
-      0 12px 32px rgba(0, 0, 0, 0.36),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: var(--instrument-shadow);
+  }
+
+  .bg-radial-spotlight,
+  .bg-blue-white-canvas {
+    background-image: var(--canvas-bg);
   }
 
   .bg-grid-masked {
     background-image:
-      linear-gradient(to right, rgba(236, 239, 244, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(236, 239, 244, 0.035) 1px, transparent 1px);
-    background-size: 36px 36px;
-    mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 30%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 30%, transparent 100%);
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .gradient-text {
+    color: var(--accent-primary);
   }
 
   ::selection {
-    background: rgba(46, 196, 146, 0.25);
-    color: #fff;
+    background: var(--selection-bg);
+    color: var(--foreground);
   }
 
   :focus-visible {
-    outline-color: var(--accent-primary);
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
   }
 
   a,
@@ -102,7 +142,7 @@
     font-size: 0.6875rem;
     line-height: 1.3;
     color: var(--muted-foreground);
-    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: var(--keycap-shadow);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -763,9 +763,9 @@ export function TutorClient({
                                     className={cn(
                                       "w-full rounded-md border px-3 py-2 text-left text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-violet/60",
                                       isCorrect
-                                        ? "border-status-success/60 bg-status-success/15 text-emerald-200"
+                                        ? "border-status-success/60 bg-status-success/15 text-sky-900"
                                         : isWrong
-                                        ? "border-status-danger/60 bg-status-danger/15 text-red-200"
+                                        ? "border-status-danger/60 bg-status-danger/10 text-red-800"
                                         : isSelected
                                         ? "border-accent-violet/60 bg-accent-violet/20 text-foreground"
                                         : "border-border bg-surface text-muted-foreground hover:text-foreground"
@@ -795,7 +795,7 @@ export function TutorClient({
 
                           {revealed ? (
                             <div className="rounded-md border border-border bg-surface p-3 space-y-1">
-                              <div className="flex items-center gap-1.5 text-caption font-medium text-emerald-300">
+                              <div className="flex items-center gap-1.5 text-caption font-medium text-sky-700">
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 Answer: {pq.answer}
                               </div>

@@ -19,7 +19,7 @@ interface GraphNode {
 const NODES: GraphNode[] = [
   {
     id: "basics",
-    label: "Arrays & Big-O",
+    label: "Arrays and Big-O",
     x: 110,
     y: 150,
     mastery: 94,
@@ -33,7 +33,7 @@ const NODES: GraphNode[] = [
     y: 75,
     mastery: 88,
     status: "mastered",
-    prereq: "Arrays & Big-O",
+    prereq: "Arrays and Big-O",
   },
   {
     id: "trees",
@@ -42,7 +42,7 @@ const NODES: GraphNode[] = [
     y: 225,
     mastery: 76,
     status: "active",
-    prereq: "Arrays & Big-O",
+    prereq: "Arrays and Big-O",
   },
   {
     id: "graphs",
@@ -51,7 +51,7 @@ const NODES: GraphNode[] = [
     y: 150,
     mastery: 62,
     status: "active",
-    prereq: "Recursion + Binary Trees",
+    prereq: "Recursion and Binary Trees",
   },
   {
     id: "dp",
@@ -123,7 +123,7 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
     const waveId = Date.now() + Math.random();
     setShockwaves((prev) => [
       ...prev.slice(-3),
-      { id: waveId, x: clickedNode.x, y: clickedNode.y, color: "#2EC492" },
+      { id: waveId, x: clickedNode.x, y: clickedNode.y, color: "#1D4ED8" },
     ]);
     window.setTimeout(() => {
       setShockwaves((prev) => prev.filter((w) => w.id !== waveId));
@@ -132,14 +132,11 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
   }
 
   return (
-    <div className="instrument-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-accent-primary" />
-          <span className="font-mono text-caption font-medium text-foreground">
-            prerequisite_graph.svg
-          </span>
-        </div>
+    <div className="glass-panel relative overflow-hidden rounded-2xl p-4 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-caption font-medium text-foreground">
+          Interactive concept prerequisite map
+        </span>
         <div className="flex flex-wrap items-center gap-1.5">
           <AnimatePresence>
             {hasSimulation ? (
@@ -151,22 +148,20 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                 exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.92 }}
                 transition={{ duration: DURATION_FAST }}
                 onClick={() => setSimulatedBoosts({})}
-                className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-surface-elevated px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-white px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 <RotateCcw className="h-3 w-3" />
                 Reset
               </motion.button>
             ) : null}
           </AnimatePresence>
-          <Badge variant="success">Mastered</Badge>
-          <Badge variant="accent" className="border-accent-secondary/30 bg-accent-secondary/10 text-accent-secondary">
-            Active
-          </Badge>
-          <Badge variant="outline">Locked</Badge>
+          <Badge variant="accent">Mastered</Badge>
+          <Badge variant="success">Improving</Badge>
+          <Badge variant="outline">Queued</Badge>
         </div>
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-lg border border-border bg-background/90">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-gradient-to-br from-white via-[#F4F8FF] to-[#E6F0FF]">
         <svg
           viewBox="0 0 760 300"
           className="h-auto w-full"
@@ -178,7 +173,7 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
               <path
                 d="M 32 0 L 0 0 0 32"
                 fill="none"
-                stroke="rgba(236,239,244,0.035)"
+                stroke="rgba(29, 78, 216, 0.06)"
                 strokeWidth="1"
               />
             </pattern>
@@ -194,21 +189,19 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
               hoveredId === null || hoveredId === fromId || hoveredId === toId;
             const fromNode = nodesWithState.find((n) => n.id === fromId);
             const edgeColor =
-              fromNode?.status === "mastered"
-                ? "var(--accent-primary)"
-                : "var(--accent-secondary)";
+              fromNode?.status === "mastered" ? "#1D4ED8" : "#60A5FA";
 
             return (
               <g
                 key={`${fromId}-${toId}`}
-                style={{ opacity: isConnected ? 1 : 0.22, transition: "opacity 160ms ease" }}
+                style={{ opacity: isConnected ? 1 : 0.24, transition: "opacity 160ms ease" }}
               >
                 <line
                   x1={from.x}
                   y1={from.y}
                   x2={to.x}
                   y2={to.y}
-                  stroke="rgba(236,239,244,0.07)"
+                  stroke="rgba(15, 43, 102, 0.12)"
                   strokeWidth="1.5"
                 />
                 {mounted ? (
@@ -216,15 +209,15 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                     d={pathD}
                     fill="none"
                     stroke={edgeColor}
-                    strokeOpacity={0.75}
-                    strokeWidth="1.75"
+                    strokeOpacity={0.8}
+                    strokeWidth="2"
                     strokeLinecap="round"
                     initial={
                       prefersReducedMotion
-                        ? { pathLength: 1, opacity: 0.75 }
+                        ? { pathLength: 1, opacity: 0.8 }
                         : { pathLength: 0, opacity: 0 }
                     }
-                    animate={{ pathLength: 1, opacity: 0.75 }}
+                    animate={{ pathLength: 1, opacity: 0.8 }}
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
@@ -232,11 +225,11 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                             pathLength: {
                               duration: 0.45,
                               ease: DRAW_EASE,
-                              delay: 0.3 + idx * 0.07,
+                              delay: 0.25 + idx * 0.07,
                             },
                             opacity: {
                               duration: 0.2,
-                              delay: 0.3 + idx * 0.07,
+                              delay: 0.25 + idx * 0.07,
                             },
                           }
                     }
@@ -250,10 +243,10 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
           {nodesWithState.map((node, idx) => {
             const ringColor =
               node.status === "mastered"
-                ? "#2EC492"
+                ? "#1D4ED8"
                 : node.status === "active"
-                ? "#5B9CF6"
-                : "rgba(236,239,244,0.22)";
+                ? "#3B82F6"
+                : "rgba(15, 43, 102, 0.22)";
             const isHovered = hoveredId === node.id;
             const isSelected = selectedId === node.id;
             const isDimmed = hoveredId !== null && hoveredId !== node.id;
@@ -299,30 +292,27 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                       }
                 }
               >
-                {/* Selection ring */}
                 {isSelected ? (
                   <circle
                     cx={node.x}
                     cy={node.y}
                     r={39}
                     fill="none"
-                    stroke="rgba(236,239,244,0.18)"
-                    strokeWidth="1"
+                    stroke="rgba(29, 78, 216, 0.35)"
+                    strokeWidth="1.25"
                     strokeDasharray="3 3"
                   />
                 ) : null}
 
-                {/* Node base */}
                 <circle
                   cx={node.x}
                   cy={node.y}
                   r={33}
-                  fill="#12151A"
-                  stroke="rgba(236,239,244,0.1)"
+                  fill="#FFFFFF"
+                  stroke="rgba(15, 43, 102, 0.12)"
                   strokeWidth="1.5"
                 />
 
-                {/* Animated mastery arc */}
                 {mounted ? (
                   <motion.circle
                     cx={node.x}
@@ -330,7 +320,7 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                     r={ringRadius}
                     fill="none"
                     stroke={ringColor}
-                    strokeWidth={isHovered || isSelected ? "2.75" : "2.25"}
+                    strokeWidth={isHovered || isSelected ? "3.25" : "2.75"}
                     strokeLinecap="round"
                     strokeDasharray={ringCirc}
                     initial={
@@ -353,7 +343,7 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                     r={ringRadius}
                     fill="none"
                     stroke={ringColor}
-                    strokeWidth={isHovered || isSelected ? "2.75" : "2.25"}
+                    strokeWidth={isHovered || isSelected ? "3.25" : "2.75"}
                     strokeLinecap="round"
                     strokeDasharray={ringCirc}
                     strokeDashoffset={ringOffset}
@@ -365,7 +355,7 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                   x={node.x}
                   y={node.y - 2}
                   textAnchor="middle"
-                  fill="#ECEFF4"
+                  fill="#0B1B3A"
                   fontSize="12"
                   fontWeight="600"
                   fontFamily="var(--font-geist-mono), monospace"
@@ -376,31 +366,35 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                   x={node.x}
                   y={node.y + 13}
                   textAnchor="middle"
-                  fill="#8F98A6"
+                  fill="#445B82"
                   fontSize="9"
                   fontFamily="var(--font-geist-sans), sans-serif"
                 >
                   {node.status === "mastered"
                     ? "Mastered"
                     : node.status === "active"
-                    ? "Active"
-                    : "Locked"}
+                    ? "Improving"
+                    : "Queued"}
                 </text>
 
                 <rect
-                  x={node.x - 54}
+                  x={node.x - 56}
                   y={node.y + 42}
-                  width="108"
+                  width="112"
                   height="22"
-                  rx="5"
-                  fill="#181C23"
-                  stroke={isHovered || isSelected ? "rgba(236,239,244,0.28)" : "rgba(236,239,244,0.1)"}
+                  rx="6"
+                  fill="#FFFFFF"
+                  stroke={
+                    isHovered || isSelected
+                      ? "rgba(29, 78, 216, 0.45)"
+                      : "rgba(15, 43, 102, 0.14)"
+                  }
                 />
                 <text
                   x={node.x}
                   y={node.y + 56}
                   textAnchor="middle"
-                  fill="#ECEFF4"
+                  fill="#0B1B3A"
                   fontSize="10.5"
                   fontWeight="500"
                   fontFamily="var(--font-geist-sans), sans-serif"
@@ -421,7 +415,7 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
               fill="none"
               stroke={wave.color}
               strokeWidth="2.5"
-              initial={{ r: 34, opacity: 0.9 }}
+              initial={{ r: 34, opacity: 0.85 }}
               animate={{ r: 88, opacity: 0 }}
               transition={{ duration: 0.68, ease: DRAW_EASE }}
               pointerEvents="none"
@@ -430,7 +424,7 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
         </svg>
 
         {/* Concept telemetry bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/80 px-4 py-2.5 text-caption">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-white/85 px-4 py-2.5 text-caption">
           <AnimatePresence mode="wait" initial={false}>
             {activeNode ? (
               <motion.div
@@ -439,22 +433,20 @@ export function KnowledgeGraphPreview({ onNodePulse }: KnowledgeGraphPreviewProp
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.14 }}
-                className="flex flex-wrap items-center gap-2.5 text-caption"
+                className="flex flex-wrap items-center gap-3 text-caption"
               >
-                <span className="font-medium text-foreground">{activeNode.label}</span>
-                <span className="text-border-strong">/</span>
+                <span className="font-semibold text-foreground">{activeNode.label}</span>
                 <span className="font-mono text-accent-primary tabular-nums">
                   {activeNode.mastery}% mastery
                 </span>
-                <span className="text-border-strong">/</span>
                 <span className="text-muted-foreground">
-                  Requires: {activeNode.prereq}
+                  Requires {activeNode.prereq}
                 </span>
               </motion.div>
             ) : null}
           </AnimatePresence>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            Click node to simulate +18%
+          <span className="text-[12px] text-muted-foreground">
+            Click a node to simulate +18%
           </span>
         </div>
       </div>

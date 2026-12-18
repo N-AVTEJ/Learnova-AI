@@ -45,7 +45,7 @@ export function Navbar({ userEmail }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-white/80 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
@@ -94,7 +94,7 @@ export function Navbar({ userEmail }: NavbarProps) {
                   "relative isolate inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/60",
                   active
                     ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/[0.04]"
+                    : "text-muted-foreground hover:text-foreground hover:bg-accent-primary/[0.06]"
                 )}
               >
                 {active ? (
@@ -209,7 +209,7 @@ export function Navbar({ userEmail }: NavbarProps) {
                       "flex items-center gap-2.5 rounded-md px-3 py-2 text-body transition-colors",
                       active
                         ? "border border-border-strong bg-surface-elevated text-foreground"
-                        : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
+                        : "text-muted-foreground hover:bg-accent-primary/[0.06] hover:text-foreground"
                     )}
                   >
                     <Icon

@@ -46,7 +46,7 @@ export function ProgressBar({
               ? { duration: 0 }
               : { duration: 0.55, ease: GENTLE_EASE }
           }
-          className="h-full w-full origin-left rounded-full bg-accent-primary"
+          className="h-full w-full origin-left rounded-full bg-brand-gradient"
         />
       </div>
     </div>
@@ -86,7 +86,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke="rgba(236, 239, 244, 0.08)"
+          stroke="rgba(29, 78, 216, 0.14)"
           strokeWidth={strokeWidth}
         />
         <motion.circle

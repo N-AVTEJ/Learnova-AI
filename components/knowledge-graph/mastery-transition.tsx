@@ -25,7 +25,7 @@ export const STATUS_STYLE: Record<
     container:
       "border-status-success/45 bg-status-success/[0.08]",
     bar: "bg-status-success",
-    pill: "bg-status-success/15 text-emerald-300 border-status-success/35",
+    pill: "bg-status-success/15 text-sky-800 border-status-success/35",
     iconColor: "text-status-success",
   },
   improving: {
@@ -33,7 +33,7 @@ export const STATUS_STYLE: Record<
     container:
       "border-accent-secondary/45 bg-accent-secondary/[0.08]",
     bar: "bg-accent-secondary",
-    pill: "bg-accent-secondary/15 text-blue-300 border-accent-secondary/35",
+    pill: "bg-accent-secondary/15 text-blue-800 border-accent-secondary/35",
     iconColor: "text-accent-secondary",
   },
   weak: {
@@ -41,7 +41,7 @@ export const STATUS_STYLE: Record<
     container:
       "border-status-danger/45 bg-status-danger/[0.08]",
     bar: "bg-status-danger",
-    pill: "bg-status-danger/15 text-red-300 border-status-danger/35",
+    pill: "bg-status-danger/10 text-red-700 border-status-danger/30",
     iconColor: "text-status-danger",
   },
   not_assessed: {

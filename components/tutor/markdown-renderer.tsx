@@ -53,7 +53,7 @@ function highlightLine(line: string) {
       (token.startsWith("`") && token.endsWith("`"))
     ) {
       return (
-        <span key={idx} className="text-emerald-300">
+        <span key={idx} className="text-sky-300">
           {token}
         </span>
       );
@@ -88,19 +88,19 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   const lines = code.replace(/\n$/, "").split("\n");
 
   return (
-    <div className="my-3 overflow-hidden rounded-md border border-border-strong bg-[#070A14]">
-      <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-3 py-1.5">
-        <span className="text-caption font-mono text-muted-foreground">
+    <div className="my-3 overflow-hidden rounded-md border border-border-strong bg-[#0B1B3A]">
+      <div className="flex items-center justify-between border-b border-white/10 bg-[#10254D] px-3 py-1.5">
+        <span className="text-caption font-mono text-blue-200">
           {language || "code"}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1 text-caption text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1 text-caption text-blue-200 hover:text-white transition-colors"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-sky-300" />
               Copied
             </>
           ) : (

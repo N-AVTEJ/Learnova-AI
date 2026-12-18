@@ -35,8 +35,7 @@ export function KineticTextReveal({
             <motion.span
               className={cn(
                 "inline-block will-change-transform",
-                isAccent &&
-                  "bg-gradient-to-r from-[#2ec492] via-[#5b9cf6] to-[#eceff4] bg-clip-text text-transparent"
+                isAccent && "gradient-text"
               )}
               initial={{ y: "115%", rotateX: -32, opacity: 0 }}
               animate={{ y: "0%", rotateX: 0, opacity: 1 }}
@@ -85,13 +84,11 @@ function ScrubWord({ word, index, total, progress, highlight }: ScrubWordProps) 
 
 interface ScrollScrubTextProps {
   text: string;
-  highlightWords?: string[];
   className?: string;
 }
 
 export function ScrollScrubText({
   text,
-  highlightWords = [],
   className,
 }: ScrollScrubTextProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -101,13 +98,11 @@ export function ScrollScrubText({
   });
 
   const words = text.split(" ");
-  const highlightSet = new Set(highlightWords.map((w) => w.toLowerCase()));
 
   return (
     <div ref={containerRef} data-scroll-scrub-text="true" className={className}>
-      <p className="text-h1 sm:text-display font-medium leading-[1.2] tracking-tight text-foreground">
+      <p className="text-h1 sm:text-display max-w-[65ch] font-semibold leading-[1.18] tracking-tight text-foreground">
         {words.map((word, idx) => {
-          const normalized = word.replace(/[^a-zA-Z0-9-]/g, "").toLowerCase();
           return (
             <ScrubWord
               key={`${word}-${idx}`}
@@ -115,7 +110,6 @@ export function ScrollScrubText({
               index={idx}
               total={words.length}
               progress={scrollYProgress}
-              highlight={highlightSet.has(normalized)}
             />
           );
         })}

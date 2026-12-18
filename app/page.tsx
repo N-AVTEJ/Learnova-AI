@@ -8,7 +8,7 @@ export default async function LandingPage() {
   const userEmail: string | null = auth?.email ?? null;
 
   return (
-    <div className="min-h-screen bg-background bg-radial-spotlight">
+    <div className="min-h-screen bg-blue-white-canvas">
       <ScrollProgress />
       <Navbar userEmail={userEmail} />
       <LandingClient />

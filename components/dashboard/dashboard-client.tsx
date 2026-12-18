@@ -247,7 +247,7 @@ export function DashboardClient({
                   </p>
                 </div>
                 <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-border-strong bg-surface-elevated">
-                  <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+                  <CheckCircle2 className="h-6 w-6 text-sky-600" />
                 </div>
               </CardContent>
             </Card>
@@ -307,29 +307,30 @@ export function DashboardClient({
                       </defs>
                       <CartesianGrid
                         strokeDasharray="3 3"
-                        stroke="rgba(236,239,244,0.06)"
+                        stroke="rgba(15, 43, 102, 0.08)"
                       />
                       <XAxis
                         dataKey="day"
-                        stroke="#8F98A6"
+                        stroke="#445B82"
                         fontSize={12}
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
                         domain={[0, 100]}
-                        stroke="#8F98A6"
+                        stroke="#445B82"
                         fontSize={12}
                         tickLine={false}
                         axisLine={false}
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#12151A",
-                          border: "1px solid rgba(236,239,244,0.12)",
+                          backgroundColor: "rgba(255, 255, 255, 0.96)",
+                          border: "1px solid rgba(15, 43, 102, 0.14)",
                           borderRadius: "0.5rem",
-                          color: "#ECEFF4",
+                          color: "#0B1B3A",
                           fontSize: "0.75rem",
+                          boxShadow: "0 10px 28px rgba(15, 43, 102, 0.12)",
                         }}
                       />
                       <Area

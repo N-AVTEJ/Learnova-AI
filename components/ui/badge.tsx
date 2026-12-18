@@ -11,10 +11,10 @@ const badgeVariants = cva(
         accent:
           "bg-accent-primary/10 text-accent-primary border border-accent-primary/25",
         success:
-          "bg-status-success/10 text-emerald-300 border border-status-success/25",
+          "bg-sky-500/12 text-sky-700 border border-sky-500/25",
         warning:
-          "bg-status-warning/10 text-amber-300 border border-status-warning/25",
-        outline: "border border-border-strong text-muted-foreground",
+          "bg-amber-500/12 text-amber-800 border border-amber-500/25",
+        outline: "border border-border-strong text-muted-foreground bg-white/60",
       },
     },
     defaultVariants: {

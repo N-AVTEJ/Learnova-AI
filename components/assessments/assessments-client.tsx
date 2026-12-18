@@ -485,7 +485,7 @@ export function AssessmentsClient({
                   className="rounded-lg border border-border bg-surface-elevated p-4"
                 >
                   <div className="flex items-center gap-2 text-caption text-muted-foreground">
-                    <TrendingUp className="h-4 w-4 text-emerald-400" />
+                    <TrendingUp className="h-4 w-4 text-sky-600" />
                     Concepts Leveled
                   </div>
                   <p className="mt-1 text-h1 font-semibold text-foreground tabular-nums">
@@ -825,7 +825,7 @@ export function AssessmentsClient({
                               </>
                             ) : (
                               <>
-                                <Lightbulb className="h-4 w-4 text-amber-300" />
+                                <Lightbulb className="h-4 w-4 text-amber-700" />
                                 <span>Almost — here&apos;s why</span>
                               </>
                             )}
@@ -838,7 +838,7 @@ export function AssessmentsClient({
                         </div>
 
                         {!lastFeedback.correct ? (
-                          <p className="text-caption text-amber-200/90">
+                          <p className="text-caption text-amber-800">
                             Correct answer:{" "}
                             <span className="font-semibold text-foreground">
                               {lastFeedback.correct_answer}

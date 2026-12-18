@@ -82,7 +82,7 @@ export function ConceptResources({
         id={`resources-${conceptId}`}
         className="flex items-center gap-1.5 text-caption font-semibold text-muted-foreground"
       >
-        <Play className="h-3.5 w-3.5 text-red-300" aria-hidden="true" />
+        <Play className="h-3.5 w-3.5 text-accent-primary" aria-hidden="true" />
         Learn more
       </h4>
 

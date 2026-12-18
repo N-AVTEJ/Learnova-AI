@@ -44,9 +44,9 @@ const config: Config = {
           secondary: "var(--accent-secondary)",
         },
         status: {
-          success: "#2EC492",
-          warning: "#E5A03D",
-          danger: "#E5534B",
+          success: "#0284C7",
+          warning: "#1D4ED8",
+          danger: "#DC2626",
         },
       },
       borderRadius: {
@@ -57,15 +57,16 @@ const config: Config = {
         "2xl": "1.25rem",
       },
       boxShadow: {
-        surface: "0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28)",
-        glass: "0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
-        glow: "0 1px 2px rgba(0, 0, 0, 0.4)",
+        surface: "0 1px 3px rgba(15, 43, 102, 0.08), 0 10px 28px rgba(15, 43, 102, 0.07)",
+        glass: "0 18px 44px rgba(15, 43, 102, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+        glow: "0 4px 16px rgba(29, 78, 216, 0.22)",
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(180deg, #2EC492 0%, #24A57A 100%)",
-        "brand-gradient-hover": "linear-gradient(180deg, #3AD09E 0%, #2EC492 100%)",
+        "brand-gradient": "linear-gradient(135deg, #1D4ED8 0%, #3B82F6 55%, #60A5FA 100%)",
+        "brand-gradient-hover": "linear-gradient(135deg, #1E40AF 0%, #2563EB 60%, #3B82F6 100%)",
+        "blue-white-gradient": "linear-gradient(180deg, #F4F8FF 0%, #FFFFFF 55%, #EAF2FF 100%)",
         "architectural-grid":
-          "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
+          "linear-gradient(to right, rgba(29, 78, 216, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(29, 78, 216, 0.06) 1px, transparent 1px)",
       },
       keyframes: {
         "accordion-down": {

@@ -46,7 +46,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     const mouseX = useMotionValue(-200);
     const mouseY = useMotionValue(-200);
 
-    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(46, 196, 146, 0.08), transparent 75%)`;
+    const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(37, 99, 235, 0.08), transparent 75%)`;
 
     function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
       if (enableSpotlight) {

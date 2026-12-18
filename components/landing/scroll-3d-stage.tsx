@@ -89,7 +89,7 @@ export function TiltCard3D({ children, className, onCardClick }: TiltCard3DProps
     damping: 28,
   });
 
-  const spotlightBg = useMotionTemplate`radial-gradient(320px circle at ${spotX}% ${spotY}%, rgba(46, 196, 146, 0.14), rgba(91, 156, 246, 0.08) 42%, transparent 75%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(320px circle at ${spotX}% ${spotY}%, rgba(29, 78, 216, 0.12), rgba(59, 130, 246, 0.06) 45%, transparent 75%)`;
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const el = cardRef.current;
